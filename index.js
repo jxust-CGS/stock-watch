@@ -32,6 +32,8 @@ import { buildProposal } from './lib/audit.js'
 import { isUsMarketOpen } from './lib/calendar.js'
 import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
 import { createSaver, dataDir, loadState, loadStateFailure } from './lib/store.js'
+import { fetchEastmoneyAccount } from './lib/eastmoney-account.js'
+import { createEastmoneyBrowser } from './lib/eastmoney-browser.js'
 import { isLoopback, readBody, sendJSON } from './lib/http.js'
 
 export const inject = ['webServer']
@@ -535,8 +537,19 @@ export function apply(ctx) {
     const push = state.settings.push
     const channels = {}
     for (const id of PUSH_CHANNELS) channels[id] = maskChannel(push.channels?.[id])
+    const eastmoney = state.settings.eastmoney || {}
+    const { cookie: _cookie, ...eastmoneyRest } = eastmoney
+    const linked = Boolean(eastmoney.cookie || eastmoney.browser)
     return {
       ...state.settings,
+      eastmoney: {
+        ...eastmoneyRest,
+        linked,
+        browser: Boolean(eastmoney.browser),
+        cookie: '',
+        cookieHint: eastmoney.cookie ? `${String(eastmoney.cookie).slice(0, 16)}…` : '',
+        has: linked,
+      },
       push: {
         enabled: push.enabled === true,
         channel: push.channel,
@@ -858,6 +871,165 @@ export function apply(ctx) {
     return { stock, scanning: true }
   }
 
+  let eastmoneyCache = { at: 0, data: null }
+  const emBrowser = createEastmoneyBrowser({ dir: dataDir() })
+
+  const publicBook = (book) => ({
+    groups: book.groups || [],
+    self: book.self || [],
+    positions: book.positions || [],
+    warning: book.warning || '',
+    counts: book.counts || { self: 0, positions: 0 },
+    fetchedAt: book.fetchedAt || Date.now(),
+  })
+
+  async function enrichNames(book) {
+    const all = [...(book.self || []), ...(book.positions || [])]
+    const missing = all.filter((item) => !item.name || item.name === item.code)
+    if (!missing.length) return book
+    const unique = new Map()
+    for (const item of missing) unique.set(item.code, item)
+    try {
+      const result = await sources.quotes(
+        [...unique.values()].map((item) => ({
+          code: item.code,
+          name: item.code,
+          secid: item.secid,
+          market: item.market,
+          kind: item.kind,
+        })),
+      )
+      const names = new Map()
+      for (const code of unique.keys()) {
+        const raw = result.quotes.get(code)
+        if (raw?.name) names.set(code, raw.name)
+      }
+      if (!names.size) return book
+      const patch = (item) => (names.has(item.code) ? { ...item, name: names.get(item.code) } : item)
+      return { ...book, self: (book.self || []).map(patch), positions: (book.positions || []).map(patch) }
+    } catch {
+      return book
+    }
+  }
+
+  async function browserLoginStart() {
+    const started = await emBrowser.start()
+    return { ...started, browser: true }
+  }
+
+  async function browserSync() {
+    const result = await emBrowser.sync()
+    if (!result.loggedIn) {
+      return { loggedIn: false, message: result.message, browser: emBrowser.status() }
+    }
+    const book = await enrichNames(result.book)
+    eastmoneyCache = { at: Date.now(), data: book }
+    state.settings.eastmoney = {
+      cookie: '',
+      ut: '',
+      browser: true,
+      linkedAt: Date.now(),
+      lastError: book.warning || '',
+    }
+    persist()
+    return {
+      loggedIn: true,
+      linked: true,
+      ...publicBook(book),
+      browser: emBrowser.status(),
+    }
+  }
+
+  async function linkEastmoney(cookieText) {
+    const result = await enrichNames(await fetchEastmoneyAccount(cookieText))
+    state.settings.eastmoney = {
+      cookie: result.cookie,
+      ut: result.ut,
+      linkedAt: Date.now(),
+      lastError: result.warning || '',
+    }
+    persist()
+    eastmoneyCache = { at: Date.now(), data: result }
+    return {
+      linked: true,
+      ...publicBook(result),
+    }
+  }
+
+  function unlinkEastmoney() {
+    state.settings.eastmoney = { cookie: '', ut: '', linkedAt: 0, lastError: '' }
+    eastmoneyCache = { at: 0, data: null }
+    emBrowser.stop()
+    persist()
+    return { linked: false }
+  }
+
+  async function eastmoneyLists(force = false) {
+    const account = state.settings.eastmoney || {}
+    if (!account.cookie && !account.browser) throw new Error('尚未关联东财账号，请先扫码登录或粘贴 Cookie')
+    if (account.browser && !account.cookie) {
+      if (!force && eastmoneyCache.data && Date.now() - eastmoneyCache.at < 60_000) {
+        return { ...publicBook(eastmoneyCache.data), cached: true }
+      }
+      const stateNow = await browserSync()
+      if (!stateNow.loggedIn) throw new Error(`浏览器里还没有登录东财（${stateNow.message || '未登录'}）`)
+      return { ...publicBook(eastmoneyCache.data), cached: false }
+    }
+    if (!force && eastmoneyCache.data && Date.now() - eastmoneyCache.at < 60_000) {
+      return { ...eastmoneyCache.data, cached: true }
+    }
+    const result = await enrichNames(await fetchEastmoneyAccount(account.cookie))
+    eastmoneyCache = { at: Date.now(), data: result }
+    if (result.warning) {
+      state.settings.eastmoney.lastError = result.warning
+      persist()
+    }
+    return { ...publicBook(result), cached: false }
+  }
+
+  async function importEastmoney(codes) {
+    const wanted = [...new Set((Array.isArray(codes) ? codes : []).map((code) => String(code).trim()))].filter(
+      Boolean,
+    )
+    if (!wanted.length) throw new Error('请先勾选要添加的股票')
+    const added = []
+    const skipped = []
+    const failed = []
+    for (const code of wanted) {
+      if (findStock(code)) {
+        skipped.push({ code, reason: '已在自选列表中' })
+        continue
+      }
+      if (state.stocks.length >= MAX_STOCKS) {
+        failed.push({ code, reason: `自选股最多 ${MAX_STOCKS} 只` })
+        continue
+      }
+      try {
+        const resolved = await resolveStock(code)
+        if (findStock(resolved.code)) {
+          skipped.push({ code: resolved.code, reason: '已在自选列表中' })
+          continue
+        }
+        state.stocks.push({
+          code: resolved.code,
+          name: resolved.name,
+          secid: resolved.secid,
+          market: resolved.market,
+          kind: resolved.kind,
+          addedAt: Date.now(),
+        })
+        added.push({ code: resolved.code, name: resolved.name })
+      } catch (error) {
+        failed.push({ code, reason: error instanceof Error ? error.message : String(error) })
+      }
+    }
+    if (added.length) {
+      persist()
+      scanAll('import')
+    }
+    return { added, skipped, failed }
+  }
+
   function removeStock(code) {
     const target = String(code || '').trim()
     const index = state.stocks.findIndex((stock) => stock.code === target)
@@ -925,6 +1097,10 @@ export function apply(ctx) {
       state.settings.cron = expression
     }
     if (typeof patch.autoScan === 'boolean') state.settings.autoScan = patch.autoScan
+    if (typeof patch.autoQuotes === 'boolean') state.settings.autoQuotes = patch.autoQuotes
+    if (Number.isFinite(patch.autoQuoteMin)) {
+      state.settings.autoQuoteMin = Math.min(120, Math.max(1, Math.round(patch.autoQuoteMin)))
+    }
     if (typeof patch.newsEnabled === 'boolean') state.settings.newsEnabled = patch.newsEnabled
     persist()
     return { settings: publicSettings() }
@@ -1792,6 +1968,49 @@ export function apply(ctx) {
         sendJSON(response, 200, { ok: true, data: { ...publicPayload(), import: result } })
         return
       }
+      if (route === '/eastmoney/browser/open' && request.method === 'POST') {
+        const started = await browserLoginStart()
+        sendJSON(response, 200, { ok: true, data: { ...started, settings: publicSettings().eastmoney } })
+        return
+      }
+      if (route === '/eastmoney/browser/sync' && request.method === 'POST') {
+        const result = await browserSync()
+        sendJSON(response, 200, {
+          ok: true,
+          data: {
+            ...result,
+            ...(result.loggedIn ? { ...publicPayload(), eastmoney: { ...result } } : {}),
+          },
+        })
+        return
+      }
+      if (route === '/eastmoney/browser/close' && request.method === 'POST') {
+        emBrowser.stop()
+        sendJSON(response, 200, { ok: true, data: { running: false } })
+        return
+      }
+      if (route === '/eastmoney/link' && request.method === 'POST') {
+        const body = await readBody(request)
+        const result = await linkEastmoney(body?.cookie)
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), eastmoney: result } })
+        return
+      }
+      if (route === '/eastmoney/unlink' && request.method === 'POST') {
+        unlinkEastmoney()
+        sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/eastmoney/lists' && request.method === 'GET') {
+        const result = await eastmoneyLists(/force=1/.test(url.search || ''))
+        sendJSON(response, 200, { ok: true, data: result })
+        return
+      }
+      if (route === '/eastmoney/import' && request.method === 'POST') {
+        const body = await readBody(request)
+        const result = await importEastmoney(body?.codes)
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), eastmoneyImport: result } })
+        return
+      }
       if (route === '/export' && request.method === 'GET') {
         sendJSON(response, 200, { ok: true, data: exportWatchlist() })
         return
@@ -1860,7 +2079,8 @@ export function apply(ctx) {
       if (state.settings.autoQuotes === false) return
       if (state.stocks.length === 0) return
       if (!inQuoteWindow(new Date())) return
-      if (Date.now() - lastAutoQuoteAt < 10 * 60_000) return
+      const intervalMin = Math.max(1, Number(state.settings.autoQuoteMin) || 10)
+      if (Date.now() - lastAutoQuoteAt < intervalMin * 60_000) return
       lastAutoQuoteAt = Date.now()
       refreshQuotes(true)
     }
@@ -1903,6 +2123,10 @@ export function apply(ctx) {
     }, 15_000)
     return () => clearInterval(timer)
   }, 'stock-watch: anomaly')
+
+  // Keep the browser window alive across plugin hot reloads: the login session
+  // lives in its profile, and re-adopting the CDP port is cheaper than another
+  // QR scan. The window is closed explicitly via /eastmoney/browser/close.
 
   /* ---------------------------------------------------------------- */
   /* Agent tool                                                        */

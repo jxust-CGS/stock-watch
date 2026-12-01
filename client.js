@@ -68,7 +68,37 @@ window.__ModuleLoader__.load({
       'import.quickAdd': '快速添加单只',
       'import.visionOk': '视觉桥可用，将自动识别截图',
       'import.visionMissing': '未检测到视觉桥（modlens），图片识别不可用；可用文本/JSON 导入',
+      'import.tab.em': '东财',
       'import.tab.trash': '回收站',
+      'em.hint': '也可手动粘贴 Cookie（含 ut 与 ct）；Cookie 只保存在本机。',
+      'em.browserLogin': '扫码 / 浏览器登录',
+      'em.browserHint': '点击后打开本机浏览器中的东财自选页，用东财 App 扫码登录；登录完成后插件自动复用该浏览器的登录态读取自选与持仓，无需复制 Cookie。',
+      'em.waiting': '等待扫码登录…',
+      'em.browserReady': '已登录浏览器会话，已读取账号数据',
+      'em.closeBrowser': '关闭浏览器',
+      'em.orCookie': '或手动粘贴 Cookie',
+      'em.cookiePlaceholder': '粘贴 Cookie，例如 ut=xxx; ct=yyy',
+      'em.cookieHint': '自选可稳定读取；持仓取决于东财是否开放该接口。',
+      'em.cookieRequired': '请先粘贴 Cookie',
+      'em.link': '关联账号',
+      'em.linked': '已关联',
+      'em.linkedAt': '关联于 {time}',
+      'em.reload': '刷新列表',
+      'em.unlink': '解除关联',
+      'em.self': '自选',
+      'em.positions': '持仓',
+      'em.selectAll': '全选',
+      'em.unselectAll': '取消全选',
+      'em.selected': '已选 {n}',
+      'em.addSelected': '添加所选',
+      'em.added': '已添加',
+      'em.skipped': '跳过',
+      'em.failed': '失败',
+      'em.shares': '持仓 {n}',
+      'em.cost': '成本 {p}',
+      'em.emptySelf': '账号自选为空',
+      'em.emptyPositions': '未读取到持仓：东财网页版未开放持仓接口时属正常，可改用文本粘贴导入',
+      'em.noneSelected': '请先勾选要添加的股票',
       'trash.empty': '回收站是空的',
       'trash.restore': '恢复所选',
       'trash.restoring': '恢复中…',
@@ -401,6 +431,7 @@ window.__ModuleLoader__.load({
       'market.usBelow': '纳指位于 20 日线下方',
       'market.auto': '自动运行',
       'market.autoQuotes': '交易日每 10 分钟',
+      'market.autoEvery': '交易日每 {min} 分钟',
       'market.autoOff': '已关闭自动刷新',
       'market.lastRefresh': '最新刷新',
       'market.refreshQuotes': '刷新股价',
@@ -499,6 +530,9 @@ window.__ModuleLoader__.load({
       'settings.cronHint': '五段格式，按本机时区执行，例如 */10 9-15 * * 1-5',
       'settings.auto': '启用定时扫描',
       'settings.news': '扫描时抓取个股新闻',
+      'settings.autoQuotes': '自动刷新股价',
+      'settings.autoQuoteMin': '刷新间隔（分钟）',
+      'settings.autoQuotesHint': '交易时段按设定间隔批量更新股价与涨跌幅，不重新计算建议',
       'settings.saved': '设置已保存',
       'settings.title': '设置',
       'settings.subtitle': '通用 · 消息通道 · 数据通道',
@@ -577,7 +611,37 @@ window.__ModuleLoader__.load({
       'import.quickAdd': 'Quick add one',
       'import.visionOk': 'Vision bridge available; screenshots are read automatically',
       'import.visionMissing': 'No vision bridge (modlens); image import is unavailable — use text or JSON',
+      'import.tab.em': 'Eastmoney',
       'import.tab.trash': 'Trash',
+      'em.hint': 'You can also paste the cookie manually (ut + ct); it stays on this machine.',
+      'em.browserLogin': 'Scan to sign in',
+      'em.browserHint': 'Opens Eastmoney in your local browser; scan the QR code with the Eastmoney app. Once signed in, the plugin reuses that window session to read the lists, so there is no cookie to copy.',
+      'em.waiting': 'Waiting for sign-in…',
+      'em.browserReady': 'Signed in via browser; account data loaded',
+      'em.closeBrowser': 'Close browser',
+      'em.orCookie': 'Or paste a cookie manually',
+      'em.cookiePlaceholder': 'Paste Cookie, e.g. ut=xxx; ct=yyy',
+      'em.cookieHint': 'The watchlist always works; holdings depend on whether Eastmoney exposes that endpoint.',
+      'em.cookieRequired': 'Paste a cookie first',
+      'em.link': 'Link account',
+      'em.linked': 'Linked',
+      'em.linkedAt': 'Linked at {time}',
+      'em.reload': 'Reload lists',
+      'em.unlink': 'Unlink',
+      'em.self': 'Watchlist',
+      'em.positions': 'Holdings',
+      'em.selectAll': 'Select all',
+      'em.unselectAll': 'Clear selection',
+      'em.selected': 'Selected {n}',
+      'em.addSelected': 'Add selected',
+      'em.added': 'Added',
+      'em.skipped': 'Skipped',
+      'em.failed': 'Failed',
+      'em.shares': 'Shares {n}',
+      'em.cost': 'Cost {p}',
+      'em.emptySelf': 'The account watchlist is empty',
+      'em.emptyPositions': 'No holdings returned. Eastmoney may not expose this endpoint; use text import instead.',
+      'em.noneSelected': 'Select at least one stock',
       'trash.empty': 'Trash is empty',
       'trash.restore': 'Restore selected',
       'trash.restoring': 'Restoring…',
@@ -910,6 +974,7 @@ window.__ModuleLoader__.load({
       'market.usBelow': 'IXIC below MA20',
       'market.auto': 'Auto',
       'market.autoQuotes': 'Prices every 10 min on trading days',
+      'market.autoEvery': 'Prices every {min} min on trading days',
       'market.autoOff': 'Auto refresh off',
       'market.lastRefresh': 'Last refresh',
       'market.refreshQuotes': 'Refresh prices',
@@ -1008,6 +1073,9 @@ window.__ModuleLoader__.load({
       'settings.cronHint': 'Five fields, local time, e.g. */10 9-15 * * 1-5',
       'settings.auto': 'Enable scheduled scan',
       'settings.news': 'Fetch stock news while scanning',
+      'settings.autoQuotes': 'Auto refresh prices',
+      'settings.autoQuoteMin': 'Refresh interval (minutes)',
+      'settings.autoQuotesHint': 'Batch-updates prices during trading hours; does not recompute advice',
       'settings.saved': 'Settings saved',
       'settings.title': 'Settings',
       'settings.subtitle': 'General · Push channels · Data sources',
@@ -1057,9 +1125,10 @@ window.__ModuleLoader__.load({
 .sw-mkt-label{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .sw-mkt-value{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw-mkt-note{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
-.sw-mkt-control{min-width:0;gap:3px}
+.sw-mkt-control{min-width:0;gap:3px;margin-left:auto;align-items:flex-end;text-align:right}
 .sw-mkt-control .sw-mkt-label{font-size:10px;letter-spacing:.04em;text-transform:uppercase}
 .sw-mkt-control .sw-mkt-note{white-space:normal}
+.sw-mkt-control .sw-mkt-actions{justify-content:flex-end;width:100%}
 .sw-mkt-line{display:flex;align-items:baseline;justify-content:flex-start;gap:8px}
 .sw-mkt-actions{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}
 .sw-toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:80%;padding:7px 14px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:12px;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
@@ -1130,6 +1199,21 @@ window.__ModuleLoader__.load({
 .sw-toolbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .sw-textarea{width:100%;min-height:150px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;outline:none}
 .sw-textarea:focus{border-color:var(--dsw-alias-brand-primary)}
+
+.sw-em{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.sw-em-link{display:flex;flex-direction:column;gap:8px}
+.sw-em-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw-em-divider{font-size:12px;opacity:.6;margin-top:6px;border-top:1px dashed var(--dsw-alias-line-1);padding-top:10px}
+.sw-em-cookie{min-height:76px;font-family:var(--dsw-alias-font-mono,ui-monospace,monospace);font-size:11px}
+.sw-em-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-em-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 18%,transparent);color:var(--dsw-alias-state-success-primary,#22c55e)}
+.sw-em-body{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.sw-em-list{flex:1;min-height:120px;max-height:340px;overflow-y:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:4px}
+.sw-em-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer}
+.sw-em-row:hover{background:var(--dsw-alias-bg-layer-2)}
+.sw-em-name{font-weight:500}
+.sw-em-code{font-family:var(--dsw-alias-font-mono,ui-monospace,monospace);font-size:11px;opacity:.65}
+.sw-em-meta{font-size:11px;opacity:.7;margin-left:auto}
 .sw-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer;text-align:center;padding:16px}
 .sw-drop[data-active='true']{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}
 .sw-preview{display:flex;flex-direction:column;gap:6px}
@@ -1653,6 +1737,23 @@ window.__ModuleLoader__.load({
               ),
             )
           }
+          if (leaders.length) {
+            cells.push(
+              h(
+                'div',
+                { className: 'sw-mkt', key: 'leaders' },
+                h('span', { className: 'sw-mkt-label' }, t('market.leaders')),
+                ...leaders.map((board) =>
+                  h(
+                    'span',
+                    { className: 'sw-mkt-value', key: board.code },
+                    h('span', { style: { fontWeight: 500 } }, displayName(board.name)),
+                    h('span', { className: `sw-mkt-note ${toneOf(board.changePct)}` }, pct(board.changePct)),
+                  ),
+                ),
+              ),
+            )
+          }
           const quoteTime = props.lastQuoteAt ? new Date(props.lastQuoteAt).toLocaleTimeString() : '—'
           cells.push(
             h(
@@ -1662,7 +1763,7 @@ window.__ModuleLoader__.load({
                 'span',
                 { className: 'sw-mkt-line' },
                 h('span', { className: 'sw-mkt-label' }, t('market.auto')),
-                h('span', { className: 'sw-mkt-note' }, props.autoQuotes === false ? t('market.autoOff') : t('market.autoQuotes')),
+                h('span', { className: 'sw-mkt-note' }, props.autoQuotes === false ? t('market.autoOff') : t('market.autoEvery').replace('{min}', String(props.autoQuoteMin || 10))),
               ),
               h(
                 'span',
@@ -1698,23 +1799,6 @@ window.__ModuleLoader__.load({
               ),
             ),
           )
-          if (leaders.length) {
-            cells.push(
-              h(
-                'div',
-                { className: 'sw-mkt', key: 'leaders' },
-                h('span', { className: 'sw-mkt-label' }, t('market.leaders')),
-                ...leaders.map((board) =>
-                  h(
-                    'span',
-                    { className: 'sw-mkt-value', key: board.code },
-                    h('span', { style: { fontWeight: 500 } }, displayName(board.name)),
-                    h('span', { className: `sw-mkt-note ${toneOf(board.changePct)}` }, pct(board.changePct)),
-                  ),
-                ),
-              ),
-            )
-          }
           return h('div', { className: 'sw-market' }, ...cells)
         }
 
@@ -2620,6 +2704,8 @@ window.__ModuleLoader__.load({
           const settings = props.settings || {}
           const [cron, setCron] = useState(settings.cron || '')
           const [autoScan, setAutoScan] = useState(settings.autoScan !== false)
+          const [autoQuotes, setAutoQuotes] = useState(settings.autoQuotes !== false)
+          const [autoQuoteMin, setAutoQuoteMin] = useState(Number(settings.autoQuoteMin) || 10)
           const [newsEnabled, setNewsEnabled] = useState(settings.newsEnabled !== false)
           const [busy, setBusy] = useState(false)
           const [message, setMessage] = useState('')
@@ -2657,8 +2743,10 @@ window.__ModuleLoader__.load({
           useEffect(() => {
             setCron(settings.cron || '')
             setAutoScan(settings.autoScan !== false)
+            setAutoQuotes(settings.autoQuotes !== false)
+            setAutoQuoteMin(Number(settings.autoQuoteMin) || 10)
             setNewsEnabled(settings.newsEnabled !== false)
-          }, [settings.cron, settings.autoScan, settings.newsEnabled])
+          }, [settings.cron, settings.autoScan, settings.autoQuotes, settings.autoQuoteMin, settings.newsEnabled])
 
           useEffect(() => {
             setPushEnabled(push.enabled === true)
@@ -2671,7 +2759,7 @@ window.__ModuleLoader__.load({
             setMessage('')
             setFailed(false)
             try {
-              await props.onSave({ cron, autoScan, newsEnabled })
+              await props.onSave({ cron, autoScan, autoQuotes, autoQuoteMin, newsEnabled })
               setMessage(t('settings.saved'))
             } catch (error) {
               setFailed(true)
@@ -2810,6 +2898,31 @@ window.__ModuleLoader__.load({
                   { className: 'sw-check' },
                   h('input', { type: 'checkbox', checked: autoScan, onChange: (event) => setAutoScan(event.target.checked) }),
                   h('span', {}, t('settings.auto')),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-settings-row' },
+                  h(
+                    'label',
+                    { className: 'sw-check', title: t('settings.autoQuotesHint') },
+                    h('input', {
+                      type: 'checkbox',
+                      checked: autoQuotes,
+                      onChange: (event) => setAutoQuotes(event.target.checked),
+                    }),
+                    h('span', {}, t('settings.autoQuotes')),
+                  ),
+                  h('input', {
+                    className: 'sw-input sw-input-sm',
+                    type: 'number',
+                    min: 1,
+                    max: 120,
+                    value: autoQuoteMin,
+                    'aria-label': t('settings.autoQuoteMin'),
+                    title: t('settings.autoQuotesHint'),
+                    onChange: (event) => setAutoQuoteMin(Number(event.target.value) || 1),
+                  }),
+                  h('span', { className: 'sw-hint' }, t('task.minutes')),
                 ),
                 h(
                   'label',
@@ -5711,6 +5824,291 @@ window.__ModuleLoader__.load({
           )
         }
 
+        function EastmoneyPanel(props) {
+          const account = (props.settings && props.settings.eastmoney) || {}
+          const [cookie, setCookie] = useState('')
+          const [linked, setLinked] = useState(account.linked === true)
+          const [busy, setBusy] = useState(false)
+          const [error, setError] = useState('')
+          const [data, setData] = useState(null)
+          const [tab, setTab] = useState('self')
+          const [checked, setChecked] = useState({})
+          const [importing, setImporting] = useState(false)
+          const [notice, setNotice] = useState('')
+          const [browserOpen, setBrowserOpen] = useState(false)
+          const [waiting, setWaiting] = useState(false)
+          const [browserMsg, setBrowserMsg] = useState('')
+          const pollRef = useRef(null)
+
+          const stopPolling = () => {
+            if (pollRef.current) {
+              clearInterval(pollRef.current)
+              pollRef.current = null
+            }
+            setWaiting(false)
+          }
+
+          useEffect(
+            () => () => {
+              if (pollRef.current) clearInterval(pollRef.current)
+            },
+            [],
+          )
+
+          const startBrowser = async () => {
+            if (busy || waiting) return
+            setBusy(true)
+            setError('')
+            setNotice('')
+            setBrowserMsg('')
+            try {
+              await api('/eastmoney/browser/open', {})
+              setBrowserOpen(true)
+              setWaiting(true)
+              if (pollRef.current) clearInterval(pollRef.current)
+              pollRef.current = setInterval(async () => {
+                try {
+                  const res = await api('/eastmoney/browser/sync', {})
+                  if (res && res.loggedIn) {
+                    stopPolling()
+                    setData({ self: res.self || [], positions: res.positions || [], counts: res.counts, warning: res.warning })
+                    setLinked(true)
+                    const map = {}
+                    for (const item of res.self || []) map[item.code] = true
+                    setChecked(map)
+                    if (props.onImported) props.onImported(res)
+                    setBrowserMsg(t('em.browserReady'))
+                  } else if (res && res.message) {
+                    setBrowserMsg(res.message)
+                  }
+                } catch (err) {
+                  /* wait for the user to finish signing in */
+                }
+              }, 3000)
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setBusy(false)
+            }
+          }
+
+          const closeBrowser = async () => {
+            stopPolling()
+            try {
+              await api('/eastmoney/browser/close', {})
+            } catch (err) {
+              /* ignore */
+            }
+            setBrowserOpen(false)
+            setBrowserMsg('')
+          }
+
+          const load = async (force) => {
+            setBusy(true)
+            setError('')
+            try {
+              const next = await api(`/eastmoney/lists${force ? '?force=1' : ''}`)
+              setData(next)
+              const map = {}
+              for (const item of next.self || []) map[item.code] = true
+              setChecked(map)
+              setLinked(true)
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setBusy(false)
+            }
+          }
+
+          useEffect(() => {
+            if (account.linked) load(false)
+          }, [])
+
+          const link = async () => {
+            if (busy) return
+            if (!cookie.trim()) {
+              setError(t('em.cookieRequired'))
+              return
+            }
+            setBusy(true)
+            setError('')
+            setNotice('')
+            try {
+              const next = await api('/eastmoney/link', { cookie })
+              if (props.onImported) props.onImported(next)
+              const accountData = next.eastmoney || {}
+              setData(accountData)
+              setLinked(true)
+              setCookie('')
+              const map = {}
+              for (const item of accountData.self || []) map[item.code] = true
+              setChecked(map)
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setBusy(false)
+            }
+          }
+
+          const unlink = async () => {
+            setBusy(true)
+            setError('')
+            try {
+              const next = await api('/eastmoney/unlink', {})
+              if (props.onImported) props.onImported(next)
+              setLinked(false)
+              setData(null)
+              setChecked({})
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setBusy(false)
+            }
+          }
+
+          const rows = data ? (tab === 'positions' ? data.positions || [] : data.self || []) : []
+          const codes = Object.keys(checked).filter((code) => checked[code])
+          const allOn = rows.length > 0 && rows.every((item) => checked[item.code])
+
+          const toggleAll = () => {
+            const map = { ...checked }
+            for (const item of rows) map[item.code] = !allOn
+            setChecked(map)
+          }
+
+          const addSelected = async () => {
+            if (importing) return
+            if (!codes.length) {
+              setError(t('em.noneSelected'))
+              return
+            }
+            setImporting(true)
+            setError('')
+            try {
+              const next = await api('/eastmoney/import', { codes })
+              if (props.onImported) props.onImported(next)
+              const result = next.eastmoneyImport || {}
+              setNotice(
+                `${t('em.added')} ${(result.added || []).length}` +
+                  ((result.skipped || []).length ? ` · ${t('em.skipped')} ${result.skipped.length}` : '') +
+                  ((result.failed || []).length ? ` · ${t('em.failed')} ${result.failed.length}` : ''),
+              )
+              if ((result.added || []).length) setChecked({})
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setImporting(false)
+            }
+          }
+
+          return h(
+            'div',
+            { className: 'sw-em' },
+            linked
+              ? h(
+                  'div',
+                  { className: 'sw-em-bar' },
+                  h('span', { className: 'sw-em-badge' }, t('em.linked')),
+                  account.linkedAt
+                    ? h('span', { className: 'sw-hint' }, t('em.linkedAt').replace('{time}', new Date(account.linkedAt).toLocaleString()))
+                    : null,
+                  h('span', { style: { marginLeft: 'auto' } }),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: busy, onClick: () => load(true) }, busy ? t('app.loading') : t('em.reload')),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: busy, onClick: unlink }, t('em.unlink')),
+                )
+              : h(
+                  'div',
+                  { className: 'sw-em-link' },
+                  h(
+                    'div',
+                    { className: 'sw-em-actions' },
+                    h(
+                      'button',
+                      { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy || waiting, onClick: startBrowser },
+                      waiting ? t('em.waiting') : t('em.browserLogin'),
+                    ),
+                    browserOpen
+                      ? h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: closeBrowser }, t('em.closeBrowser'))
+                      : null,
+                  ),
+                  h('div', { className: 'sw-hint' }, t('em.browserHint')),
+                  browserMsg ? h('div', { className: 'sw-hint' }, browserMsg) : null,
+                  h('div', { className: 'sw-em-divider' }, t('em.orCookie')),
+                  h('div', { className: 'sw-hint' }, t('em.hint')),
+                  h('textarea', {
+                    className: 'sw-textarea sw-em-cookie',
+                    value: cookie,
+                    placeholder: t('em.cookiePlaceholder'),
+                    onChange: (event) => setCookie(event.target.value),
+                  }),
+                  h(
+                    'div',
+                    { className: 'sw-import-foot' },
+                    h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: busy, onClick: link }, busy ? t('app.loading') : t('em.link')),
+                    h('span', { className: 'sw-hint' }, t('em.cookieHint')),
+                  ),
+                ),
+            error ? h('div', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error) : null,
+            data && data.warning ? h('div', { className: 'sw-hint' }, data.warning) : null,
+            linked && data
+              ? h(
+                  'div',
+                  { className: 'sw-em-body' },
+                  h(
+                    'div',
+                    { className: 'sw-tabs' },
+                    ...['self', 'positions'].map((id) =>
+                      h(
+                        'button',
+                        {
+                          key: id,
+                          type: 'button',
+                          className: 'sw-tab',
+                          'data-active': tab === id ? 'true' : 'false',
+                          onClick: () => setTab(id),
+                        },
+                        `${id === 'self' ? t('em.self') : t('em.positions')} ${(id === 'self' ? data.self || [] : data.positions || []).length}`,
+                      ),
+                    ),
+                    h(
+                      'button',
+                      { className: 'sw-btn sw-btn-sm', type: 'button', style: { marginLeft: 'auto' }, onClick: toggleAll },
+                      allOn ? t('em.unselectAll') : t('em.selectAll'),
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-em-list' },
+                    rows.length
+                      ? rows.map((item) =>
+                          h(
+                            'label',
+                            { className: 'sw-em-row', key: item.code },
+                            h('input', {
+                              type: 'checkbox',
+                              checked: checked[item.code] === true,
+                              onChange: (event) => setChecked({ ...checked, [item.code]: event.target.checked }),
+                            }),
+                            h('span', { className: 'sw-em-name' }, item.name),
+                            h('span', { className: 'sw-em-code' }, item.code),
+                            item.shares ? h('span', { className: 'sw-em-meta' }, t('em.shares').replace('{n}', String(item.shares))) : null,
+                            item.cost ? h('span', { className: 'sw-em-meta' }, t('em.cost').replace('{p}', String(item.cost))) : null,
+                          ),
+                        )
+                      : h('div', { className: 'sw-hint' }, tab === 'positions' ? t('em.emptyPositions') : t('em.emptySelf')),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-import-foot' },
+                    h('span', { className: 'sw-hint' }, t('em.selected').replace('{n}', String(codes.length))),
+                    h('button', { className: 'sw-btn sw-btn-primary sw-btn-sm', type: 'button', disabled: importing || !codes.length, onClick: addSelected }, importing ? t('app.saving') : t('em.addSelected')),
+                    notice ? h('span', { className: 'sw-hint' }, notice) : null,
+                  ),
+                )
+              : null,
+          )
+        }
+
         function ImportPanel(props) {
           const [mode, setMode] = useState('text')
           const [text, setText] = useState('')
@@ -5897,7 +6295,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                     { className: 'sw-tabs' },
-                    ...['text', 'image', 'json', 'trash'].map((tab) =>
+                    ...['text', 'image', 'json', 'em', 'trash'].map((tab) =>
                   h(
                     'button',
                     {
@@ -6009,6 +6407,9 @@ window.__ModuleLoader__.load({
                     onChange: (event) => setJsonText(event.target.value),
                   }),
                 )
+              : null,
+            mode === 'em'
+              ? h(EastmoneyPanel, { settings: props.settings, onImported: props.onImported })
               : null,
             mode === 'trash'
               ? h(
@@ -6428,6 +6829,7 @@ window.__ModuleLoader__.load({
                     market,
                     lastQuoteAt: data ? data.lastQuoteAt || data.lastScanAt : null,
                     autoQuotes: settings.autoQuotes !== false,
+                    autoQuoteMin: Number(settings.autoQuoteMin) || 10,
                     quotesBusy,
                     newsBusy,
                     onRefreshQuotes: refreshQuotesNow,
@@ -6484,6 +6886,8 @@ window.__ModuleLoader__.load({
                   ? h(ImportPanel, {
                       vision: data?.vision,
                       trash: data?.trash || [],
+                      settings: data?.settings,
+                      onImported: (next) => applyData(next),
                       onQuickAdd: addStock,
                       onRestored: (result) => {
                         applyData(result)
