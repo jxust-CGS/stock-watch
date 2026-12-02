@@ -1285,3 +1285,404 @@ if (independent < 5) return { advice: null, reason: '样本不足（独立观测
 - 缺字段的因子不再按 0.5 计入：新浪兜底没有主力资金/60 日涨幅时，原来的算法会把所有票压在 50 分附近、排序失去意义；现在按「已知因子重新归一」计分。
 - 阈值按当日行情放宽：涨幅 1%~8% → 0.5%~9%、换手 2%~20% → 1%~25%、量比 ≥1 → ≥0.8、主力 ≥1% → ≥0、成交额 ≥1 亿 → ≥0.5 亿、板块前 3 → 前 5、热度 ≥60% → ≥55%。
 - 实测（19:35）：`POST /picks/screen` 只传 `sector` 返回 12 只候选，板块为 IT服务Ⅱ / 计算机 / 印制电路板 / 半导体，评分 62.6~64.1，理由含「板块「X」 / 当日涨幅」；离线 `test-sector` 17 项全过。
+
+
+---
+
+## 32. 规则冲突前置检查（v1.5.2 · 2026-12-02）
+
+点「开始筛选」时先判一次规则组合是否自相矛盾，冲突就直接挡下来，不再空跑几十秒。
+
+### 32.1 检测项
+
+| code | 级别 | 触发条件 | 说明 |
+| --- | --- | --- | --- |
+| `oversold-bearish` | error | 选了「超跌反弹」且「弱势行情只留抗跌」开着且大盘 score < −30 | 前者要 60 日涨幅 ≤ −20%，后者要 > 0，按定义必然空集 |
+| `quota-short` | warn | 规则数 > 入选数量 | 名额共享，池子小的规则会被饿死 |
+| `concept-stack` | warn | 「只看热门概念」开着且同时选了行业轮动 / 板块动量轮动 | 三重概念门槛容易收窄成空集 |
+
+### 32.2 生效路径
+
+- `lib/presets.js` 新增导出 `ruleConflicts({ presets, limit, options, market })`，返回 `[{ code, level, text }]`，文案带规则名与原因。
+- `index.js`：新增 `POST /picks/check`（返回 `{ ok, conflicts }`，客户端点按钮时先调它，毫秒级）；`screenNow()` 里对 error 级冲突直接抛错（HTTP 409，与「没有启用规则」同一条返回路径）；**自动批次不拦**——剔除冲突规则后照常出票，并把说明写进 warnings。
+- `client.js`：`startPickScreen()` 先调 `/picks/check`，有 error 就只更新提示不发起筛选；筛选页在按钮上方渲染冲突块（error 红框、warn 琥珀框，各自带「冲突 / 提示」标签）；同一段文案不会在按钮旁重复出现（`pickStudio.error === conflictText` 时不再重复渲染）。
+
+### 32.3 验收
+
+- `.tmp/test-conflicts.mjs` 9 项全过：弱势行情拦截、关掉「只留抗跌」后放行、强势行情放行、小池规则不受影响、名额不足提示、概念叠加提示、关掉概念开关后不再提示、文案含规则名与原因。
+- 接口实测：`POST /picks/check` 传 7 条规则返回 `concept-stack` 提示且 `ok:true`；当日大盘 score 为 +47（强势），`oversold` 单条正确返回无冲突（说明判定是实时的，不是写死的）。
+- 预览截图：`.tmp/crop-conflict.png`（浅色）、`.tmp/crop-conflict-dark.png`（深色）。
+
+
+---
+
+## 33. 自动选股改由定时任务驱动（v1.5.3 · 2026-12-02）
+
+### 33.1 变更动机
+
+旧实现是插件内自己起一个 60 秒心跳，判断「是否过了 15:10 / 15:25、今天是否已跑、失败是否过了 10 分钟冷却」。问题：看不见（任务页里没有）、改不了时间、停不了（只能关筛选页那个开关）、失败记录只在 `settings.picks.lastError` 里躺一行。
+
+### 33.2 现在的结构
+
+| 项目 | 值 |
+| --- | --- |
+| 任务类型 | `pick-screen`（盘后选股）、`pick-track`（批次跟踪） |
+| 默认任务 | `task-pick-screen`、`task-pick-track`，随插件首次启动播种 |
+| 时段 | 选股 15:10 / 16:00 / 17:30；跟踪 15:25 / 16:05 / 17:35（交易日，mode: times） |
+| 去重 | 任务内部按 `settings.picks.lastRunDay` / `lastTrackDay` 判重，跑过的时段静默跳过（任务历史里显示为 quiet） |
+| 推送 | 走任务自身的 outputs（`panel` + `push`），不再由 `runPicks` 内部推送 |
+| 开关 | 筛选页「每日盘后自动跑」直接写 `task-pick-screen.enabled`；`settings.picks.auto` 仅作镜像 |
+
+多个时段的意义：15:10 那次如果失败（上游抖动）或 DSH 那时没启动，16:00 / 17:30 会自动补跑；已经跑成功的话后续时段只记一条 quiet 记录，不会重复出票。跟踪同理——收盘价未发布时 15:25 会返回 `no-new-bar`，16:05 再试。
+
+### 33.3 代码位置
+
+- `index.js`：两个 `taskEngine.registerType`（紧跟 `createLlmTaskType` 之后）；`ensureDefaultTasks()` 里播种任务与一次性时段扩写（`settings.picks.tasksExpanded`）；原 `ctx.effect(..., 'stock-watch: picks')` 整块删除（51 行）。
+- `index.js` `POST /picks/settings`：`auto` 变化时同步 `task-pick-screen.enabled`。
+- `publicPayload().pickTask`：暴露两个任务的 `{ id, enabled, scheduleText, nextRunAt }`，筛选页据此显示真实时间与开关状态。
+- `client.js`：筛选页的复选框初值改为读任务状态；提示文案改为「由「任务」页的定时任务执行：…」，任务缺失时提示去「任务」页添加。
+
+### 33.4 验收
+
+- `.tmp/test-pick-task.mjs` 6 项全过：times 模式命中 15:10 / 16:00 / 17:30、17:31 不命中、周六不命中、`nextRunAt` 正常。
+- 重载后 `GET /tasks`：`task-pick-screen | pick-screen | true | 每日时点 · 15:10、16:00、17:30 · 交易日`，跟踪任务同为三时段。
+- 手动跑 `task-pick-screen`：quiet「今天已经跑过一批，跳过」（去重生效）；手动跑 `task-pick-track`：1.0s 返回，写回当日结算点（`daily[0].settled = true`）。
+- `POST /picks/settings {auto:false}` → 任务 `enabled:false`；改回 `true` → 恢复，两向同步无误。
+- `node --check`（index/client）、`test-picks`（ALL PASS）、`test-conflicts`（9 passed）均通过。
+
+
+---
+
+## 34. 选股报告与输出模板绑定（v1.5.0 · 2026-12-02）
+
+需求：「盘后选股的报告，在选股模块的批次里查看，输出格式模板也需要单独创建并绑定」。
+
+### 34.1 设计
+
+- 报告不再是「任务历史里的一次输出」，而是**批次的属性**：落库时按模板渲染一次，写进 `batch.report`，随批次一起保存。任务历史的滚动清理（保留 50 份）不会影响它，模板后来被改动也不会改写历史报告。
+- 模板独立成类：内置 `ot-pick`（name「选股报告」，`format: 'markdown'`，`scope: 'pick'`，章节 `summary / funnel / picks / notes / meta`），在「输出模板」页可见、可复制、可改章节；新建模板时勾选「筛选漏斗」「选股结果」两节即可用于选股。
+- 绑定点在任务：`pick-screen` 任务类型的 `params` 是一个函数（运行时求值），返回 `[{ key: 'templateId', type: 'select', options: 所有非盯盘模板, default: 'ot-pick' }]`；任务详情里改这个下拉即换模板。
+- 手工路径同样吃同一个模板：`POST /picks/screen` 出来的预览在 `POST /picks/confirm` 落库时也会渲染报告（模板取 `settings.picks.templateId`）。
+
+### 34.2 渲染数据
+
+`pickRenderData(batch)` 把批次翻译成模板数据：
+
+| 段 | 内容 |
+| --- | --- |
+| summary | `规则A / 规则B · 入选 N 只 · 市场 main/gem/star` |
+| funnel | `池 X → 通过门槛 Y → 精筛 Z → 入选 N` + `主要淘汰：<前 5 项门槛标签与计数>` |
+| picks | 逐票「名次. 名称(代码) 价格 涨跌% · 规则 · 分 N」+ 缩进「依据：…」+「点评：…」（LLM 话术，降级时省略） |
+| notes | 警告 + 复核降级原因 + 复核 notes，**去重后**逐行 |
+| meta | 批次号 / 规则名 / 数据来源声明 |
+
+### 34.3 文本细节
+
+- `renderText()` 不再给一切行加 `·`：以数字开头的有序条目保持原样，以空格开头的续行只做缩进——否则「· 1. 名称」这种双重符号在面板里很难看。
+- `pushText` 同样处理续行，避免推送正文里每条「依据」都变成独立列表项。
+- `reasonList()` 里 60 日涨幅缺失时不再输出「60 日涨幅 null%」，整句跳过（新浪兜底时该字段为空）。
+
+### 34.4 验收
+
+- `stock_watch run-task task-pick-screen`：62.9s 生成 `pk-20261202-202111`，返回的 `report` 含 5 段，`pushText` 续行已缩进。
+- `GET /picks/batches/<id>` 返回 `batch.report`（`templateId: 'ot-pick'`、`templateName: '选股报告'`、`sections: summary,funnel,picks,notes,meta`）。
+- `GET /tasks` 的 `pick-screen.params` 是含 6 个模板选项的下拉，默认 `ot-pick`；已有任务已合并该默认值。
+- 校验：`node --check` 全部通过；26 个 token 有定义、CSS 61888 字符、depth 0；类名 369 used / 402 defined。
+
+
+---
+
+## 35. 选股任务参数化与报告归属（v1.5.1 · 2026-12-02）
+
+### 35.1 动机
+
+「盘后选股」任务原来只有一个「输出模板」参数，而规则、市场、数量、两个开关仍只能回筛选页改；同时任务的「查看报告」把选股报告塞进了盯盘报告中心，与批次重复。三处一起改。
+
+### 35.2 任务参数即选股设置
+
+`pick-screen` 的 `params` 是一个函数（运行时取启用规则），返回六项：
+
+| 参数 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| 选股规则 | multiselect | 全部启用规则 | 选项来自 `pickRules()`，停用的不出现，选项标签带 `v{n}` |
+| 市场范围 | multiselect | `settings.picks.markets` | 与筛选页同一套市场定义 |
+| 入选数量 | number | 8 | 夹在 1..30 |
+| 只看热门概念 | boolean | 关 | 对应 `conceptOnly` |
+| 弱势行情只留抗跌 | boolean | 开 | 对应 `excludeBearish` |
+| 报告模板 | select | `ot-pick` | 渲染 `batch.report` 用 |
+
+`run(task)` 把六项解包后传给 `runPicks()`，返回里额外带 `batchId` / `batchDate`，供前端跳转。
+
+### 35.3 报告归属
+
+- `pick-screen` 与 `pick-track` 两个类型都标了 `hideFromCenter: true`；`lib/tasks.js` 在写 run 记录时据此跳过 `pushReport`，所以它们不再进入盯盘报告中心。
+- run 记录新增 `type` / `batchId` / `batchDate`：前端凭 `type` 区分「看报告」与「看批次」。
+- 启动时一次性清理历史 `state.taskReports` 中以 `task-pick-` 开头的条目。
+
+### 35.4 前端跳转
+
+触发点有三处（任务行按钮、报告中心顶栏按钮、报告中心详情按钮），统一走 `openRunOutput(run)`：
+
+```js
+isPickRunEntry(run) ? onOpenPicks(run.batchId) : openReport'(run)
+```
+
+`onOpenPicks` 先 `pickStudio.patch({ sub: 'batches', focusBatchId })` 再切 tab 到「选股」；`PickPanel` 的 sub 初值读 `pickStudio.sub`，并在订阅回调里同步，因此切过去直接落在批次子页且选中该批次（`refreshList` 优先用 `focusBatchId`）。
+
+### 35.5 验收
+
+- `POST /picks/check` 带 `{"presetIds":["breakout","dip"],"markets":["main"],"limit":5}` → `conflicts: []`（参数生效）；`{"presetIds":[]}` → 409「请至少选择一个选股规则」。
+- `stock_watch run-task task-pick-track` 的 run 带 `type:'pick-track'`。
+- `GET /tasks` 的 `reports` 只剩 `task-llm-watch` / `task-intraday-watch`。
+- `node --check`、`validate-tokens`（26 token / 62404 字符 / depth 0）、`audit-classes`（370 used / 403 defined）通过。
+
+
+---
+
+## 36. 任务页子页签化（v1.5.2 · 2026-12-02）
+
+「报告中心」原来是叠在任务页上的全屏浮层。现在任务页和选股页一样用子页签：**定时任务** / **报告中心** / **运行历史**。
+
+- `ReportSheet` 增加 `inline` 模式：根节点换成 `sw-sheet sw-sheet-inline`（`position:static`、无阴影、无遮罩），✕ 按钮在无 `onClose` 时不渲染，`sw-sheet-body` 补 1px 边框与 `min-height:380px`。
+- `TaskPanel` 用 `.sw-pick-tabs`（复用选股页样式）渲染三个子页签；「报告中心」懒挂载内嵌 `ReportSheet` 并放在常驻的 `.sw-report-slot`，用 `display:none` 切换，避免切页签丢状态；「运行历史」沿用原历史卡片。
+- 原浮层整套删除：根组件不再有 `reportRun` 状态与 `ReportSheet` 渲染，`TaskPanel` 的 `onOpenReport` prop 一并移除。
+
+## 37. 运行记录可点跳转（v1.5.2 · 2026-12-02）
+
+- 三处「名字」变成可点：任务列表里的任务名、运行历史里的记录名、运行详情里的标题。
+- 统一走 `openRunById(run)`：选股类运行跳到「选股 · 批次」并选中批次；其余跳到「报告中心」并选中该次运行（内嵌 `ReportSheet` 通过 `focusRunId` prop 触发 `openRun` 的 `useEffect`）。
+- 列表行本身是按钮，行内的名字用 `span[role=link]` + `stopPropagation`，避免按钮嵌套。
+- 新增 `.sw-run-link` 样式（去边框、hover 变品牌色并加下划线）；任务名的 `font-size/font-weight` 不受影响（只继承 `font-family`）。
+
+### 验收
+
+- 选股任务行恒定显示「查看批次」（按任务类型判定，不再依赖旧运行记录是否带 `type`）。
+- 普通任务行显示「查看报告」，点按钮或点任务名都会进入报告中心并选中最近一次运行。
+- `node --check` 通过；token 26 个均有定义、CSS 63186 字符 / 592 条规则、括号 depth 0；类名 372 used / 407 defined。
+
+
+---
+
+## 38. 任务页头部归位（v1.5.2 · 2026-12-02）
+
+「定时任务」标题与「新建任务」按钮原先渲染在子页签上方，属于页级头部；子页签化之后它与第一个页签重复，且新建入口在「报告中心」「运行历史」下也一直挂着。
+
+- 位置：从 `.sw-import` 的第一个子节点移到 `.sw-task-body` 内，条件是 `sub === 'list' && !draft`——只在「定时任务」页签、且未进入编辑表单时显示（表单自带标题与底部按钮，避免双份）。
+- 结构：`.sw-task-body` 为 flex 列（gap 14），头部作为首个子项，与下方任务列表同列对齐，宽度与列表一致，不再横跨子页签。
+- 不变式：新建入口在报告中心/运行历史下不再出现，回到第一个页签即可见；`props.onClose` 的 ✕ 跟随头部一起移动。
+- 验收：`node --check` 通过；预览页新增 `listPanel` 变体（`.tmp/preview-tasklist-{light,dark}.html`），截图为 `.tmp/shot-tasklist-{light,dark}.png`，浅色/深色下头部与任务卡左边界对齐。
+
+
+---
+
+## 39. 盯盘报告：按任务预筛与改名（v1.5.3 · 2026-12-02）
+
+- 改名：`report.title` / `report.open` 由「报告中心」改为「盯盘报告」（英文 Watch report），子页签与内嵌面板标题同步；README 章节名随之改为「盯盘报告与复盘」。
+- 从任务行「查看报告」进入时自动按该任务筛选：
+  - `TaskPanel` 新增 `reportTask` 状态，`openReportTab(runId, focusTaskId)` 同时记录两者，经 `focusTaskId` 传给 `ReportSheet`；`openRunById()` 用 `run.taskId` 作为 focus，任务行在「尚无运行记录」时用 `task.id` 作为 focus 直接进报告页。
+  - `ReportSheet` 新增 `useEffect([props.focusTaskId])`：值变化且与当前 `taskId` 不同时 `setTaskId`，由既有的 `useEffect([taskId])` 触发重新拉取。
+  - `loadRuns()` 的选择逻辑改为「传入的 runId 确实在本次列表里才选它，否则选最新一条」，避免切筛选后仍停在上一个任务的运行上。
+- 任务筛选项只列盯盘类任务：新增模块级 `isPickTaskEntry(task)`（与 `isPickRunEntry` 同构：类型为 `pick-screen`/`pick-track` 或 id 以 `task-pick-` 开头），下拉框渲染时过滤，选股/批次跟踪不再出现。
+- 验收：`node --check` 通过；26 token / CSS 63186 字符 / depth 0；类名 372 used / 407 defined；预览页 `.tmp/preview-tasktabs-{light,dark}.html` 截图确认标题与筛选值。
+
+
+---
+
+## 40. 运行历史独立成页 + 任务类型筛选（v1.5.4 · 2026-12-02）
+
+- 问题：运行历史原先是「在任务列表下方插入一张卡」的叠加式视图，`historyOpen` 为 false 时会退回渲染任务列表，导致「运行历史」页签里同时出现任务列表；且只能从任务行的「历史」按钮按任务筛选，无法按类型浏览。
+- 独立成页：`.sw-task-body` 的分支改为 `sub === 'history' ? 历史卡 : (draft ? 表单 : 任务列表)`，删除 `historyOpen` 状态与 `closeHistory()`（页签本身就是退出方式）；进入页签时若列表为空则自动 `openHistory(historyTaskId || '')`。
+- 任务类型筛选：新增 `historyType` 状态与 `runTypeOf(entry)`（优先 `entry.type`，回退到 `tasks` 里同 `taskId` 的 `type`），派生 `historyFiltered`；卡头渲染「运行历史 · 任务类型 [全部类型 | …] · N 条」，选项来自 `props.types`（即 `data.taskTypes`，含 `盘后选股`/`批次跟踪`）。
+- 数据获取：`openHistory(taskId)` 改为统一拉 `GET /tasks/runs?limit=100`（不再带 `taskId`），有 `taskId` 时把类型预置到筛选器——这样「从任务行点历史」得到的是该任务所属类型的全部运行，切换筛选不再发请求。
+- 空态分三级：`historyRuns.length === 0 && !busy` → 「还没有运行记录」；有记录但筛选后为空 → 「该类型下没有运行记录」；加载中 → 「运行中」。
+- 新增 i18n：`task.filterType` / `task.filterAll` / `task.filterCount` / `task.filterEmpty`（中英各一套）。
+- 验收：`node --check` 通过；26 token / depth 0；类名 372 used / 407 defined；`GET /tasks/runs` 实测返回的 run 带 `type`（`pick-track`/`pick-screen`），筛选可用；预览页新增 `historyPanel` 变体，截图 `.tmp/shot-taskhistory-{light,dark}.png`。
+
+
+---
+
+## 41. 修复：运行历史页仍渲染任务列表（v1.5.5 · 2026-12-02）
+
+- 真正的 bug：`.sw-task-body` 的子节点是三个并列表达式——列表头部（`sub === 'list' && !draft`）、运行历史卡（`sub === 'history'`）、**表单或任务列表（`draft ? form : tasks.map(...)`）**。最后一段没有判断 `sub`，所以在「运行历史」页签下历史卡与任务列表会同时渲染，视觉上就是「历史界面下方还有任务列表」。
+- 修法：最后一段加上页签守卫——
+  - `draft ? h(form)` → `sub === 'list' && draft ? h(form)`
+  - `tasks.length === 0 ? empty : tasks.map(...)` → 外层再包 `sub !== 'list' ? null : (…)`
+- 现在四个页签的渲染是互斥的：`list` → 头部 + 表单或列表；`history` → 只有历史卡；`report` → 只有内嵌报告中心（`.sw-task-body` 整体 display:none）。
+- 教训：`.tmp` 下的预览页是手写 DOM，只能验证「样式」不能验证「分支逻辑」；这类条件渲染必须回到组件源码核对每个分支的守卫条件。
+- 验收：`node --check` 通过；`tasks.map(` 在组件内仅出现一次且位于 `sub !== 'list' ? null :` 之后（已用脚本断言）。
+
+
+---
+
+## 42. 运行历史：进入即刷新 + 明细计数（v1.5.6 · 2026-12-02）
+
+反馈「运行历史里数据全是空的」。核查结论：**数据没有丢**——`GET /tasks/runs?limit=5` 返回 `total: 158`，服务端保留上限是 `MAX_RUNS = 200`（`lib/tasks.js:18`），最近一次记录为 `pick-track / 补记 1 天`。空列表来自客户端：
+
+- 原逻辑只在 `!historyRuns.length && !historyBusy` 时才拉取，切页签时若已有过一次空结果就不会重试；插件重载瞬间的失败请求会让列表一直停在空状态，而错误提示在面板顶部，很容易被忽略。
+- 修法一：切到「运行历史」页签**总是**重新拉取（`if (key === 'history') openHistory(historyTaskId || '')`）。
+- 修法二：卡头右侧从「N 条」改为「N 条 · 共 M 条」，`M` 取接口返回的 `total`（新增 state `historyTotal`、i18n `task.filterTotal`）——一眼能区分「服务端没数据」和「筛选后为 0」。
+- 修法三：卡头新增「刷新」按钮（`openHistory(historyTaskId)`，忙时显示「加载中…」并禁用）。
+- 验收：`node --check` 通过；接口实测 `total 158 / 10s of rows`；预览页截图 `.tmp/shot-taskhistory-{light,dark}.png` 显示「3 条 · 共 158」与刷新按钮。
+
+
+---
+
+## 43. 运行历史真正为空的原因：重构遗留的失效引用（v1.5.7 · 2026-12-02）
+
+前一轮把「运行历史」从卡内展开改成独立页签时，删掉了 `historyOpen` 状态，但 `openHistory()` 里仍保留 `setHistoryOpen(true)`。于是每次调用都会在 `setSub('history')` 之后立刻抛 `ReferenceError`：
+
+- 页签正常切换 → 界面上就是「运行历史」页，但列表从未发起请求；
+- `setHistoryBusy(true)` 在抛错之后，所以连「加载中」都不显示；
+- 上一轮加的「刷新」按钮走的是同一个函数，点它同样无反应；
+- 因为异常发生在 async 函数内部，控制台只是一条 unhandled rejection，页面上没有任何提示。
+
+同类问题还有一处：选股预览的「取消预览」按钮仍调用已随重构移除的 `setPreview([])`/`setChoice([])`，点它也是静默失败。
+
+修复：
+
+- 删除 `openHistory()` 里的 `setHistoryOpen(true)`。
+- 「取消预览」改为 `pickStudio.patch({ preview: null, choice: [] })`。
+- 新增两个静态体检脚本：`.tmp/check-setters.mjs`（全文件扫描 `setX(` 与 `useState` 声明）与 `.tmp/check-scope-setters.mjs`（按函数作用域扫描，避免跨组件同名误判），当前输出均为「无缺失」。
+- 教训：`.tmp` 的手写预览页与 `node --check` 都查不出这类问题（语法合法、渲染逻辑也写对了），**只有真机点击才会暴露**。重构删除 state 后必须全文搜索该 setter 的残留调用。
+
+
+---
+
+## 44. 样式统一：P0 + P1（v1.6.0 · 2026-12-02）
+
+### 44.1 P0（影响可读性）
+
+| 项 | 改法 | 前后（浅色，layer-1 底） |
+| --- | --- | --- |
+| 跌色对比不足 | `--sw-down` 由 `state-success-primary` 改为 `color-mix(in srgb, state-success 64%, #000)`；深色下用 `body[data-ds-dark-theme] .sw-root` 还原原色 | 2.28:1 → **5.14:1** |
+| 涨色边界 | `--sw-up` 改为 `color-mix(in srgb, state-error 86%, #000)`；深色改为 92% + 8% 白 | 4.50:1 → **5.80:1**（深色 4.77 → 5.20） |
+| 徽标发虚 | 底色 12%/14% → 10%，补 32% 同色描边，good/bad 复用强色 | 绿 2.05:1 → **4.49:1**，红 3.70 → **4.87:1**（深色 4.53 / 5.84） |
+| 10–11px 用三级色 | `.sw-batch-sub`、`.sw-pick-thead`、`.sw-table-head` 改二级色 | 3.71:1 → 5.80:1 |
+| 骨架屏深色不可见 | `.sw-skel` 边框 `border-l1` → `border-l2` | 深色可见 |
+
+### 44.2 P1（一致性）
+
+| 项 | 改法 |
+| --- | --- |
+| `.sw-chip` 重复定义 | 删掉后一处（r7 / layer-2 / 无光标），保留胶囊版并补 `display:inline-flex / gap:6px / white-space:nowrap` |
+| `.sw-badge` 重复定义 | 合并为一条（补 `border:1px solid transparent` 以保留 `[data-verified]` 的描边位），删掉后一条 |
+| 卡片两套规格 | `.sw-pick-card`、`.sw-task`、`.sw-preview` 内边距统一 `12px 14px`（圆角均 10px）；`.sw-card` 保留 `12px / 14×16` 作为「区块容器」档，两档成为有意分层 |
+| 表格两套字号 | `.sw-table` `11.5px → 12px`、行内边距 `5px → 6px`；`.sw-pick-trow` 显式 `12px` + `6px 8px` |
+| `.sw-card-title` 中英混排 | 去掉 `uppercase` 与 `0.08em` 字距，`11px/600 → 12px/650`，`margin-bottom 10 → 8` |
+| 字号/圆角档位过密 | 全局收档：`9→10 / 10.5→11 / 11.5→12 / 12.5→13 / 13.5→14`（51 处）；`3→4 / 5→6 / 7→8 / 9→10`（16 处）。字号 18 档 → **13 档**（10/11/12/13 覆盖 181/241 处 ≈ 75%），圆角 12 档 → **8 档**（核心 4/6/8/10/12/999/50%） |
+
+gap 未收档：`2px` 在表格行、`1px` 在行情条分隔线是刻意紧凑，统一到 4px 会撑破行高；如需继续收敛应逐处评估。
+
+### 44.3 验收
+
+`node --check` 通过；`validate-tokens` 26 个 token 全有定义、CSS 63203 字符、591 条规则、括号 depth 0；`audit-classes` 372 used / 407 defined（未定义 4 项仍是历史遗留 + 1 处误报）。预览页 `.tmp/preview-gallery-{light,dark}.html` 与 `.tmp/shot-gallery-{light,dark}.png` 复核：浅色绿字/徽标清晰、深色 chip 与 badge 描边统一、卡片圆角一致。
+
+P2（原生 checkbox、空态与骨架屏统一、任务行五个同权重按钮、17 个硬编码 hex、transition 六种写法）本轮未动。
+
+
+---
+
+## 45. 页签内边距统一（v1.6.1 · 2026-12-02）
+
+用户反馈「规则 / 智能体 / 输出 / 选股这几个选项卡内的边距不协调」。根因是每个面板各自带内边距，数值互不相同：
+
+| 面板 | 改前 | 改后 |
+| --- | --- | --- |
+| 异动、设置（`.sw-import`） | `18px 20px 28px`，gap 14 | 由 `.sw-tab-body` 统一提供，面板内 gap 12 |
+| 任务（`.sw-task-body`） | 无内边距，gap 14 | 同上 |
+| 选股（`.sw-pick`） | `2px`，gap 12 | 同上 |
+| 规则 / 智能体 / 输出（`.sw-catalog`） | `2px`，gap 12 | 同上 |
+
+做法：
+- `.sw-tab-body{padding:14px 16px 20px}` —— 四类页签共用一条 gutter，横向与 `.sw-tabbar`（`0 16px`）、`.sw-toolbar`（`8px 16px`）对齐。
+- `.sw-tab-body .sw-import,.sw-tab-body>.sw-task-body,.sw-tab-body>.sw-pick,.sw-tab-body>.sw-catalog{padding:0}` —— 面板不再自带内边距，避免叠成 32px；`.sw-import` 在弹窗等非页签场景仍保留自身 padding（用后代选择器限定作用域）。
+- 纵向节奏统一为 `gap:12px`（原来 12/14 混用），首屏元素距页签底边 14px。
+
+验收（无头渲染 + 逐像素测左侧留白，2 倍图换算成 CSS px）：规则、任务、选股三个页签的首行内容左边界均为 **36px**（16 页边距 + 4 页面居中 + 16 tab-body），改前分别为 36 / 32 / 18。`node --check` 通过；token 26 个全有定义。
+
+
+---
+
+## 46. 输出模板的「适用任务」分类（v1.7.0 · 2026-12-02）
+
+需求：模板要能限定适用的任务范围，避免把「选股报告」绑到盯盘任务上。
+
+- 数据：`normalizeOutputTemplate()` 增加 `taskTypes: string[]`（去空、去重、上限 20；空数组 = 通用）。新增 `templateFitsTask(template, taskType)` = `!taskTypes.length || taskTypes.includes(taskType)`。
+- 内置默认：`ot-review` → `['flow','llm-watch']`、`ot-pick` → `['pick-screen']`，其余（markdown / html / push）为空即通用。
+- **内置模板的分类以代码为准**：新增 `BUILTIN_SCOPE_TASK_TYPES` 映射，`normalizeOutputTemplate` 对内置 id 直接取代码里的 `scope`/`taskTypes`。原因：state.json 里残留着这两个字段出现之前的旧副本（`taskTypes: []`、`scope: 'all'`），`mergeEntities` 会让旧副本覆盖内置定义，导致 ot-pick 的 `scope` 与 `taskTypes` 双双丢失。要放宽内置模板的分类，复制成自定义模板再改。
+- 服务端：`pickTemplates()` 的过滤条件由 `scope !== 'watch'` 改为 `templateFitsTask(item, 'pick-screen')`；`pickTemplate(id)` 不匹配时回退内置 `ot-pick`。`saveTask()` 在保存前收集 flow 的 `pipeline.output.templateId`/`templates` 与任意任务的 `params.templateId`，校验存在性与适用性，不通过抛「输出模板「X」不适用于<任务类型>」。
+- 前端：`TaskPanel` 的 `templatesFor(typeId)` 让两处模板下拉按任务类型过滤；输出模板编辑器新增「适用任务」chip 组（「全部任务」= 清空，其余多选），新增 i18n `catalog.taskTypes/taskTypesHint/taskTypesAll`。
+- 验收：`test-template-types.mjs` 9 项通过；接口实测 `GET /output-templates` 返回 `ot-review: ['flow','llm-watch']`、`ot-pick: ['pick-screen'] + scope 'pick'`；`GET /tasks` 的 `pick-screen` 模板下拉为 markdown/html/push/pick/自定义副本（无 ot-review）；把 flow 任务的 `params.templateId` 改成 `ot-pick` 保存 → 400「输出模板「选股报告」不适用于编排流水线」；改回 `ot-push` → 200 并落库。
+- 顺带修工具链：`.tmp/make-catalog.mjs` 等 8 个脚本用 `indexOf('const CSS = `') + 12` 截取 CSS，CSS 模板改为反引号后换行后偏移错位，截出空串（预览页全无样式）。统一改成 `+ 'const CSS = `'.length` 并找下一个反引号，审计脚本的统计随之恢复正确（字号 13 档、CSS 62728 字符）。
+
+
+---
+
+## 47. 运行历史标题对齐「盯盘报告」（v1.7.1 · 2026-12-02）
+
+- 问题：运行历史的标题用的是卡片内的 `.sw-card-title`（12px + 行内塞下拉、计数、刷新），与「定时任务」「盯盘报告」的页级标题（14px/650 + 说明 + 右侧工具）不一致。
+- 改法：把标题行移出卡片，作为 `.sw-task-body` 的独立兄弟节点，结构对齐盯盘报告的 `.sw-sheet-head`——`<b class="sw-tab-head">运行历史</b>` + `sw-hint` 说明 + 右侧「任务类型下拉 / N 条 · 共 M 条 / 刷新」；卡片只承载记录列表与详情。
+- 统一三个子页签的标题：新增 `.sw-import-head .sw-tab-head{font-size:14px;font-weight:650;white-space:nowrap}`；「定时任务」原来的 `<span style="font-size:15px">` 改为同一类，并补一行说明（`task.hint` = 每个任务独立排程，可随时手动运行）。新增 i18n `task.historyHint` = 按任务类型筛选，点记录查看输出。
+- 验收：`node --check` 通过；预览页 `.tmp/make-tasktabs.mjs` 的三个变体同步后截图 `.tmp/shot-tasklist-{light,dark}.png`、`.tmp/shot-taskhistory-{light,dark}.png`；三个子页签的标题字号、说明位、右侧工具位完全对齐。
+
+
+---
+
+## 48. 运行历史头部收敛为「盯盘报告」同构（v1.7.2 · 2026-12-02）
+
+按用户反馈「盯盘报告标题是 2 行、筛选条件没有名称直接选、从任务点进来要自动筛选」，把上一版只对齐字号的头部彻底改成同构：
+
+- 结构统一为 `.sw-sheet-head` > `.sw-sheet-title`（`b` + `span` 竖排，天然两行）+ `.sw-sheet-tools`（右侧工具）。「定时任务」也换成同一套（`task.hint` 作为说明）。
+- 新增 `.sw-task-body .sw-sheet-head{padding:0;border-bottom:0;background:transparent}` —— 基础 `.sw-sheet-head` 自带 `bg-layer-1` 与边框，浅色看不出、深色会浮出一条浅带；任务页的头部不需要卡片感，故置透明。盯盘报告因为在外层 `.sw-sheet-inline` 里已被同样处理，两处最终一致。
+- 筛选控件改为**无 label 的直接下拉**，选项分两级：`<optgroup label="按任务">`（value `task:<id>`，显示任务名）与 `<optgroup label="按类型">`（value `type:<type>`）；`historyFiltered` 分别按 `entry.taskId` 与 `runTypeOf(entry)` 匹配。默认「全部任务」。
+- 从任务行点「历史」：`openHistory(task.id)` → 筛选值 `task:<id>`，精确到该任务（上一版按 `task.type`，同类型任务会混在一起）。
+- 刷新语义修正：抽出 `loadHistory()` 只负责拉数据，刷新按钮调它并把 `historyBusy` 置为「加载中」；`openHistory()` 只负责切页签、设筛选、再调 `loadHistory()`。下拉切换时清空 `historyTaskId`，点页签进入默认「全部任务」，不再继承上一次的任务筛选。
+- 验收：`node --check` 通过；`validate-tokens` 26 token / depth 0；预览页三个变体同步后截图 `.tmp/shot-taskhistory-{light,dark}.png`、`.tmp/shot-tasklist-light.png`，与 `.tmp/shot-tasktabs-light.png`（盯盘报告）逐项对齐：两行标题、右侧工具基线、无标签下拉。
+
+
+---
+
+## 49. 运行历史筛选只保留「按任务」（v1.7.3 · 2026-12-02）
+
+- 需求：筛选项只保留按任务，去掉「按类型」。
+- 下拉改为扁平结构：`全部任务` + 各任务名（value `task:<id>`），不再分 `optgroup`；`historyFiltered` 只保留 `task:` 分支，删除按 `runTypeOf` 匹配的逻辑。
+- 清理：`task.filterByTask` / `task.filterByType` 两组 i18n 键（中英）已无引用，一并删除；`props.types` 在任务面板里仍有其他用途（类型选择、`typeOf`），保留。
+- 验收：`node --check` 通过；预览页 `.tmp/make-tasktabs.mjs` 的历史变体同步为「盘中异动播报 ×3 条 · 共 158」，截图 `.tmp/shot-taskhistory-{light,dark}.png` 与筛选值一致。
+
+
+---
+
+## 50. 规则/智能体/输出并入驻「任务」子页签（v1.8.0 · 2026-12-02）
+
+- 需求：把顶层的「规则 / 智能体 / 输出」三个页签收进「任务」页，作为子页签。
+- 顶层 `TABS` 由 8 个减到 5 个：**自选 / 任务 / 异动 / 选股 / 设置**；`TaskPanel` 的子页签扩到 6 个：**定时任务 / 规则 / 智能体 / 输出 / 盯盘报告 / 运行历史**（`tab.rules` / `tab.agents` / `tab.outputs` 三个 i18n 键继续复用）。
+- 实现：`TaskPanel` 内新增 `sub === 'rules' | 'agents' | 'outputs'` 分支渲染 `CatalogPage`，`kind` 映射 `output → 'output'`，items 按子页签取 `props.ruleSets / props.agents / props.outputTemplates`；调用点补 `sectionCatalog` / `promptVariables` / `onReload: load` 三个 props。顶层分发里原来的 catalog 分支删除。
+- `.sw-task-body` 的显隐改为 `sub === 'list' || sub === 'history'` 才显示，catalog 子页签下隐藏，避免空容器占去 gap。
+- README 顶部页签说明与「规则 / 智能体 / 输出」段落同步改写。
+- 验收：`node --check` 通过；26 token / 372 类名全部有定义；失效 setter 扫描为 0；预览页截图 `.tmp/shot-tasklist-{light,dark}.png` 确认顶层 5 个页签、子页签 6 个且选中态正确。
+
+
+---
+
+## 51. 「规则」子页签更名「盯盘规则」（v1.8.1 · 2026-12-02）
+
+- 背景：选股页里也有一个「规则」子页签（选股规则），与任务页的盯盘规则同名，容易混淆。
+- 改法：任务页的子页签文案由 `tab.rules`（规则）改为 `catalog.rules`，其值同步改为「盯盘规则」/ `Watch rules`；`CatalogPage` 的页内标题原本就用 `catalog.rules`，两处自动一致。不再使用的 `tab.rules` 键（中英）删除。
+- README 的子页签清单与「盯盘规则 / 智能体 / 输出」段落同步改写。
+- 验收：`node --check` 通过；26 token / 372 类名全部有定义；预览截图 `.tmp/shot-tasklist-light.png` 显示「定时任务 / 盯盘规则 / 智能体 / 输出 / 盯盘报告 / 运行历史」。
+
+
+---
+
+## 52. 页签文案统一（v1.8.2 · 2026-12-02）
+
+| 位置 | 旧 | 新 |
+| --- | --- | --- |
+| 顶层页签 | 定时任务 | **任务** |
+| 任务 → 子页签 | 输出 | **输出模板**（复用 `catalog.outputs`，与页内标题一致） |
+| 选股 → 子页签 | 筛选 / 批次 / 规则 / 成绩 | **手工筛选 / 批次结果 / 选股规则 / 成绩盘点** |
+
+- 实现只改 i18n 值与两处标签引用：`tab.tasks` 值改为「任务」；输出子页签由 `tab.outputs` 换成 `catalog.outputs`（并删除不再使用的 `tab.outputs` 键）；`pick.sub.*` 四个值重命名，英文对应 `Manual / Results / Rules / Scorecard`。
+- `task.title`（子页签「定时任务」与页内标题）保持不变，仍指「定时任务」这一具体页面。
+- README 的页签清单、子页签说明、选股四子页同步改写。
+- 验收：`node --check` 通过；26 token / 372 类名全部有定义；预览截图 `.tmp/shot-tasklist-light.png`（定时任务 / 盯盘规则 / 智能体 / 输出模板 / 盯盘报告 / 运行历史）与 `.tmp/shot-pick-screen-light.png`（手工筛选 / 批次结果 / 选股规则 / 成绩盘点）。

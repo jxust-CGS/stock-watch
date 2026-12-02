@@ -22,7 +22,7 @@ import { evaluateRuleSet, normalizeRuleSet, builtinRuleSets, ruleCatalog } from 
 import { COLLECT_BLOCKS, blockSummary, collect } from './lib/collect.js'
 import { PROMPT_BLOCKS } from './lib/deps.js'
 import { PROMPT_VARIABLES, normalizeAgent, builtinAgents } from './lib/agents.js'
-import { SECTION_CATALOG, normalizeOutputTemplate, previewTemplate, builtinOutputTemplates } from './lib/render.js'
+import { SECTION_CATALOG, normalizeOutputTemplate, previewTemplate, builtinOutputTemplates, renderOutput, templateFitsTask } from './lib/render.js'
 import { allTemplates, saveTemplate, deleteTemplate, TEMPLATE_KINDS } from './lib/templates.js'
 import { buildSchedule, normalizeSchedule } from './lib/schedule.js'
 import { createAnomalyMonitor } from './lib/anomaly.js'
@@ -39,6 +39,7 @@ import {
   paramsHash,
   presetList,
   restoreRuleVersion,
+  ruleConflicts,
   ruleList,
   seedRules,
   setRuleEnabled,
@@ -121,6 +122,14 @@ async function mapLimit(items, limit, worker) {
 export function apply(ctx) {
   const state = loadState()
   const saver = createSaver(() => state)
+  // 选股产出已迁到批次里，之前误存进「盯盘报告中心」的记录一次性清掉
+  if (Array.isArray(state.taskReports)) {
+    const kept = state.taskReports.filter((entry) => !/^task-pick-/.test(String(entry?.taskId || '')))
+    if (kept.length !== state.taskReports.length) {
+      state.taskReports = kept
+      saver.schedule()
+    }
+  }
   const sources = createSources(() => state, () => saver.schedule())
   const pickStore = createPickStore()
   let scanning = false
@@ -175,6 +184,171 @@ export function apply(ctx) {
       refreshMarket,
     }),
   )
+
+  /**
+   * 选股模块的两个定时任务类型。旧实现是插件里自己起一个 60 秒心跳判断 15:10 /
+   * 15:25，问题是看不见、改不了、失败后只能靠 lastFailAt 冷却。改成任务后：
+   * 出现在「任务」页，能改时间、能停用、能手动跑一次，失败记录也走任务历史。
+   */
+  const PICK_TASK_TYPES = new Set(['pick-screen', 'pick-track'])
+
+  /** 选股报告可用的输出模板（排除只给盯盘用的）。 */
+  function pickTemplates() {
+    const list = (state.outputTemplates || []).filter((item) => item.enabled !== false && templateFitsTask(item, 'pick-screen'))
+    if (list.some((item) => item.id === 'ot-pick')) return list
+    const fallback = builtinOutputTemplates().find((item) => item.id === 'ot-pick')
+    return fallback ? [normalizeOutputTemplate({ ...fallback, updatedAt: 0 }), ...list] : list
+  }
+
+  function pickTemplate(id) {
+    const wanted = String(id || 'ot-pick')
+    const found = (state.outputTemplates || []).find((item) => item.id === wanted) || builtinOutputTemplates().find((item) => item.id === wanted)
+    const fallback = { id: 'ot-pick', name: '选股报告', scope: 'pick', taskTypes: ['pick-screen'] }
+    if (!found) return normalizeOutputTemplate(fallback)
+    return normalizeOutputTemplate(templateFitsTask(found, 'pick-screen') ? found : fallback)
+  }
+
+  /** 把一批结果整理成输出模板需要的数据形状。 */
+  function pickRenderData(batch) {
+    const funnel = Array.isArray(batch.funnel) ? batch.funnel : []
+    const funnelLines = [
+      `池 ${batch.poolSize} → 通过门槛 ${batch.candidateCount} → 精筛 ${batch.enrichedCount} → 入选 ${batch.members.length}`,
+    ]
+    const killed = funnel
+      .filter((item) => Number(item.count) > 0)
+      .sort((a, b) => Number(b.count) - Number(a.count))
+      .slice(0, 5)
+      .map((item) => `${item.label} ${item.count}`)
+    if (killed.length) funnelLines.push(`主要淘汰：${killed.join(' · ')}`)
+    const rawNotes = [...(batch.warnings || [])]
+    if (batch.review && batch.review.status === 'degraded') rawNotes.push(`模型复核降级：${batch.review.reason}`)
+    if (batch.review && batch.review.notes) rawNotes.push(batch.review.notes)
+    // 同一条兜底提示可能在漏斗、复核、警告里各来一次，去重后只留一行
+    const notes = [...new Set(rawNotes.map((line) => String(line).trim()).filter(Boolean))]
+    return {
+      title: `盘后选股 · ${batch.tradeDate}`,
+      summary: `${batch.presetNames.join(' / ')} · 入选 ${batch.members.length} 只 · 市场 ${(batch.marketIds || []).join('/')}`,
+      time: new Date(batch.at).toLocaleString('zh-CN', { hour12: false }),
+      source: '东财/新浪行情',
+      funnelLines,
+      pickRows: batch.members.map((member) => ({
+        rank: member.rank,
+        name: member.name,
+        code: member.code,
+        entryPrice: member.entryPrice,
+        entryChangePct: member.entryChangePct,
+        presetName: member.presetName,
+        score: member.score,
+        reasons: member.reasons || [],
+        pitch: member.pitch || member.llmReason || '',
+      })),
+      notes,
+      meta: `批次 ${batch.id} · 规则 ${batch.presetNames.join('/')} · 数据来自公开行情接口，仅供研究参考`,
+    }
+  }
+
+  taskEngine.registerType({
+    id: 'pick-screen',
+    label: '盘后选股',
+    description: '按启用的选股规则跑一批，结果写入批次列表',
+    // 产出挂在批次上，不再重复进「盯盘报告中心」
+    hideFromCenter: true,
+    params: () => {
+      const rules = pickRules()
+      const cfg = picksSettings()
+      return [
+        {
+          key: 'presetIds',
+          label: '选股规则',
+          type: 'multiselect',
+          options: rules.map((rule) => ({ value: rule.id, label: `${rule.name} v${rule.version}` })),
+          default: rules.filter((rule) => rule.enabled !== false).map((rule) => rule.id),
+          hint: '只在「选股 · 规则」页启用的规则里挑，停用的不会出现在这里',
+        },
+        {
+          key: 'markets',
+          label: '市场范围',
+          type: 'multiselect',
+          options: MARKETS.map((item) => ({ value: item.id, label: `${item.short || item.label} ±${item.limitPct}%` })),
+          default: Array.isArray(cfg.markets) && cfg.markets.length ? cfg.markets : MARKETS.map((item) => item.id),
+        },
+        { key: 'limit', label: '入选数量', type: 'number', default: cfg.limit || DEFAULT_LIMIT, hint: '1~30 只' },
+        { key: 'conceptOnly', label: '只看热门概念', type: 'boolean', default: cfg.conceptOnly === true },
+        { key: 'excludeBearish', label: '弱势行情只留抗跌', type: 'boolean', default: cfg.excludeBearish !== false },
+        {
+          key: 'templateId',
+          label: '报告模板',
+          type: 'select',
+          options: pickTemplates().map((item) => ({ value: item.id, label: item.name })),
+          default: cfg.templateId || 'ot-pick',
+        },
+      ]
+    },
+    async run(task) {
+      const cfg = picksSettings()
+      if (cfg.lastRunDay === localDate(new Date())) {
+        return { quiet: true, title: '盘后选股', summary: '今天已经跑过一批，跳过' }
+      }
+      const params = task.params || {}
+      const result = await runPicks({
+        trigger: 'auto',
+        presetIds: Array.isArray(params.presetIds) ? params.presetIds : undefined,
+        markets: Array.isArray(params.markets) ? params.markets : undefined,
+        limit: Number(params.limit) || undefined,
+        conceptOnly: params.conceptOnly === undefined ? undefined : params.conceptOnly === true,
+        excludeBearish: params.excludeBearish === undefined ? undefined : params.excludeBearish !== false,
+        templateId: params.templateId,
+      })
+      const batch = result.batch
+      // 报告在 saveBatch 里按任务绑定的模板渲染并挂在批次上，这里只取回来交给任务引擎
+      const report = batch.report || {}
+      return {
+        batchId: batch.id,
+        batchDate: batch.tradeDate,
+        title: report.title || `盘后选股 · ${batch.tradeDate}`,
+        summary: report.summary || `入选 ${batch.members.length} 只`,
+        sections: report.sections || [],
+        output: report.output || '',
+        pushText: report.pushText || pickPushText(batch, batch.members.filter((member) => member.isNew)),
+      }
+    },
+  })
+
+  taskEngine.registerType({
+    id: 'pick-track',
+    label: '批次跟踪',
+    description: '把在建批次的收盘价补齐并重算评分',
+    hideFromCenter: true,
+    params: [],
+    async run() {
+      const result = await trackPicks()
+      const batches = result.batches || []
+      const tracked = Number(result.tracked) || 0
+      const settled = batches.filter((item) => item.settled).length
+      if (!tracked && !settled) {
+        const why = batches.map((item) => item.skipped).filter(Boolean)[0] || 'already-tracked'
+        let summary = '没有需要更新的批次'
+        if (why === 'no-new-bar') summary = '今天收盘价还没发布，等下一轮'
+        else if (why === 'closed') summary = '没有在建批次'
+        else if (why === 'missing') summary = '批次不存在'
+        return { quiet: true, title: '批次跟踪', summary }
+      }
+      const lines = batches
+        .filter((item) => item.tracked > 0 || item.settled)
+        .map((item) => {
+          const bits = [`D+${item.days}`]
+          if (item.tracked > 0) bits.push(`补记 ${item.tracked} 天`)
+          if (item.settled) bits.push('结算当日收盘')
+          return `${bits.join(' · ')} · ${item.id}`
+        })
+      const summary = [tracked ? `补记 ${tracked} 天` : '', settled ? `结算 ${settled} 个批次` : ''].filter(Boolean).join(' · ')
+      return {
+        title: `批次跟踪 · ${summary}`,
+        summary,
+        sections: [{ heading: '明细', lines }],
+      }
+    },
+  })
 
   /**
    * Built-in rule sets, agents and output templates live in code; persisted
@@ -256,7 +430,7 @@ export function apply(ctx) {
         task.name = '盯盘助手 · 规则'
         touched = true
       }
-      if (!task.pipeline) {
+      if (!PICK_TASK_TYPES.has(task.type) && !task.pipeline) {
         const agentMode = task.type === 'llm-watch' || Boolean(task.prompt)
         task.pipeline = normalizePipeline({
           analyze: { mode: agentMode ? 'agent' : 'rule', agentId: agentMode ? 'agent-trader' : '', ruleSetId: agentMode ? '' : 'rs-intraday' },
@@ -264,7 +438,7 @@ export function apply(ctx) {
         })
         task.type = 'flow'
         touched = true
-      } else if (task.type !== 'flow') {
+      } else if (task.type !== 'flow' && !PICK_TASK_TYPES.has(task.type)) {
         task.type = 'flow'
         touched = true
       }
@@ -309,6 +483,48 @@ export function apply(ctx) {
           enabled: false,
         }),
       )
+      touched = true
+    }
+    if (!state.tasks.some((task) => task.id === 'task-pick-screen')) {
+      state.tasks.push(
+        taskEngine.normalizeTask({
+          id: 'task-pick-screen',
+          name: '盘后选股',
+          type: 'pick-screen',
+          cron: '10 15 * * 1-5',
+          schedule: { mode: 'times', times: ['15:10', '16:00', '17:30'], days: 'trading' },
+          outputs: ['panel', 'push'],
+          enabled: picksSettings().auto !== false,
+        }),
+      )
+      touched = true
+    }
+    if (!state.tasks.some((task) => task.id === 'task-pick-track')) {
+      state.tasks.push(
+        taskEngine.normalizeTask({
+          id: 'task-pick-track',
+          name: '批次跟踪',
+          type: 'pick-track',
+          cron: '25 15 * * 1-5',
+          schedule: { mode: 'times', times: ['15:25', '16:05', '17:35'], days: 'trading' },
+          outputs: ['panel'],
+          enabled: true,
+        }),
+      )
+      touched = true
+    }
+    // 一次性的时段扩写：15:10 这种单点任务错过就没了，补 16:00 / 17:30 两个
+    // 兜底时段（任务内部按 lastRunDay 去重，跑过就静默跳过，不重复出票）。
+    if (!picksSettings().tasksExpanded) {
+      const expand = (id, times) => {
+        const task = state.tasks.find((item) => item.id === id)
+        if (!task) return false
+        task.schedule = normalizeSchedule({ mode: 'times', times, days: 'trading' }, task.cron)
+        return true
+      }
+      expand('task-pick-screen', ['15:10', '16:00', '17:30'])
+      expand('task-pick-track', ['15:25', '16:05', '17:35'])
+      picksSettings().tasksExpanded = true
       touched = true
     }
     if (touched) {
@@ -563,6 +779,7 @@ export function apply(ctx) {
     limit: DEFAULT_LIMIT,
     markets: MARKETS.map((item) => item.id),
     presetIds: PRESETS.map((item) => item.id),
+    templateId: 'ot-pick',
     lastRunDay: '',
     lastTrackDay: '',
   }
@@ -658,6 +875,8 @@ export function apply(ctx) {
     const cfg = picksSettings()
     const rules = enabledRules()
     const wanted = Array.isArray(params.presetIds) ? params.presetIds : cfg.presetIds
+  // 任务里显式清空规则时不要偷偷回退成全选
+  if (Array.isArray(params.presetIds) && !params.presetIds.length) throw new Error('请至少选择一个选股规则')
     // A rule that was disabled (or deleted) simply drops out of the selection;
     // the自动 path falls back to every enabled rule when nothing is left.
     const usable = Array.isArray(wanted) && wanted.length
@@ -683,6 +902,26 @@ export function apply(ctx) {
   async function screenNow(params = {}) {
     const selection = resolveSelection(params)
     const market = state.market || {}
+    // 规则之间按定义就选不出票的组合（例如「超跌反弹」+「弱势只留抗跌」）直接拦掉，
+    // 不要让用户等一次几十秒的空跑。自动批次不拦，改为剔除冲突规则后照常出票。
+    const conflicts = ruleConflicts({
+      presets: selection.presets,
+      limit: selection.limit,
+      options: selection.options,
+      market: { score: market.score },
+    })
+    const blocked = conflicts.filter((item) => item.level === 'error')
+    if (blocked.length) {
+      if (params.trigger !== 'auto') throw new Error(blocked.map((item) => item.text).join('\n'))
+      const dropIds = new Set()
+      if (selection.presets.some((preset) => preset.id === 'oversold')) dropIds.add('oversold')
+      selection.presets = selection.presets.filter((preset) => !dropIds.has(preset.id))
+      selection.warnings = [
+        ...(selection.warnings || []),
+        ...blocked.map((item) => `${item.text}（自动批次已跳过该规则）`),
+      ]
+      if (!selection.presets.length) throw new Error(blocked[0].text)
+    }
     const started = Date.now()
     const result = await runScreen({
       sources,
@@ -698,6 +937,9 @@ export function apply(ctx) {
       llm,
     })
     if (!result.ok) throw new Error(result.error)
+    if (selection.warnings?.length) {
+      result.warnings = [...(result.warnings || []), ...selection.warnings]
+    }
     return { selection, result, market, started }
   }
 
@@ -730,7 +972,27 @@ export function apply(ctx) {
     }
   }
 
-  async function saveBatch({ selection, result, market, members, trigger = 'manual' }) {
+  /**
+   * 用输出模板把一批结果渲染成报告，并挂到批次上（报告跟着批次走，
+   * 批次详情直接可看，不依赖任务历史的轮换）。
+   */
+  function attachPickReport(batch, templateId) {
+    const template = pickTemplate(templateId || picksSettings().templateId || 'ot-pick')
+    const rendered = renderOutput(template, pickRenderData(batch))
+    batch.report = {
+      at: Date.now(),
+      templateId: template.id,
+      templateName: template.name,
+      title: rendered.title,
+      summary: rendered.summary,
+      sections: rendered.sections,
+      output: String(rendered.output || '').slice(0, 20000),
+      pushText: String(rendered.pushText || '').slice(0, 4000),
+    }
+    return batch.report
+  }
+
+  async function saveBatch({ selection, result, market, members, trigger = 'manual', templateId }) {
     const bench = await resolveBenchmark()
     const now = Date.now()
     const presetNames = new Map(selection.presets.map((preset) => [preset.id, preset.name]))
@@ -785,6 +1047,7 @@ export function apply(ctx) {
       ],
     }
     batch.scorecard = pickStore.computeScorecard(batch)
+    attachPickReport(batch, templateId)
     await pickStore.saveBatch(batch).catch(() => null)
     await pickStore.prune().catch(() => {})
     // Only the scheduled run consumes the day's slot; a manual click must not
@@ -826,7 +1089,7 @@ export function apply(ctx) {
       llmReason: item.llmReason,
       status: 'tracking',
     }))
-    const batch = await saveBatch({ selection, result, market, members, trigger: 'manual' })
+    const batch = await saveBatch({ selection, result, market, members, trigger: 'manual', templateId: params.templateId })
     pickPreviews.delete(token)
     const fresh = batch.members.filter((member) => member.isNew)
     if (push && fresh.length) {
@@ -841,9 +1104,9 @@ export function apply(ctx) {
 
     pickRun = (async () => {
       const { selection, result, market, started } = await screenNow(params)
-      const batch = await saveBatch({ selection, result, market, members: result.members, trigger })
+      const batch = await saveBatch({ selection, result, market, members: result.members, trigger, templateId: params.templateId })
       const fresh = batch.members.filter((member) => member.isNew)
-      if (fresh.length && (trigger === 'auto' || params.push === true)) {
+      if (fresh.length && params.push === true) {
         await deliver({ title: `个股雷达 · ${batch.tradeDate} 选股 ${batch.members.length} 只`, text: pickPushText(batch, fresh) }).catch(() => null)
       }
       return {
@@ -1006,6 +1269,18 @@ export function apply(ctx) {
       pickRules: pickPresets(),
       pickMarkets: MARKETS,
       pickDefaults: { limit: DEFAULT_LIMIT, trackDays: TRACK_DAYS, benchmarks: BENCHMARKS },
+      pickTask: (() => {
+        const screenTask = (state.tasks || []).find((item) => item.id === 'task-pick-screen')
+        const trackTask = (state.tasks || []).find((item) => item.id === 'task-pick-track')
+        return {
+          screen: screenTask
+            ? { id: screenTask.id, enabled: screenTask.enabled !== false, scheduleText: taskEngine.describeTask(screenTask), nextRunAt: taskEngine.nextRunAt(screenTask) }
+            : null,
+          track: trackTask
+            ? { id: trackTask.id, enabled: trackTask.enabled !== false, scheduleText: taskEngine.describeTask(trackTask), nextRunAt: taskEngine.nextRunAt(trackTask) }
+            : null,
+        }
+      })(),
       stocks,
     }
   }
@@ -1748,6 +2023,21 @@ export function apply(ctx) {
         if (id && !(state.outputTemplates || []).some((item) => item.id === id)) throw new Error(`输出模板不存在（${key}）`)
       }
     }
+    const templateIds = []
+    if (task.type === 'flow' && task.pipeline) {
+      if (task.pipeline.output?.templateId) templateIds.push(task.pipeline.output.templateId)
+      for (const id of Object.values(task.pipeline.output?.templates || {})) if (id) templateIds.push(String(id))
+    }
+    if (task.params?.templateId) templateIds.push(String(task.params.templateId))
+    for (const id of templateIds) {
+      const found =
+        (state.outputTemplates || []).find((item) => item.id === id) ||
+        builtinOutputTemplates().find((item) => item.id === id)
+      if (!found) throw new Error(`输出模板不存在（${id}）`)
+      if (!templateFitsTask(found, task.type)) {
+        throw new Error(`输出模板「${found.name}」不适用于${type.label || task.type}，请换一个或调整模板的适用任务`)
+      }
+    }
     if (task.notifyChannel) {
       const config = state.settings.push?.channels?.[task.notifyChannel]
       if (!config || config.verified !== true) {
@@ -2218,7 +2508,12 @@ export function apply(ctx) {
       if (route === '/picks/settings' && request.method === 'POST') {
         const body = (await readBody(request).catch(() => null)) || {}
         const cfg = picksSettings()
-        if (typeof body.auto === 'boolean') cfg.auto = body.auto
+        if (typeof body.auto === 'boolean') {
+          cfg.auto = body.auto
+          // 「每个交易日盘后自动跑」直接对应任务开关，避免两套状态打架
+          const task = (state.tasks || []).find((item) => item.id === 'task-pick-screen')
+          if (task) task.enabled = body.auto
+        }
         if (typeof body.conceptOnly === 'boolean') cfg.conceptOnly = body.conceptOnly
         if (typeof body.excludeBearish === 'boolean') cfg.excludeBearish = body.excludeBearish
         if (Array.isArray(body.markets)) {
@@ -2228,6 +2523,22 @@ export function apply(ctx) {
         if (Number.isFinite(Number(body.limit))) cfg.limit = Math.max(1, Math.min(30, Number(body.limit)))
         persist()
         sendJSON(response, 200, { ok: true, data: { picks: cfg } })
+        return
+      }
+      if (route === '/picks/check' && request.method === 'POST') {
+        const body = (await readBody(request).catch(() => null)) || {}
+        try {
+          const selection = resolveSelection(body)
+          const conflicts = ruleConflicts({
+            presets: selection.presets,
+            limit: selection.limit,
+            options: selection.options,
+            market: { score: (state.market || {}).score },
+          })
+          sendJSON(response, 200, { ok: true, data: { conflicts, ok: !conflicts.some((item) => item.level === 'error') } })
+        } catch (error) {
+          sendJSON(response, 409, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
         return
       }
       if (route === '/picks/screen' && request.method === 'POST') {
@@ -2699,57 +3010,8 @@ export function apply(ctx) {
     return () => clearInterval(timer)
   }, 'stock-watch: anomaly')
 
-  /*
-   * Pick module schedule. The document asks for "every trading day after close,
-   * plus manual runs"; 15:10 fires once the 15:00 close has settled, and 15:25
-   * walks the open batches forward. Both are idempotent per day because the
-   * date is stamped into settings.picks.
-   */
-  ctx.effect(() => {
-    const runAt = 15 * 60 + 10
-    const trackAt = 15 * 60 + 25
-    const RETRY_GAP = 10 * 60_000
-    const timer = setInterval(() => {
-      const cfg = state.settings.picks
-      if (!cfg || cfg.auto === false) return
-      const now = new Date()
-      if (now.getDay() === 0 || now.getDay() === 6) return
-      const minutes = now.getHours() * 60 + now.getMinutes()
-      const today = localDate(now)
-      const cooling = Date.now() - (Number(cfg.lastFailAt) || 0) < RETRY_GAP
-      if (minutes >= runAt && cfg.lastRunDay !== today && !cooling) {
-        cfg.lastRunDay = today
-        persist()
-        runPicks({ trigger: 'auto' })
-          .then(() => {
-            cfg.lastFailAt = 0
-            persist()
-          })
-          .catch((error) => {
-            // Do not burn the slot: let a later tick retry after the cooldown.
-            cfg.lastRunDay = ''
-            cfg.lastFailAt = Date.now()
-            cfg.lastError = String((error && error.message) || error).slice(0, 160)
-            persist()
-          })
-      } else if (minutes >= trackAt && cfg.lastTrackDay !== today && !cooling) {
-        cfg.lastTrackDay = today
-        persist()
-        trackPicks()
-          .then(() => {
-            cfg.lastFailAt = 0
-            persist()
-          })
-          .catch((error) => {
-            cfg.lastTrackDay = ''
-            cfg.lastFailAt = Date.now()
-            cfg.lastError = String((error && error.message) || error).slice(0, 160)
-            persist()
-          })
-      }
-    }, 60_000)
-    return () => clearInterval(timer)
-  }, 'stock-watch: picks')
+  // 选股与跟踪已改为任务类型（pick-screen / pick-track），由任务引擎按
+  // schedule 触发，见 ensureDefaultTasks；不要再在这里加心跳。
 
   // Keep the browser window alive across plugin hot reloads: the login session
   // lives in its profile, and re-adopting the CDP port is cheaper than another

@@ -224,7 +224,7 @@ window.__ModuleLoader__.load({
       'task.outputTemplateHint': '可为每种输出方式单独指定模板，留空则跟随主模板。',
       'task.outputTemplatePick': '该输出的模板',
       'task.nameHint': '任务名称会出现在推送标题和报告文件名里。',
-      'catalog.rules': '规则集',
+      'catalog.rules': '盯盘规则',
       'catalog.agents': '智能体',
       'catalog.outputs': '输出模板',
       'catalog.new': '新建',
@@ -267,22 +267,23 @@ window.__ModuleLoader__.load({
       'catalog.prompt': '用户提示词',
       'catalog.vars': '可用变量',
       'catalog.format': '格式',
+      'catalog.taskTypes': '适用任务',
+      'catalog.taskTypesHint': '不选表示通用；选了以后只有这些任务类型能选到该模板',
+      'catalog.taskTypesAll': '全部任务',
       'catalog.text': '纯文本',
       'catalog.sections': '输出章节',
       'catalog.stocks': '标的数',
       'tab.watchlist': '自选',
-      'tab.rules': '规则',
       'tab.agents': '智能体',
-      'tab.outputs': '输出',
-      'tab.tasks': '定时任务',
+      'tab.tasks': '任务',
       'tab.anomaly': '异动',
       'tab.picks': '选股',
       'tab.review': '复盘',
       'tab.settings': '设置',
-      'pick.sub.screen': '筛选',
-      'pick.sub.batches': '批次',
-          'pick.sub.rules': '规则',
-      'pick.sub.score': '成绩',
+      'pick.sub.screen': '手工筛选',
+      'pick.sub.batches': '批次结果',
+          'pick.sub.rules': '选股规则',
+      'pick.sub.score': '成绩盘点',
       'pick.rulesHint': '只有启用的规则会出现在筛选页，自动批次也只跑启用的规则',
       'pick.newRule': '新建规则',
       'pick.ruleName': '规则名称',
@@ -343,6 +344,8 @@ window.__ModuleLoader__.load({
       'pick.noPitch': '暂无推荐话术',
       'pick.detail': '阈值',
       'pick.hideDetail': '收起',
+      'pick.reportTitle': '选股报告',
+      'pick.reportTemplate': '模板：',
       'pick.weights': '权重',
       'pick.empty': '还没有选股批次',
       'pick.emptyHint': '选好市场和规则后点「开始筛选」，或等盘后自动执行。',
@@ -381,6 +384,10 @@ window.__ModuleLoader__.load({
       'pick.insufficient': '样本不足',
       'pick.trackNow': '更新跟踪',
       'pick.autoHint': '交易日 15:10 自动筛选，15:25 更新跟踪',
+      'pick.taskPrefix': '由「任务」页的定时任务执行：',
+      'pick.taskDisabled': '已停用',
+      'pick.taskMissing': '尚未创建选股任务，请到「任务」页添加「盘后选股」类型',
+      'pick.taskManual': '随时可在「任务」页点运行，或在上方手动筛选',
       'pick.noPreset': '至少选择一条规则',
       'pick.noMarket': '至少选择一个市场',
       'pick.windowDays': '跟踪天数',
@@ -410,14 +417,15 @@ window.__ModuleLoader__.load({
       'task.webhookUrl': '任务 Webhook 地址',
       'task.result': '运行结果',
       'task.viewReport': '查看报告',
+      'task.viewBatch': '查看批次',
       'task.noReport': '暂无报告',
       'task.runOk': '成功',
       'task.runFail': '失败',
       'task.history': '历史',
       'task.back': '返回',
       'task.allHistory': '全部历史',
-      'report.open': '报告中心',
-      'report.title': '报告中心',
+      'report.open': '盯盘报告',
+      'report.title': '盯盘报告',
       'report.subtitle': '左侧选一次运行，右侧看报告、复盘与统计',
       'report.close': '关闭',
       'report.empty': '还没有运行记录',
@@ -466,7 +474,14 @@ window.__ModuleLoader__.load({
       'report.tab.review': '复盘',
       'report.tab.stats': '统计',
       'task.historyTitle': '运行历史',
+      'task.hint': '每个任务独立排程，可随时手动运行',
+      'task.historyHint': '按任务类型筛选，点记录查看输出',
       'task.historyEmpty': '还没有运行记录',
+      'task.filterType': '任务类型',
+      'task.filterAll': '全部类型',
+      'task.filterCount': '条',
+      'task.filterTotal': '共',
+      'task.filterEmpty': '该类型下没有运行记录',
       'task.runDetail': '运行详情',
       'task.output': '完整输出',
       'task.trigger': '触发',
@@ -874,7 +889,7 @@ window.__ModuleLoader__.load({
       'task.outputTemplateHint': 'Optionally give each output its own template; empty follows the main template.',
       'task.outputTemplatePick': 'Template for this output',
       'task.nameHint': 'Used in push titles and report file names.',
-      'catalog.rules': 'Rule sets',
+      'catalog.rules': 'Watch rules',
       'catalog.agents': 'Agents',
       'catalog.outputs': 'Output templates',
       'catalog.new': 'New',
@@ -917,22 +932,23 @@ window.__ModuleLoader__.load({
       'catalog.prompt': 'User prompt',
       'catalog.vars': 'Variables',
       'catalog.format': 'Format',
+      'catalog.taskTypes': 'Applies to',
+      'catalog.taskTypesHint': 'Leave empty for all task types; otherwise only these types can pick it',
+      'catalog.taskTypesAll': 'All tasks',
       'catalog.text': 'Plain text',
       'catalog.sections': 'Sections',
       'catalog.stocks': 'Stocks',
       'tab.watchlist': 'Watchlist',
-      'tab.rules': 'Rules',
       'tab.agents': 'Agents',
-      'tab.outputs': 'Output',
       'tab.tasks': 'Tasks',
       'tab.anomaly': 'Alerts',
       'tab.picks': 'Picks',
       'tab.review': 'Review',
       'tab.settings': 'Settings',
-      'pick.sub.screen': 'Screen',
-      'pick.sub.batches': 'Batches',
+      'pick.sub.screen': 'Manual',
+      'pick.sub.batches': 'Results',
           'pick.sub.rules': 'Rules',
-      'pick.sub.score': 'Score',
+      'pick.sub.score': 'Scorecard',
       'pick.rulesHint': 'Only enabled rules show up on the screen tab and in automatic batches',
       'pick.newRule': 'New rule',
       'pick.ruleName': 'Name',
@@ -993,6 +1009,8 @@ window.__ModuleLoader__.load({
       'pick.noPitch': 'No pitch returned',
       'pick.detail': 'Thresholds',
       'pick.hideDetail': 'Hide',
+      'pick.reportTitle': 'Screen report',
+      'pick.reportTemplate': 'Template: ',
       'pick.weights': 'Weights',
       'pick.empty': 'No batches yet',
       'pick.emptyHint': 'Pick markets and rules, then run a screen — or wait for the close.',
@@ -1031,6 +1049,10 @@ window.__ModuleLoader__.load({
       'pick.insufficient': 'Too few samples',
       'pick.trackNow': 'Update tracking',
       'pick.autoHint': 'Auto: screen at 15:10, track at 15:25 on trading days',
+      'pick.taskPrefix': 'Runs as scheduled tasks: ',
+      'pick.taskDisabled': 'disabled',
+      'pick.taskMissing': 'No screening task yet — add a "Pick after close" task on the Tasks tab',
+      'pick.taskManual': 'You can also run it from the Tasks tab, or screen manually above',
       'pick.noPreset': 'Pick at least one rule',
       'pick.noMarket': 'Pick at least one market',
       'pick.windowDays': 'Track days',
@@ -1060,14 +1082,15 @@ window.__ModuleLoader__.load({
       'task.webhookUrl': 'Task webhook URL',
       'task.result': 'Result',
       'task.viewReport': 'View report',
+      'task.viewBatch': 'View batch',
       'task.noReport': 'No report yet',
       'task.runOk': 'OK',
       'task.runFail': 'Failed',
       'task.history': 'History',
       'task.back': 'Back',
       'task.allHistory': 'All history',
-      'report.open': 'Report center',
-      'report.title': 'Report center',
+      'report.open': 'Watch report',
+      'report.title': 'Watch report',
       'report.subtitle': 'Pick a run on the left; read, review and compare on the right',
       'report.close': 'Close',
       'report.empty': 'No runs yet',
@@ -1116,7 +1139,14 @@ window.__ModuleLoader__.load({
       'report.tab.review': 'Review',
       'report.tab.stats': 'Stats',
       'task.historyTitle': 'Run history',
+      'task.hint': 'Each task has its own schedule; run it any time',
+      'task.historyHint': 'Filter by task type, click a run to see the output',
       'task.historyEmpty': 'No runs yet',
+      'task.filterType': 'Task type',
+      'task.filterAll': 'All types',
+      'task.filterCount': 'runs',
+      'task.filterTotal': 'total',
+      'task.filterEmpty': 'No runs of this type',
       'task.runDetail': 'Run detail',
       'task.output': 'Full output',
       'task.trigger': 'Trigger',
@@ -1316,7 +1346,8 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.sw-root{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;--sw-up:var(--dsw-alias-state-error-primary);--sw-down:var(--dsw-alias-state-success-primary);--sw-warn:var(--dsw-alias-state-warn-primary);--sw-quiet:var(--dsw-alias-state-idle-primary)}
+.sw-root{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;--sw-up:color-mix(in srgb,var(--dsw-alias-state-error-primary) 86%,#000);--sw-down:color-mix(in srgb,var(--dsw-alias-state-success-primary) 64%,#000);--sw-warn:var(--dsw-alias-state-warn-primary);--sw-quiet:var(--dsw-alias-state-idle-primary)}
+body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-state-error-primary) 92%,#fff);--sw-down:var(--dsw-alias-state-success-primary)}
 .sw-root *{box-sizing:border-box}
 .sw-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none;flex-wrap:wrap;background:var(--dsw-alias-bg-base)}
 .sw-mark{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-brand-primary);flex:none}
@@ -1332,7 +1363,7 @@ window.__ModuleLoader__.load({
 .sw-btn-ghost{background:transparent;border-color:transparent}
 .sw-btn-ghost:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1)}
 .sw-btn-ghost:disabled{opacity:.45;color:var(--dsw-alias-label-tertiary)}
-.sw-btn-sm{height:26px;padding:0 9px;font-size:12px;border-radius:7px}
+.sw-btn-sm{height:26px;padding:0 9px;font-size:12px;border-radius:8px}
 .sw-icon-btn{width:30px;padding:0;flex:none}
 .sw-market{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none}
 .sw-mkt{display:flex;flex-direction:column;gap:1px;padding:9px 18px;border-right:1px solid var(--dsw-alias-border-l1);min-width:132px}
@@ -1381,8 +1412,8 @@ window.__ModuleLoader__.load({
 .sw-row-remove{position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .15s}
 .sw-row:hover .sw-row-remove{opacity:1}
 .sw-pill{display:inline-flex;align-items:center;justify-content:center;padding:0 7px;height:18px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
-.sw-pill-up{color:var(--sw-up);background:color-mix(in srgb,var(--sw-up) 14%,transparent)}
-.sw-pill-down{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 14%,transparent)}
+.sw-pill-up{color:var(--sw-up);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-pill-down{color:var(--sw-down);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
 .sw-pill-warn{color:var(--sw-warn);background:color-mix(in srgb,var(--sw-warn) 16%,transparent)}
 .sw-pill-quiet{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
 .sw-up{color:var(--sw-up)}
@@ -1398,17 +1429,21 @@ window.__ModuleLoader__.load({
 .sw-source-row .sw-check{flex:1;min-width:0}
 .sw-source-row .sw-hint{flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-divider{height:1px;background:var(--dsw-alias-border-l1);margin:2px 0}
-.sw-import{display:flex;flex-direction:column;gap:14px;padding:18px 20px 28px;flex:1;min-height:0;overflow-y:auto}
+.sw-import{display:flex;flex-direction:column;gap:12px;padding:14px 16px 20px;flex:1;min-height:0;overflow-y:auto}
+.sw-tab-body .sw-import,.sw-tab-body>.sw-task-body,.sw-tab-body>.sw-pick,.sw-tab-body>.sw-catalog{padding:0}
+.sw-task-body{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sw-report-slot{display:flex;flex-direction:column;flex:1;min-height:0}
 .sw-import-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sw-tabs{display:flex;gap:3px;background:var(--dsw-alias-bg-layer-2);padding:3px;border-radius:9px}
-.sw-tab{border:none;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:4px 11px;border-radius:7px;cursor:pointer}
+.sw-import-head .sw-tab-head{flex:none;font-size:14px;font-weight:650;line-height:1.3;white-space:nowrap}
+.sw-tabs{display:flex;gap:3px;background:var(--dsw-alias-bg-layer-2);padding:3px;border-radius:10px}
+.sw-tab{border:none;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:4px 11px;border-radius:8px;cursor:pointer}
 .sw-tab[data-active='true']{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-weight:600}
 .sw-tabbar{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none;overflow-x:auto;background:var(--dsw-alias-bg-base)}
 .sw-tabbtn{display:flex;align-items:center;gap:6px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;padding:9px 12px 7px;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
 .sw-tabbtn:hover{color:var(--dsw-alias-label-primary)}
 .sw-tabbtn[data-active='true']{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}
 .sw-tab-badge{min-width:16px;height:16px;border-radius:8px;background:var(--sw-up);color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px;font-variant-numeric:tabular-nums}
-.sw-tab-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.sw-tab-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding:14px 16px 20px}
 .sw-toolbar{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none;flex-wrap:wrap;background:var(--dsw-alias-bg-base)}
 .sw-toolbar-status{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .sw-toolbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -1432,31 +1467,37 @@ window.__ModuleLoader__.load({
 .sw-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer;text-align:center;padding:16px}
 .sw-drop[data-active='true']{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}
 .sw-preview{display:flex;flex-direction:column;gap:6px}
-.sw-preview-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-1);font-size:12px}
+.sw-preview-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);font-size:12px}
 .sw-preview-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-preview-code{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .sw-import-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sw-task{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:10px 12px;flex-wrap:wrap}
+.sw-task{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:12px 14px;flex-wrap:wrap}
 .sw-task-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .sw-task-name{font-size:13px;font-weight:600}
+.sw-run-link{appearance:none;border:0;padding:0;margin:0;background:transparent;font-family:inherit;text-align:left;color:inherit;cursor:pointer}
+.sw-run-link:hover{color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:2px}
 .sw-task-actions{display:flex;gap:6px;flex-wrap:wrap}
 .sw-run-card{display:flex;flex-direction:column;gap:6px}
 .sw-run-row{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);cursor:pointer;font:inherit;color:inherit}
 .sw-run-row:hover{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-interactive-bg-hover)}
-.sw-run-status{flex:none;font-size:11px;line-height:18px;padding:0 8px;border-radius:9px;font-weight:600;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
+.sw-run-status{flex:none;font-size:11px;line-height:18px;padding:0 8px;border-radius:10px;font-weight:600;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
 .sw-run-status[data-status='ok']{background:var(--dsw-alias-state-success-tertiary);color:var(--dsw-alias-state-success-primary)}
 .sw-run-status[data-status='quiet']{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary)}
 .sw-run-status[data-status='error']{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,transparent);color:var(--dsw-alias-state-error-primary)}
 .sw-run-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sw-run-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}
-.sw-run-sub{font-size:11.5px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-run-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.sw-run-sub{font-size:12px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-run-pre{margin:0;padding:10px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .sw-run-detail{display:flex;flex-direction:column;gap:6px}
 .sw-sheet{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden}
+.sw-sheet-inline{position:static;inset:auto;z-index:auto;flex:1;min-height:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.sw-sheet-inline .sw-sheet-head{padding:0 0 8px;border-bottom:0;background:transparent}
+.sw-sheet-inline .sw-sheet-body{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;overflow:hidden;min-height:380px}
+.sw-task-body .sw-sheet-head{padding:0;border-bottom:0;background:transparent}
 .sw-sheet-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .sw-sheet-title{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sw-sheet-title b{font-size:14px;font-weight:650;color:var(--dsw-alias-label-primary)}
-.sw-sheet-title span{font-size:11.5px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-sheet-title span{font-size:12px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-sheet-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
 .sw-sheet-body{flex:1;min-height:0;display:flex}
 .sw-sheet-list{width:290px;flex:none;border-right:1px solid var(--dsw-alias-border-l1);overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--dsw-alias-bg-layer-1)}
@@ -1464,7 +1505,7 @@ window.__ModuleLoader__.load({
 .sw-sheet-row:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .sw-sheet-row[data-active='true']{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-brand-primary)}
 .sw-sheet-row-time{font-size:11px;color:var(--dsw-alias-label-tertiary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.sw-sheet-row-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-sheet-row-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-sheet-row-sub{font-size:11px;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;gap:6px}
 .sw-sheet-row-sum{font-size:11px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-dot[data-status='quiet']{background:var(--sw-warn)}
@@ -1475,57 +1516,57 @@ window.__ModuleLoader__.load({
 .sw-sheet-tab{padding:9px 12px;border-radius:0;margin-bottom:-1px}
 .sw-report{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
 .sw-report-meta{display:flex;flex-direction:column;gap:3px}
-.sw-report-meta b{font-size:13.5px;color:var(--dsw-alias-label-primary)}
-.sw-report-meta span{font-size:11.5px;color:var(--dsw-alias-label-tertiary);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-report-meta b{font-size:14px;color:var(--dsw-alias-label-primary)}
+.sw-report-meta span{font-size:12px;color:var(--dsw-alias-label-tertiary);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sw-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sw-stat-card{display:flex;flex-direction:column;gap:2px;padding:10px 11px;border-radius:9px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
+.sw-stat-card{display:flex;flex-direction:column;gap:2px;padding:10px 11px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .sw-stat-label{font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-stat-value{font-size:19px;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
 .sw-stat-detail{font-size:11px;color:var(--dsw-alias-label-secondary)}
-.sw-sub-title{margin:2px 0 0;font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.sw-sub-title{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .sw-dec-head{display:grid;grid-template-columns:minmax(0,1.4fr) 64px 80px repeat(3,minmax(0,1fr));gap:6px;padding:0 8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-dec-row{display:grid;grid-template-columns:minmax(0,1.4fr) 64px 80px repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:7px 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .sw-dec-name{display:flex;flex-direction:column;min-width:0}
-.sw-dec-name b{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw-dec-name span{font-size:10.5px;color:var(--dsw-alias-label-tertiary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.sw-dec-action{font-size:11.5px;font-weight:600;text-align:center;padding:2px 4px;border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
+.sw-dec-name b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-dec-name span{font-size:11px;color:var(--dsw-alias-label-tertiary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.sw-dec-action{font-size:12px;font-weight:600;text-align:center;padding:2px 4px;border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
 .sw-dec-action[data-action='add'],.sw-dec-action[data-action='hold']{color:var(--sw-up)}
 .sw-dec-action[data-action='trim'],.sw-dec-action[data-action='avoid']{color:var(--sw-down)}
-.sw-dec-price{display:flex;flex-direction:column;font-size:10.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-dec-price{display:flex;flex-direction:column;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-dec-price b{font-size:12px;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
 .sw-dec-wins{display:contents}
-.sw-win{display:flex;flex-direction:column;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary);padding:3px 5px;border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
+.sw-win{display:flex;flex-direction:column;font-size:12px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary);padding:3px 5px;border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
 .sw-win em{font-style:normal;font-size:10px;color:var(--dsw-alias-label-tertiary)}
 .sw-win-hit{color:var(--sw-up);background:color-mix(in srgb,var(--sw-up) 10%,transparent)}
 .sw-win-miss{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 10%,transparent)}
 .sw-win-none{color:var(--dsw-alias-label-tertiary)}
-.sw-table{display:flex;flex-direction:column;gap:2px;font-size:11.5px}
-.sw-table-row{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:6px;padding:5px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-table{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.sw-table-row{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:6px;padding:6px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
 .sw-table-row:nth-child(even){background:var(--dsw-alias-bg-layer-2)}
-.sw-table-head{color:var(--dsw-alias-label-tertiary);font-size:11px;background:transparent!important}
-.sw-sugg{padding:9px 11px;border-radius:9px;border:1px solid var(--dsw-alias-border-l1);border-left:3px solid var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-1);display:flex;flex-direction:column;gap:3px}
+.sw-table-head{color:var(--dsw-alias-label-secondary);font-size:11px;background:transparent!important}
+.sw-sugg{padding:9px 11px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);border-left:3px solid var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-1);display:flex;flex-direction:column;gap:3px}
 .sw-sugg[data-level='prompt']{border-left-color:var(--sw-warn)}
 .sw-sugg[data-level='data']{border-left-color:var(--dsw-alias-label-tertiary)}
-.sw-sugg b{font-size:12.5px;color:var(--dsw-alias-label-primary)}
-.sw-sugg p{margin:0;font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+.sw-sugg b{font-size:13px;color:var(--dsw-alias-label-primary)}
+.sw-sugg p{margin:0;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
 .sw-audit{display:flex;gap:12px;align-items:stretch;padding:10px 11px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .sw-audit-score{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:4px 8px;border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
 .sw-audit-score b{font-size:24px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
-.sw-audit-score span{font-size:10.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-audit-score span{font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-audit[data-grade='A'] .sw-audit-score b{color:var(--dsw-alias-state-success-primary)}
 .sw-audit[data-grade='D'] .sw-audit-score b{color:var(--dsw-alias-state-error-primary)}
 .sw-audit-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .sw-audit-title{display:flex;flex-direction:column;gap:2px}
-.sw-audit-title b{font-size:12.5px;color:var(--dsw-alias-label-primary)}
+.sw-audit-title b{font-size:13px;color:var(--dsw-alias-label-primary)}
 .sw-audit-title span{font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-audit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sw-audit-ok{font-size:11.5px;color:var(--dsw-alias-state-success-primary)}
+.sw-audit-ok{font-size:12px;color:var(--dsw-alias-state-success-primary)}
 .sw-proposal{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--dsw-alias-bg-mask-1)}
 .sw-proposal-card{width:min(720px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden}
 .sw-proposal-head{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .sw-proposal-head>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sw-proposal-head b{font-size:14px;font-weight:650;color:var(--dsw-alias-label-primary)}
-.sw-proposal-head span{font-size:11.5px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-proposal-head span{font-size:12px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-proposal-head>button{margin-left:auto;flex:none}
 .sw-diff{flex:1;min-height:0;overflow:auto;padding:10px 0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.7;background:var(--dsw-alias-bg-base)}
 .sw-diff-row{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;padding:0 12px;white-space:pre-wrap;word-break:break-word}
@@ -1536,19 +1577,19 @@ window.__ModuleLoader__.load({
 .sw-diff-del>.sw-diff-mark{color:var(--dsw-alias-file-diff-deleted-marker)}
 .sw-diff-same{color:var(--dsw-alias-label-secondary)}
 .sw-proposal-foot{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
-.sw-proposal-foot>span{flex:1;min-width:0;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
-.sw-proposal-hint{flex:1;min-height:0;overflow:auto;padding:18px 14px;font-size:12.5px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
+.sw-proposal-foot>span{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-tertiary)}
+.sw-proposal-hint{flex:1;min-height:0;overflow:auto;padding:18px 14px;font-size:13px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
 
 /* Pick module -------------------------------------------------------- */
-.sw-pick{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:2px}
+.sw-pick{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto}
 .sw-pick-tabs{display:flex;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}
-.sw-pick-tab{padding:8px 12px;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sw-pick-tab{padding:8px 12px;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .sw-pick-tab:hover{color:var(--dsw-alias-label-primary)}
 .sw-pick-tab[data-active='true']{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary)}
 .sw-pick-row{display:flex;gap:12px;align-items:flex-start}
-.sw-pick-label{flex:none;width:58px;padding-top:5px;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-pick-label{flex:none;width:58px;padding-top:5px;font-size:12px;color:var(--dsw-alias-label-tertiary)}
 .sw-pick-chips{display:flex;flex-wrap:wrap;gap:6px}
-.sw-chip{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer}
+.sw-chip{appearance:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer}
 .sw-chip:hover{border-color:var(--dsw-alias-border-l2)}
 .sw-chip[data-active='true']{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);color:var(--dsw-alias-label-primary);font-weight:600}
 .sw-pick-grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:8px;align-items:start}
@@ -1560,31 +1601,38 @@ window.__ModuleLoader__.load({
 .sw-preset-tick{flex:none;width:14px;height:14px;border-radius:4px;border:1px solid var(--dsw-alias-border-l2);display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:var(--dsw-alias-bg-base)}
 .sw-preset[data-active='true'] .sw-preset-tick{background:var(--dsw-alias-brand-primary);border-color:transparent}
 .sw-preset-head:hover b{color:var(--dsw-alias-brand-primary)}
-.sw-preset-head b{font-size:12.5px;color:var(--dsw-alias-label-primary)}
-.sw-preset-days{flex:none;font-size:10.5px;color:var(--dsw-alias-label-tertiary);padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2)}
-.sw-preset-sum{font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+.sw-preset-head b{font-size:13px;color:var(--dsw-alias-label-primary)}
+.sw-preset-days{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2)}
+.sw-preset-sum{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
 .sw-preset-foot{display:flex;align-items:center;gap:6px}
-.sw-preset-foot span{flex:1;min-width:0;font-size:10.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-preset-foot span{flex:1;min-width:0;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-preset-cond{margin:0;padding:6px 8px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-pick-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sw-pick-actions .sw-hint{flex:1;min-width:0}
+.sw-pick-conflict{display:flex;flex-direction:column;gap:4px;margin:2px 0 0}
+.sw-pick-conflict-row{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-radius:6px;font-size:12px;line-height:1.6;border:1px solid transparent}
+.sw-pick-conflict-row[data-level='error']{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 45%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 10%,transparent);color:var(--dsw-alias-label-primary)}
+.sw-pick-conflict-row[data-level='warn']{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 40%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent);color:var(--dsw-alias-label-secondary)}
+.sw-pick-conflict-tag{flex:none;font-weight:600;white-space:nowrap}
+.sw-pick-conflict-row[data-level='error'] .sw-pick-conflict-tag{color:var(--dsw-alias-state-error-primary)}
+.sw-pick-conflict-row[data-level='warn'] .sw-pick-conflict-tag{color:var(--dsw-alias-state-warn-primary)}
 .sw-preview{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
 .sw-preview-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-.sw-preview-head b{font-size:12.5px;font-weight:600}
+.sw-preview-head b{font-size:13px;font-weight:600}
 .sw-cand-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto}
 .sw-cand{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);cursor:pointer;transition:border-color .12s,background .12s}
 .sw-cand:hover{border-color:var(--dsw-alias-border-l2)}
 .sw-cand[data-on='true']{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
 .sw-cand[data-keep='false']{opacity:.62}
-.sw-cand-head{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.sw-cand-head{display:flex;align-items:center;gap:8px;font-size:13px}
 .sw-cand-tick{flex:none;width:14px;height:14px;border:1px solid var(--dsw-alias-border-l2);border-radius:4px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary-foreground);font-size:10px;line-height:12px;text-align:center}
 .sw-cand[data-on='true'] .sw-cand-tick{background:var(--dsw-alias-brand-primary);border-color:transparent}
 .sw-cand-name{font-weight:600}
-.sw-cand-code{color:var(--dsw-alias-label-tertiary);font-size:11.5px;font-variant-numeric:tabular-nums}
-.sw-cand-meta{color:var(--dsw-alias-label-tertiary);font-size:11.5px}
-.sw-cand-tag{padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:10.5px;white-space:nowrap}
+.sw-cand-code{color:var(--dsw-alias-label-tertiary);font-size:12px;font-variant-numeric:tabular-nums}
+.sw-cand-meta{color:var(--dsw-alias-label-tertiary);font-size:12px}
+.sw-cand-tag{padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11px;white-space:nowrap}
 .sw-cand-score{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
-.sw-cand-row{display:flex;gap:8px;font-size:11.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
+.sw-cand-row{display:flex;gap:8px;font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
 .sw-cand-label{flex:none;min-width:34px;white-space:nowrap;color:var(--dsw-alias-label-tertiary)}
 .sw-cand-reasons{flex:1;min-width:0}
 .sw-cand-pitch{flex:1;min-width:0;color:var(--dsw-alias-label-primary)}
@@ -1592,22 +1640,22 @@ window.__ModuleLoader__.load({
 .sw-preview-bar>span{margin-right:auto}
 .sw-pick-split{display:flex;gap:10px;flex:1;min-height:0}
 .sw-pick-list{width:236px;flex:none;display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding-right:2px}
-.sw-batch{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);border-radius:9px;padding:8px 9px;display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sw-batch{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .sw-batch:hover{border-color:var(--dsw-alias-border-l2)}
 .sw-batch[data-active='true']{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 6%,transparent)}
 .sw-batch-top{display:flex;align-items:center;gap:6px}
-.sw-batch-del{flex:none;margin-left:auto;min-width:18px;height:18px;padding:0 4px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:10.5px;line-height:1;cursor:pointer;opacity:.4;transition:opacity .12s ease,color .12s ease}
+.sw-batch-del{flex:none;margin-left:auto;min-width:18px;height:18px;padding:0 4px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:11px;line-height:1;cursor:pointer;opacity:.4;transition:opacity .12s ease,color .12s ease}
 .sw-batch:hover .sw-batch-del,.sw-batch-del[data-confirm='true']{opacity:1}
 .sw-batch-del:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-state-error-primary)}
 .sw-batch-del[data-confirm='true']{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}
 .sw-batch-date{font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
-.sw-batch-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sw-batch-sub{font-size:11px;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sw-miss{color:var(--dsw-alias-state-warn-primary);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);border-radius:4px;padding:0 4px;font-size:10px;line-height:14px}
-.sw-badge{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
-.sw-badge[data-tone='up']{color:var(--sw-up);background:color-mix(in srgb,var(--sw-up) 12%,transparent)}
-.sw-badge[data-tone='down']{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 12%,transparent)}
-.sw-badge[data-tone='good']{color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}
-.sw-badge[data-tone='bad']{color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}
+.sw-badge{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid transparent;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);align-self:flex-start}
+.sw-badge[data-tone='up']{color:var(--sw-up);border-color:color-mix(in srgb,var(--sw-up) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-badge[data-tone='down']{color:var(--sw-down);border-color:color-mix(in srgb,var(--sw-down) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-badge[data-tone='good']{color:var(--sw-down);border-color:color-mix(in srgb,var(--sw-down) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-badge[data-tone='bad']{color:var(--sw-up);border-color:color-mix(in srgb,var(--sw-up) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
 .sw-rule-ver{flex:none;font-style:normal;font-size:10px;line-height:14px;padding:0 4px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary)}
 .sw-rule-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--dsw-alias-label-tertiary);padding:0 2px 2px}
 .sw-rule-list-head .sw-btn{flex:none}
@@ -1616,13 +1664,13 @@ window.__ModuleLoader__.load({
 .sw-rule-item[data-on='true']{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-base)}
 .sw-rule-item[data-off='true']{opacity:.6}
 .sw-rule-head{display:flex;align-items:center;gap:6px;min-width:0}
-.sw-rule-head b{font-size:12.5px;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-rule-head b{font-size:13px;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-rule-toggle{margin-left:auto;display:inline-flex;align-items:center;cursor:pointer}
 .sw-rule-toggle input{cursor:pointer}
-.sw-rule-sum{font-size:11.5px;color:var(--dsw-alias-label-secondary);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sw-rule-sum{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sw-rule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:7px 14px}
 .sw-rule-field{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
-.sw-rule-key{flex:none;min-width:72px;color:var(--dsw-alias-label-tertiary);font-size:11.5px}
+.sw-rule-key{flex:none;min-width:72px;color:var(--dsw-alias-label-tertiary);font-size:12px}
 .sw-rule-field input,.sw-rule-range input{flex:1;min-width:0;height:24px;padding:0 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px}
 .sw-rule-field input:focus,.sw-rule-range input:focus{outline:none;border-color:var(--dsw-alias-brand-primary)}
 .sw-rule-range{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
@@ -1634,37 +1682,42 @@ window.__ModuleLoader__.load({
 .sw-rule-check-item{display:flex;align-items:center;gap:5px;color:var(--dsw-alias-label-secondary);cursor:pointer}
 .sw-rule-check-item input{cursor:pointer}
 .sw-rule-hist{display:flex;flex-direction:column;gap:4px}
-.sw-rule-hist-row{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:4px 6px;border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
+.sw-rule-hist-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 6px;border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
 .sw-rule-hist-when{flex:none;color:var(--dsw-alias-label-tertiary)}
 .sw-rule-hist-note{flex:1;min-width:0;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw-rule-restore{flex:none;padding:0 6px;height:20px;border:1px solid var(--dsw-alias-border-l1);border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer}
+.sw-rule-restore{flex:none;padding:0 6px;height:20px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer}
 .sw-rule-restore:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .sw-pick-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
-.sw-pick-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.sw-pick-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .sw-pick-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sw-pick-card-head b{font-size:13px;color:var(--dsw-alias-label-primary)}
 .sw-pick-card-head .sw-hint{margin-left:auto}
+      .sw-report-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .sw-report-head b{font-size:13px;color:var(--dsw-alias-label-primary)}
+      .sw-report-head .sw-hint{flex:1;min-width:0}
+      .sw-report-head .sw-btn{flex:none;margin-left:auto}
 .sw-metric-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.sw-report-pre{margin:0;padding:9px 11px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:11.5px/1.75 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto}
 .sw-metric{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
-.sw-metric em{font-style:normal;font-size:10.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-metric em{font-style:normal;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-metric b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
-.sw-pick-table{display:flex;flex-direction:column;gap:2px;font-size:11.5px}
-.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.15fr) 56px minmax(0,1fr) 40px 62px 118px;gap:6px;align-items:center;padding:5px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-pick-table{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.15fr) 56px minmax(0,1fr) 40px 62px 118px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
 .sw-pick-trow:nth-child(even){background:var(--dsw-alias-bg-layer-2)}
-.sw-pick-thead{color:var(--dsw-alias-label-tertiary);font-size:11px;background:transparent!important}
+.sw-pick-thead{color:var(--dsw-alias-label-secondary);font-size:11px;background:transparent!important}
 .sw-pick-name{display:flex;flex-direction:column;min-width:0}
 .sw-pick-name b{font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-pick-name span{font-size:10px;color:var(--dsw-alias-label-tertiary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.sw-pick-reason{font-size:10.5px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-pick-reason{font-size:11px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-tip{position:relative;display:inline-flex;align-items:center;justify-self:start}
-.sw-tip-body{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:214px;padding:8px 9px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);box-shadow:0 14px 34px rgba(0,0,0,.22);pointer-events:none;text-align:left}
+.sw-tip-body{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:214px;padding:8px 9px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);box-shadow:0 14px 34px rgba(0,0,0,.22);pointer-events:none;text-align:left}
 .sw-tip:hover .sw-tip-body{display:block}
 .sw-tip[data-up='true'] .sw-tip-body{top:auto;bottom:calc(100% + 8px)}
-.sw-tip-head{font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-tip-head{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-tip-foot{font-size:10px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-tip-body svg{display:block;margin:5px 0 2px}
 
-.sw-catalog{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:2px}
+.sw-catalog{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto}
 .sw-catalog-head{display:flex;align-items:center;gap:8px}
 .sw-catalog-title{font-size:15px;font-weight:600;margin-right:auto}
 .sw-catalog-body{display:flex;gap:12px;flex:1;min-height:0}
@@ -1687,7 +1740,7 @@ window.__ModuleLoader__.load({
 .sw-check-sm input{width:12px;height:12px}
 .sw-var-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sw-var{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
-.sw-badge{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-tertiary);align-self:flex-start}
+
 .sw-checks{display:flex;flex-wrap:wrap;gap:10px}
 .sw-note{font-size:12px;color:var(--dsw-alias-state-success-primary)}
 .sw-forecast .sw-fc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1696,9 +1749,9 @@ window.__ModuleLoader__.load({
 .sw-fc-bias[data-bias='short']{color:var(--sw-down);border-color:color-mix(in srgb,var(--sw-down) 45%,transparent)}
 .sw-fc-atr{margin-left:auto;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-gauge{flex:1;min-width:0}
-.sw-gauge-track{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--sw-down) 0%,color-mix(in srgb,var(--sw-down) 22%,transparent) 48%,color-mix(in srgb,var(--sw-up) 22%,transparent) 52%,var(--sw-up) 100%)}
+.sw-gauge-track{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--sw-down) 0%,color-mix(in srgb,var(--sw-down) 22%,transparent) 48%,color-mix(in srgb,var(--sw-up) 22%,transparent) 52%,var(--sw-up) 100%)}
 .sw-gauge-mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--dsw-alias-label-primary);opacity:.5}
-.sw-gauge-fill{position:absolute;top:0;bottom:0;background:var(--sw-up);border-radius:5px;transition:width .3s ease}
+.sw-gauge-fill{position:absolute;top:0;bottom:0;background:var(--sw-up);border-radius:6px;transition:width .3s ease}
 .sw-gauge-fill[data-side='down']{right:50%;background:var(--sw-down)}
 .sw-gauge-fill[data-side='up']{left:50%}
 .sw-gauge-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--dsw-alias-label-tertiary);margin-top:3px}
@@ -1749,9 +1802,9 @@ window.__ModuleLoader__.load({
 .sw-levels-list{width:320px;flex:none;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
 .sw-chart-svg{cursor:crosshair}
 .sw-chart-cross line{stroke:var(--dsw-alias-label-tertiary);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}
-.sw-chart-price-text{font-size:9px;fill:var(--sw-warn,#f0b429);font-variant-numeric:tabular-nums;pointer-events:none}
+.sw-chart-price-text{font-size:10px;fill:var(--sw-warn,#f0b429);font-variant-numeric:tabular-nums;pointer-events:none}
 .sw-chart-pill{fill:var(--dsw-alias-bg-layer-2,#1f2430);stroke:var(--dsw-alias-border-l1,#3b404d);stroke-width:1}
-.sw-chart-pill-text{font-size:9px;fill:var(--dsw-alias-label-primary,#f2f4f8);font-variant-numeric:tabular-nums;pointer-events:none}
+.sw-chart-pill-text{font-size:10px;fill:var(--dsw-alias-label-primary,#f2f4f8);font-variant-numeric:tabular-nums;pointer-events:none}
 .sw-chart-hover-info{font-size:10px;fill:var(--dsw-alias-label-secondary,#c2c7d2);font-variant-numeric:tabular-nums;pointer-events:none}
 .sw-ring{display:flex;flex-direction:column;align-items:center;gap:2px}
 .sw-ring-svg{width:76px;height:76px}
@@ -1761,8 +1814,8 @@ window.__ModuleLoader__.load({
 .sw-ring-label{font-size:10px;color:var(--dsw-alias-label-tertiary)}
 .sw-chart{margin-top:6px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:6px 4px 2px;background:var(--dsw-alias-bg-layer-1)}
 .sw-chart-svg{display:block;width:100%;height:auto}
-.sw-chart-axis{font-size:9px;fill:var(--dsw-alias-label-tertiary)}
-.sw-chart-tag{font-size:9px;font-variant-numeric:tabular-nums}
+.sw-chart-axis{font-size:10px;fill:var(--dsw-alias-label-tertiary)}
+.sw-chart-tag{font-size:10px;font-variant-numeric:tabular-nums}
 .sw-chart-tag-quiet{fill:var(--dsw-alias-label-tertiary)}
 .sw-chart-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--dsw-alias-label-tertiary);padding:0 4px 4px}
 .sw-chart-src{color:var(--sw-warn)}
@@ -1776,13 +1829,13 @@ window.__ModuleLoader__.load({
 .sw-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 .sw-ta{width:100%;min-height:64px;resize:vertical;line-height:1.6;font-family:inherit}
 .sw-tabs-wrap{flex-wrap:wrap}
-.sw-dot{display:inline-block;width:6px;height:6px;border-radius:3px;background:var(--dsw-alias-state-success-primary);margin-left:6px;vertical-align:middle}
+.sw-dot{display:inline-block;width:6px;height:6px;border-radius:4px;background:var(--dsw-alias-state-success-primary);margin-left:6px;vertical-align:middle}
 .sw-select{appearance:none;padding-right:24px}
 .sw-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 @media (max-width:900px){.sw-settings-grid{grid-template-columns:1fr}}
 .sw-bell{position:relative;display:inline-flex;align-items:center;justify-content:center}
-.sw-bell .sw-badge{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;border-radius:7px;background:var(--sw-up);color:#fff;font-size:9px;line-height:14px;text-align:center;padding:0 3px;font-variant-numeric:tabular-nums}
-.sw-alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-1);padding:8px 10px;font-size:12px;margin-bottom:6px}
+.sw-bell .sw-badge{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;border-radius:8px;background:var(--sw-up);color:#fff;font-size:10px;line-height:14px;text-align:center;padding:0 3px;font-variant-numeric:tabular-nums}
+.sw-alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:8px 10px;font-size:12px;margin-bottom:6px}
 .sw-alert-time{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw-alert-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .sw-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -1823,10 +1876,10 @@ window.__ModuleLoader__.load({
 .sw-summary{font-size:13px;color:var(--dsw-alias-label-secondary);line-height:1.55;max-width:62ch}
 .sw-hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;min-width:168px}
 .sw-action{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600}
-.sw-action-add{color:var(--sw-up);background:color-mix(in srgb,var(--sw-up) 14%,transparent)}
+.sw-action-add{color:var(--sw-up);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
 .sw-action-hold{color:var(--sw-warn);background:color-mix(in srgb,var(--sw-warn) 16%,transparent)}
 .sw-action-watch{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
-.sw-action-trim{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 14%,transparent)}
+.sw-action-trim{color:var(--sw-down);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
 .sw-action-avoid{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 18%,transparent)}
 .sw-score-line{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .sw-score-num{font-size:22px;font-weight:600}
@@ -1838,15 +1891,15 @@ window.__ModuleLoader__.load({
 .sw-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .sw-card{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:14px 16px;min-width:0}
 .sw-card-wide{grid-column:1 / -1}
-.sw-card-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);margin-bottom:10px}
+.sw-card-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:8px}
 .sw-card-title-row{display:flex;align-items:center;gap:8px}
 .sw-card-title-row .sw-card-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
-.sw-news-time{font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.sw-news-time{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .sw-reasons{display:flex;flex-direction:column;gap:7px}
-.sw-reason{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5}
-.sw-tick{width:14px;height:14px;flex:none;margin-top:2px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
-.sw-tick-pos{color:var(--sw-up);background:color-mix(in srgb,var(--sw-up) 14%,transparent)}
-.sw-tick-neg{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 14%,transparent)}
+.sw-reason{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5}
+.sw-tick{width:14px;height:14px;flex:none;margin-top:2px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.sw-tick-pos{color:var(--sw-up);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-tick-neg{color:var(--sw-down);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
 .sw-tick-neutral{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
 .sw-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px}
 .sw-metric{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0;border-bottom:1px dashed var(--dsw-alias-border-l1)}
@@ -1854,8 +1907,12 @@ window.__ModuleLoader__.load({
 .sw-metric-label{color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .sw-metric-value{font-variant-numeric:tabular-nums;font-weight:600}
 .sw-chips{display:flex;flex-wrap:wrap;gap:6px}
-.sw-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:7px;background:var(--dsw-alias-bg-layer-2);font-size:12px;white-space:nowrap}
+
 .sw-chip-tag{font-size:10px;color:var(--dsw-alias-label-secondary);letter-spacing:.04em}
+      .sw-chip-pick{border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);transition:border-color .12s ease,color .12s ease,background .12s ease}
+      .sw-chip-pick:hover{border-color:var(--dsw-alias-border-l2)}
+      .sw-chip-pick[data-active='true']{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent)}
+      .sw-chip-pick input{accent-color:var(--dsw-alias-brand-primary)}
 .sw-peers{display:flex;flex-direction:column;gap:0}
 .sw-peer{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;border-bottom:1px dashed var(--dsw-alias-border-l1)}
 .sw-peer:last-child{border-bottom:none}
@@ -1864,13 +1921,13 @@ window.__ModuleLoader__.load({
 .sw-peer-pct{font-variant-numeric:tabular-nums;font-weight:600;width:64px;text-align:right}
 .sw-news{display:flex;flex-direction:column;gap:8px}
 .sw-news-item{display:flex;flex-direction:column;gap:2px}
-.sw-news-title{font-size:12.5px;color:var(--dsw-alias-label-primary);text-decoration:none;line-height:1.45;display:block}
+.sw-news-title{font-size:13px;color:var(--dsw-alias-label-primary);text-decoration:none;line-height:1.45;display:block}
 .sw-news-title:hover{text-decoration:underline}
 .sw-news-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-footer{font-size:11px;color:var(--dsw-alias-label-secondary);padding-top:4px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .sw-notice{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .sw-error{display:flex;align-items:center;gap:10px;border:1px solid color-mix(in srgb,var(--sw-up) 35%,transparent);background:color-mix(in srgb,var(--sw-up) 8%,transparent);color:var(--dsw-alias-label-primary);border-radius:10px;padding:10px 12px;font-size:12px}
-.sw-skel{height:64px;border-radius:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);animation:sw-pulse 1.4s ease-in-out infinite}
+.sw-skel{height:64px;border-radius:10px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);animation:sw-pulse 1.4s ease-in-out infinite}
 @keyframes sw-pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .sw-spin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sw-rot .8s linear infinite;display:inline-block}
 @keyframes sw-rot{to{transform:rotate(360deg)}}
@@ -3776,6 +3833,16 @@ window.__ModuleLoader__.load({
           )
         }
 
+        // 选股类任务的产出在「选股 · 批次」里，盯盘报告不再列它们
+        const isPickRunEntry = (run) =>
+          Boolean(run) &&
+          (run.type === 'pick-screen' || run.type === 'pick-track' || /^task-pick-/.test(String(run.taskId || '')))
+
+        // 任务侧同一判断：选股任务不出现在「盯盘报告」的任务筛选项里
+        const isPickTaskEntry = (task) =>
+          Boolean(task) &&
+          (task.type === 'pick-screen' || task.type === 'pick-track' || /^task-pick-/.test(String(task.id || '')))
+
         function ReportSheet(props) {
           const [runs, setRuns] = useState([])
           const [taskId, setTaskId] = useState(props.taskId || '')
@@ -3830,13 +3897,25 @@ window.__ModuleLoader__.load({
             }
           }
 
-          const loadRuns = async (selectId) => {
-            try {
+          useEffect(() => {
+            // 外部指定了某次运行（点名字跳过来）时才切换；首屏由 runId 直接选中
+            if (props.focusRunId && props.focusRunId !== props.runId) openRun(props.focusRunId)
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+          }, [props.focusRunId])
+
+          // 从某个任务点进来时，把任务筛选自动切到该任务
+          useEffect(() => {
+            const wanted = String(props.focusTaskId || '')
+            if (wanted && wanted !== taskId) setTaskId(wanted)
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+          }, [props.focusTaskId])
+
+          const loadRuns = async (selectId) => {            try {
               const query = `/tasks/runs?limit=100${taskId ? `&taskId=${encodeURIComponent(taskId)}` : ''}`
               const next = await api(query)
-              const list = next.runs || []
+              const list = (next.runs || []).filter((item) => !isPickRunEntry(item))
               setRuns(list)
-              const wanted = selectId || list[0]?.id
+              const wanted = (selectId && list.some((item) => item.id === selectId) ? selectId : '') || list[0]?.id
               if (wanted) openRun(wanted)
             } catch (err) {
               setError(err.message)
@@ -4136,7 +4215,7 @@ window.__ModuleLoader__.load({
                 h(
                   'select',
                   {
-                    className: 'sw-select sw-input-sm',
+                    className: 'sw-input sw-input-sm sw-select',
                     value: String(days),
                     onChange: (event) => setDays(Number(event.target.value) || 30),
                   },
@@ -4213,7 +4292,11 @@ window.__ModuleLoader__.load({
 
           return h(
             'div',
-            { className: 'sw-sheet', role: 'dialog', 'aria-label': t('report.title') },
+            {
+              className: props.inline ? 'sw-sheet sw-sheet-inline' : 'sw-sheet',
+              role: props.inline ? 'region' : 'dialog',
+              'aria-label': t('report.title'),
+            },
             h(
               'div',
               { className: 'sw-sheet-head' },
@@ -4229,14 +4312,18 @@ window.__ModuleLoader__.load({
                 h(
                   'select',
                   {
-                    className: 'sw-select sw-input-sm',
+                    className: 'sw-input sw-input-sm sw-select',
                     value: taskId,
                     onChange: (event) => setTaskId(event.target.value),
                   },
                   h('option', { value: '' }, t('report.allTasks')),
-                  tasks.map((task) => h('option', { value: task.id, key: task.id }, task.name)),
+                  tasks
+                    .filter((task) => !isPickTaskEntry(task))
+                    .map((task) => h('option', { value: task.id, key: task.id }, task.name)),
                 ),
-                h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose, title: t('report.close') }, '✕'),
+                props.onClose
+                  ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose, title: t('report.close') }, '✕')
+                  : null,
               ),
             ),
             h(
@@ -4314,6 +4401,9 @@ window.__ModuleLoader__.load({
         }
 
         function CatalogPage(props) {
+          // 输出模板的「适用任务」：空 = 通用
+          const taskTypeList = () => props.types || []
+
           const kind = props.kind
           const items = props.items || []
           const ruleCatalog = props.ruleCatalog || []
@@ -4768,6 +4858,51 @@ window.__ModuleLoader__.load({
                   h('option', { value: 'text' }, t('catalog.text')),
                 ),
               ),
+              kind === 'output' && taskTypeList().length
+                ? h(
+                    'div',
+                    { className: 'sw-settings-row sw-col' },
+                    h(
+                      'span',
+                      { className: 'sw-settings-label', title: t('catalog.taskTypesHint') },
+                      t('catalog.taskTypes'),
+                    ),
+                    h(
+                      'div',
+                      { className: 'sw-chips' },
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: `sw-chip sw-chip-pick`,
+                          'data-active': (editing.taskTypes || []).length ? 'false' : 'true',
+                          onClick: () => patch({ taskTypes: [] }),
+                        },
+                        t('catalog.taskTypesAll'),
+                      ),
+                      ...taskTypeList().map((type) =>
+                        h(
+                          'button',
+                          {
+                            type: 'button',
+                            key: type.id,
+                            className: `sw-chip sw-chip-pick`,
+                            'data-active': (editing.taskTypes || []).includes(type.id) ? 'true' : 'false',
+                            onClick: () => {
+                              const list = editing.taskTypes || []
+                              patch({
+                                taskTypes: list.includes(type.id)
+                                  ? list.filter((id) => id !== type.id)
+                                  : [...list, type.id],
+                              })
+                            },
+                          },
+                          type.label || type.id,
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
               h(
                 'div',
                 { className: 'sw-settings-row sw-col' },
@@ -4941,6 +5076,16 @@ window.__ModuleLoader__.load({
         }
 
         function TaskPanel(props) {
+          // 模板带「适用任务」分类：空 = 通用，否则只在该任务类型下可选
+          const templatesFor = (typeId) => {
+            const all = props.outputTemplates || []
+            const fits = all.filter((item) => {
+              const list = Array.isArray(item.taskTypes) ? item.taskTypes : []
+              return !list.length || list.includes(typeId)
+            })
+            return fits
+          }
+
           const tasks = props.tasks || []
           const types = props.types || []
           const [draft, setDraft] = useState(null)
@@ -4948,9 +5093,20 @@ window.__ModuleLoader__.load({
           const [error, setError] = useState('')
           const [result, setResult] = useState(null)
           const [confirmDelete, setConfirmDelete] = useState(null)
-          const [historyOpen, setHistoryOpen] = useState(false)
+          const [sub, setSub] = useState('list')
+          const [reportOpened, setReportOpened] = useState(false)
+          const [reportFocus, setReportFocus] = useState('')
+          const [reportTask, setReportTask] = useState('')
+          const openReportTab = (runId = '', focusTaskId = '') => {
+            setReportFocus(runId || '')
+            setReportTask(focusTaskId || '')
+            setReportOpened(true)
+            setSub('report')
+          }
           const [historyTaskId, setHistoryTaskId] = useState('')
+          const [historyType, setHistoryType] = useState('')
           const [historyRuns, setHistoryRuns] = useState([])
+          const [historyTotal, setHistoryTotal] = useState(0)
           const [historyBusy, setHistoryBusy] = useState(false)
           const [runDetail, setRunDetail] = useState(null)
           const [templates, setTemplates] = useState({ rules: [], prompts: [] })
@@ -5264,35 +5420,51 @@ window.__ModuleLoader__.load({
             }
           }
 
-          const openReport = async (runId) => {
-            if (props.onOpenReport) {
-              props.onOpenReport(runId)
-              return
-            }
-            try {
-              const next = await api(`/tasks/report?id=${encodeURIComponent(runId)}`)
-              if (next.report) setResult(next.report)
-            } catch (err) {
-              setError(err.message)
-            }
-          }
+          // 选股类任务的产出在「选股 · 批次」里，不在盯盘报告中心
+          const isPickRun = (run) =>
+            Boolean(run) &&
+            (run.type === 'pick-screen' ||
+              run.type === 'pick-track' ||
+              String(run.batchId || '') !== '' ||
+              /^task-pick-/.test(String(run.taskId || '')))
+          const isPickTask = (task) =>
+            Boolean(task) &&
+            (/^task-pick-/.test(String(task.id || '')) ||
+              String(task.type || '') === 'pick-screen' ||
+              String(task.type || '') === 'pick-track')
 
-          const openHistory = async (taskId = '') => {
-            setHistoryOpen(true)
-            setHistoryTaskId(taskId)
-            setRunDetail(null)
+          const loadHistory = async () => {
             setHistoryBusy(true)
             setError('')
             try {
-              const query = `/tasks/runs?limit=50${taskId ? `&taskId=${encodeURIComponent(taskId)}` : ''}`
-              const next = await api(query)
+              const next = await api('/tasks/runs?limit=100')
               setHistoryRuns(next.runs || [])
+              setHistoryTotal(Number(next.total) || (next.runs || []).length)
             } catch (err) {
               setError(err.message)
             } finally {
               setHistoryBusy(false)
             }
           }
+
+          const openHistory = async (taskId = '') => {
+            setSub('history')
+            setHistoryTaskId(taskId)
+            setHistoryType(taskId ? `task:${taskId}` : '')
+            setRunDetail(null)
+            await loadHistory()
+          }
+
+          const runTypeOf = (entry) => {
+            if (!entry) return ''
+            if (entry.type) return String(entry.type)
+            const picked = tasks.find((task) => task.id === entry.taskId)
+            return picked && picked.type ? String(picked.type) : ''
+          }
+          // 过滤值：'' = 全部；'task:<id>' = 某个任务
+          const historyFiltered = !historyType
+            ? historyRuns
+            : historyRuns.filter((entry) => String(entry.taskId || '') === historyType.slice(5))
 
           const openRun = async (runId) => {
             try {
@@ -5303,10 +5475,14 @@ window.__ModuleLoader__.load({
             }
           }
 
-          const closeHistory = () => {
-            setHistoryOpen(false)
-            setRunDetail(null)
-            setHistoryRuns([])
+          // 点运行记录的名字：选股类跳批次，其余跳到盯盘报告并选中这次运行
+          const openRunById = (run) => {
+            if (!run) return
+            if (isPickRun(run) && props.onOpenPicks) {
+              props.onOpenPicks(run.batchId || '')
+              return
+            }
+            openReportTab(run.id || run.runId, run.taskId || '')
           }
 
           const toggleTask = async (task) => {
@@ -5342,6 +5518,42 @@ window.__ModuleLoader__.load({
                   onChange: (event) => patchParam(field.key, event.target.checked),
                 }),
                 h('span', {}, field.label),
+              )
+            }
+            if (field.type === 'multiselect') {
+              const picked = Array.isArray(value) ? value : []
+              return h(
+                'div',
+                { className: 'sw-settings-row', key: field.key },
+                h('span', { className: 'sw-settings-label' }, field.label),
+                h(
+                  'div',
+                  { className: 'sw-chips' },
+                  ...(field.options || []).map((option) => {
+                    const on = picked.includes(option.value)
+                    return h(
+                      'label',
+                      {
+                        key: option.value,
+                        className: 'sw-chip sw-chip-pick',
+                        'data-active': on ? 'true' : 'false',
+                        style: { cursor: 'pointer' },
+                      },
+                      h('input', {
+                        type: 'checkbox',
+                        checked: on,
+                        style: { marginRight: 2, verticalAlign: 'middle' },
+                        onChange: () =>
+                          patchParam(
+                            field.key,
+                            on ? picked.filter((item) => item !== option.value) : [...picked, option.value],
+                          ),
+                      }),
+                      h('span', {}, option.label),
+                    )
+                  }),
+                ),
+                field.hint ? h('div', { className: 'sw-hint', style: { marginTop: 4 } }, field.hint) : null,
               )
             }
             if (field.type === 'select') {
@@ -5557,50 +5769,145 @@ window.__ModuleLoader__.load({
           return h(
             'div',
             { className: 'sw-import' },
-            h(
-              'div',
-              { className: 'sw-import-head' },
-              h('span', { style: { fontSize: 15, fontWeight: 600 } }, t('task.title')),
-              h(
-                'button',
-                { className: 'sw-btn sw-btn-sm', type: 'button', style: { marginLeft: 'auto' }, onClick: () => props.onOpenReport && props.onOpenReport('') },
-                t('report.open'),
-              ),
-              h(
-                'button',
-                { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => openHistory('') },
-                t('task.allHistory'),
-              ),
-              h(
-                'button',
-                { className: 'sw-btn sw-btn-sm', type: 'button', onClick: startNew },
-                t('task.new'),
-              ),
-              props.onClose
-                  ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose }, '✕')
-                  : null,
-            ),
             error
               ? h('div', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error)
               : null,
-            historyOpen
+            h(
+              'div',
+              { className: 'sw-pick-tabs' },
+              ...[
+                ['list', 'task.title'],
+                ['rules', 'catalog.rules'],
+                ['agents', 'tab.agents'],
+                ['outputs', 'catalog.outputs'],
+                ['report', 'report.title'],
+                ['history', 'task.historyTitle'],
+              ].map(([key, label]) =>
+                h(
+                  'button',
+                  {
+                    key,
+                    type: 'button',
+                    className: 'sw-pick-tab',
+                    'data-active': sub === key ? 'true' : 'false',
+                    onClick: () => {
+                      if (key === 'report') setReportOpened(true)
+                      if (key === 'history' && sub !== 'history') openHistory('')
+                      setSub(key)
+                    },
+                  },
+                  t(label),
+                ),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'sw-report-slot', style: { display: sub === 'report' ? '' : 'none' } },
+              reportOpened
+                ? h(ReportSheet, {
+                    inline: true,
+                    runId: reportFocus,
+                    focusRunId: reportFocus,
+                    focusTaskId: reportTask,
+                    taskId: '',
+                    onOpenPicks: props.onOpenPicks,
+                  })
+                : null,
+            ),
+            sub === 'rules' || sub === 'agents' || sub === 'outputs'
+              ? h(CatalogPage, {
+                  kind: sub === 'rules' ? 'rules' : sub === 'agents' ? 'agents' : 'output',
+                  types: props.types || [],
+                  items:
+                    sub === 'rules'
+                      ? props.ruleSets || []
+                      : sub === 'agents'
+                        ? props.agents || []
+                        : props.outputTemplates || [],
+                  ruleCatalog: props.ruleCatalog || [],
+                  sectionCatalog: props.sectionCatalog || [],
+                  promptVariables: props.promptVariables || [],
+                  collectBlocks: props.collectBlocks || [],
+                  collectDeps: props.collectDeps || {},
+                  onReload: props.onReload,
+                })
+              : null,
+            h(
+              'div',
+              {
+                className: 'sw-task-body',
+                style: { display: sub === 'list' || sub === 'history' ? '' : 'none' },
+              },
+              sub === 'list' && !draft
+                ? h(
+                    'div',
+                    { className: 'sw-sheet-head' },
+                    h(
+                      'div',
+                      { className: 'sw-sheet-title' },
+                      h('b', {}, t('task.title')),
+                      h('span', {}, t('task.hint')),
+                    ),
+                    h(
+                      'div',
+                      { className: 'sw-sheet-tools' },
+                      h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: startNew }, t('task.new')),
+                      props.onClose
+                        ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose }, '✕')
+                        : null,
+                    ),
+                  )
+                : null,
+              sub === 'history'
+                ? h(
+                    'div',
+                    { className: 'sw-sheet-head' },
+                    h(
+                      'div',
+                      { className: 'sw-sheet-title' },
+                      h('b', {}, t('task.historyTitle')),
+                      h('span', {}, t('task.historyHint')),
+                    ),
+                    h(
+                      'div',
+                      { className: 'sw-sheet-tools' },
+                      h(
+                        'select',
+                        {
+                          className: 'sw-input sw-input-sm sw-select',
+                          value: historyType,
+                          onChange: (event) => {
+                            setHistoryType(event.target.value)
+                            setHistoryTaskId('')
+                          },
+                        },
+                        h('option', { value: '' }, t('task.filterAll')),
+                        ...tasks.map((task) =>
+                          h('option', { key: task.id, value: `task:${task.id}` }, task.name || task.id),
+                        ),
+                      ),
+                      h(
+                        'span',
+                        { className: 'sw-hint' },
+                        `${historyFiltered.length} ${t('task.filterCount')} · ${t('task.filterTotal')} ${historyTotal}`,
+                      ),
+                      h(
+                        'button',
+                        {
+                          className: 'sw-btn sw-btn-sm',
+                          type: 'button',
+                          disabled: historyBusy,
+                          onClick: loadHistory,
+                        },
+                        historyBusy ? t('app.loading') : t('app.refresh'),
+                      ),
+                    ),
+                  )
+                : null,
+              sub === 'history'
               ? h(
                   'div',
                   { className: 'sw-card sw-run-card' },
-                  h(
-                    'div',
-                    { className: 'sw-card-title', style: { display: 'flex', alignItems: 'center', gap: 8 } },
-                    h(
-                      'span',
-                      {},
-                      `${t('task.historyTitle')}${historyTaskId ? ` · ${tasks.find((task) => task.id === historyTaskId)?.name || ''}` : ''}`,
-                    ),
-                    h(
-                      'button',
-                      { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', style: { marginLeft: 'auto' }, onClick: closeHistory },
-                      '✕',
-                    ),
-                  ),
                   runDetail
                     ? h(
                         'div',
@@ -5616,7 +5923,16 @@ window.__ModuleLoader__.load({
                           h(
                             'div',
                             { className: 'sw-run-meta' },
-                            h('div', { className: 'sw-run-title' }, runDetail.title || runDetail.taskName || t('task.runDetail')),
+                            h(
+                              'button',
+                              {
+                                className: 'sw-run-title sw-run-link',
+                                type: 'button',
+                                title: t(isPickRun(runDetail) ? 'task.viewBatch' : 'task.viewReport'),
+                                onClick: () => openRunById(runDetail),
+                              },
+                              runDetail.title || runDetail.taskName || t('task.runDetail'),
+                            ),
                             h(
                               'div',
                               { className: 'sw-run-sub' },
@@ -5625,8 +5941,8 @@ window.__ModuleLoader__.load({
                           ),
                           h(
                             'button',
-                            { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', onClick: () => openReport(runDetail.id) },
-                            t('report.open'),
+                            { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', onClick: () => openRunById(runDetail) },
+                            t(isPickRun(runDetail) ? 'task.viewBatch' : 'task.viewReport'),
                           ),
                           h(
                             'button',
@@ -5639,9 +5955,11 @@ window.__ModuleLoader__.load({
                       )
                     : historyBusy
                       ? h('div', { className: 'sw-hint' }, t('task.running'))
-                      : historyRuns.length === 0
-                        ? h('div', { className: 'sw-empty' }, h('span', {}, t('task.historyEmpty')))
-                        : historyRuns.map((entry) =>
+                      : historyRuns.length === 0 && !historyBusy
+                        ? h('div', { className: 'sw-hint' }, t('task.historyEmpty'))
+                        : historyFiltered.length === 0
+                          ? h('div', { className: 'sw-empty' }, h('span', {}, t('task.filterEmpty')))
+                          : historyFiltered.map((entry) =>
                             h(
                               'button',
                               { className: 'sw-run-row', type: 'button', key: entry.id, onClick: () => openRun(entry.id) },
@@ -5653,7 +5971,19 @@ window.__ModuleLoader__.load({
                               h(
                                 'div',
                                 { className: 'sw-run-meta' },
-                                h('div', { className: 'sw-run-title' }, `${entry.taskName || ''} · ${fmtTime(entry.at)}`),
+                                h(
+                                  'span',
+                                  {
+                                    className: 'sw-run-title sw-run-link',
+                                    role: 'link',
+                                    title: t(isPickRun(entry) ? 'task.viewBatch' : 'task.viewReport'),
+                                    onClick: (event) => {
+                                      event.stopPropagation()
+                                      openRunById(entry)
+                                    },
+                                  },
+                                  `${entry.taskName || ''} · ${fmtTime(entry.at)}`,
+                                ),
                                 h(
                                   'div',
                                   { className: 'sw-run-sub' },
@@ -5675,8 +6005,12 @@ window.__ModuleLoader__.load({
                     result.runId
                       ? h(
                           'button',
-                          { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', onClick: () => openReport(result.runId) },
-                          t('report.open'),
+                          {
+                            className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                            type: 'button',
+                            onClick: () => openRunById(result),
+                          },
+                          t(isPickRun(result) ? 'task.viewBatch' : 'report.open'),
                         )
                       : null,
                     h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', onClick: () => setResult(null) }, '✕'),
@@ -5697,7 +6031,7 @@ window.__ModuleLoader__.load({
                     : null,
                 )
               : null,
-            draft
+            sub === 'list' && draft
               ? h(
                   'div',
                   {},
@@ -6026,7 +6360,7 @@ window.__ModuleLoader__.load({
                                   t('task.outputTemplate')
                                 }`,
                               ),
-                              ...(props.outputTemplates || []).map((item) =>
+                              ...templatesFor(draft.type).map((item) =>
                                 h(
                                   'option',
                                   { value: item.id, key: item.id },
@@ -6049,7 +6383,7 @@ window.__ModuleLoader__.load({
                               value: draft.pipeline.output.templateId,
                               onChange: (event) => patchPipeline('output', { templateId: event.target.value }),
                             },
-                            ...(props.outputTemplates || []).map((item) =>
+                            ...templatesFor('flow').map((item) =>
                               h(
                                 'option',
                                 { value: item.id, key: item.id },
@@ -6123,17 +6457,32 @@ window.__ModuleLoader__.load({
                     h('button', { className: 'sw-btn', type: 'button', onClick: () => setDraft(null) }, t('app.cancel')),
                   ),
                 )
-              : tasks.length === 0
-                ? h('div', { className: 'sw-empty' }, h('span', {}, t('task.noTasks')))
-                : tasks.map((task) => {
+              : sub !== 'list'
+                ? null
+                : tasks.length === 0
+                  ? h('div', { className: 'sw-empty' }, h('span', {}, t('task.noTasks')))
+                  : tasks.map((task) => {
                     const latest = (props.runs || []).find((entry) => entry.taskId === task.id)
+                    const pickTask = isPickTask(task) || isPickRun(latest)
                     return h(
                       'div',
                       { className: 'sw-task', key: task.id },
                       h(
                         'div',
                         { className: 'sw-task-main' },
-                        h('div', { className: 'sw-task-name' }, task.name),
+                        h(
+                          'button',
+                          {
+                            className: 'sw-task-name sw-run-link',
+                            type: 'button',
+                            title: pickTask ? t('task.viewBatch') : t('task.viewReport'),
+                            onClick: () =>
+                              pickTask
+                                ? props.onOpenPicks && props.onOpenPicks(latest?.batchId || '')
+                                : openRunById(latest),
+                          },
+                          task.name,
+                        ),
                         h(
                           'div',
                           { className: 'sw-hint' },
@@ -6169,16 +6518,29 @@ window.__ModuleLoader__.load({
                           },
                           confirmDelete === task.id ? t('task.confirmDelete') : t('task.delete'),
                         ),
-                        latest
+                        pickTask
                           ? h(
                               'button',
-                              { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', onClick: () => openReport(latest.id) },
-                              t('task.viewReport'),
+                              {
+                                className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                                type: 'button',
+                                onClick: () => props.onOpenPicks && props.onOpenPicks(latest?.batchId || ''),
+                              },
+                              t('task.viewBatch'),
                             )
-                          : null,
+                          : h(
+                              'button',
+                              {
+                                className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                                type: 'button',
+                                onClick: () => (latest ? openRunById(latest) : openReportTab('', task.id)),
+                              },
+                              t('task.viewReport'),
+                            ),
                       ),
                     )
                   }),
+            ),
           )
         }
 
@@ -6905,7 +7267,6 @@ window.__ModuleLoader__.load({
           const [selected, setSelected] = useState(null)
           const [tab, setTab] = useState('watchlist')
           const [importOpen, setImportOpen] = useState(false)
-          const [reportRun, setReportRun] = useState(null)
           const [busy, setBusy] = useState(false)
           const [notice, setNotice] = useState('')
           const [confirmCode, setConfirmCode] = useState(null)
@@ -7148,9 +7509,6 @@ window.__ModuleLoader__.load({
           const TABS = [
             { id: 'watchlist', label: 'tab.watchlist' },
             { id: 'tasks', label: 'tab.tasks' },
-            { id: 'rules', label: 'tab.rules' },
-            { id: 'agents', label: 'tab.agents' },
-            { id: 'outputs', label: 'tab.outputs' },
             { id: 'anomaly', label: 'tab.anomaly' },
             { id: 'picks', label: 'tab.picks' },
             { id: 'settings', label: 'tab.settings' },
@@ -7335,28 +7693,19 @@ window.__ModuleLoader__.load({
                         collectBlocks: data?.collectBlocks || [],
                         collectDeps: data?.collectDeps || {},
                         ruleCatalog: data?.ruleCatalog || [],
+                        sectionCatalog: data?.sectionCatalog || [],
+                        promptVariables: data?.promptVariables || [],
                         runs: data?.taskRuns || [],
                         push: settings.push || {},
                         onChanged: applyData,
-                        onOpenReport: (runId) => setReportRun({ runId: runId || '', taskId: '' }),
+                        onReload: load,
+                        // 选股任务的产出不在盯盘报告中心，直接跳到「选股 · 批次」
+                        onOpenPicks: (batchId) => {
+                          pickStudio.patch({ sub: 'batches', focusBatchId: batchId || '' })
+                          setTab('picks')
+                        },
                       })
-                    : tab === 'rules' || tab === 'agents' || tab === 'outputs'
-                      ? h(CatalogPage, {
-                          kind: tab === 'rules' ? 'rules' : tab === 'agents' ? 'agents' : 'output',
-                          items:
-                            tab === 'rules'
-                              ? data?.ruleSets || []
-                              : tab === 'agents'
-                                ? data?.agents || []
-                                : data?.outputTemplates || [],
-                          ruleCatalog: data?.ruleCatalog || [],
-                          sectionCatalog: data?.sectionCatalog || [],
-                          promptVariables: data?.promptVariables || [],
-                          collectBlocks: data?.collectBlocks || [],
-                          collectDeps: data?.collectDeps || {},
-                          onReload: load,
-                        })
-                      : tab === 'anomaly'
+                                          : tab === 'anomaly'
                       ? h(AnomalyPanel, { settings: settings.anomaly, alerts, onChanged: applyData })
                       : tab === 'picks'
                       ? h(PickPanel, { data, settings: settings.picks, onChanged: applyData })
@@ -7372,13 +7721,6 @@ window.__ModuleLoader__.load({
                             onTestPush: testPushNow,
                           }),
                 ),
-            reportRun
-              ? h(ReportSheet, {
-                  runId: reportRun.runId,
-                  taskId: reportRun.taskId,
-                  onClose: () => setReportRun(null),
-                })
-              : null,
           )
         }
 
@@ -7479,6 +7821,10 @@ window.__ModuleLoader__.load({
           choice: [],
           elapsed: 0,
           error: '',
+          conflicts: [],
+          // 任务页「查看批次」跳转时带过来的目标子页与批次号
+          sub: '',
+          focusBatchId: '',
           listeners: new Set(),
           notify() {
             for (const fn of [...pickStudio.listeners]) fn()
@@ -7495,13 +7841,22 @@ window.__ModuleLoader__.load({
 
         async function startPickScreen(params) {
           if (pickStudio.pending) return
-          pickStudio.patch({ pending: true, error: '', preview: null, choice: [], elapsed: 0 })
+          pickStudio.patch({ pending: true, error: '', preview: null, choice: [], elapsed: 0, conflicts: [] })
           const startedAt = Date.now()
           try {
+            // 先让后端判一次规则冲突：会冲突的组合按定义选不出票，没必要等几十秒空跑
+            const check = await api('/picks/check', params).catch(() => null)
+            const conflicts = (check && check.conflicts) || []
+            const blocked = conflicts.filter((item) => item.level === 'error')
+            if (blocked.length) {
+              pickStudio.patch({ pending: false, conflicts, error: blocked.map((item) => item.text).join('\n') })
+              return
+            }
             const value = await api('/picks/screen', params)
             const list = (value && value.candidates) || []
             pickStudio.patch({
               pending: false,
+              conflicts,
               preview: { ...value, candidates: list },
               choice: list.filter((item) => item.keep).map((item) => item.code),
               elapsed: Number(value && value.elapsedMs) || Date.now() - startedAt,
@@ -7556,7 +7911,7 @@ window.__ModuleLoader__.load({
           const markets = (data && data.pickMarkets) || []
           const defaults = (data && data.pickDefaults) || {}
           const cfg = settings || {}
-          const [sub, setSub] = useState('screen')
+          const [sub, setSub] = useState(() => pickStudio.sub || 'screen')
           const [picked, setPicked] = useState(() => {
             const known = new Set(presets.map((item) => item.id))
             // 未初始化过（undefined）才默认全选；用户清空过（[]）要保持清空
@@ -7571,7 +7926,12 @@ window.__ModuleLoader__.load({
           const [limit, setLimit] = useState(Number(cfg.limit) || defaults.limit || 8)
           const [conceptOnly, setConceptOnly] = useState(cfg.conceptOnly === true)
           const [excludeBearish, setExcludeBearish] = useState(cfg.excludeBearish !== false)
-          const [autoRun, setAutoRun] = useState(cfg.auto !== false)
+          const [autoRun, setAutoRun] = useState(() => {
+            // 任务存在时以任务开关为准，配置里的 auto 只是镜像
+            const task = data.pickTask && data.pickTask.screen
+            if (task) return task.enabled !== false
+            return cfg.auto !== false
+          })
           const [busy, setBusy] = useState('')
           const [error, setError] = useState('')
           const [notice, setNotice] = useState('')
@@ -7581,6 +7941,7 @@ window.__ModuleLoader__.load({
           const [perf, setPerf] = useState(null)
           const [expanded, setExpanded] = useState('')
           const [confirmId, setConfirmId] = useState('')
+          const [reportOpen, setReportOpen] = useState(true)
           const [studioTick, setStudioTick] = useState(0)
 
           useEffect(() => pickStudio.subscribe(() => setStudioTick((value) => value + 1)), [])
@@ -7589,11 +7950,21 @@ window.__ModuleLoader__.load({
           const choice = pickStudio.choice
           const screenRunning = pickStudio.pending
 
+          // 从任务页「查看批次」跳过来：切到批次子页并选中那一批
+          useEffect(() => {
+            if (pickStudio.sub) setSub(pickStudio.sub)
+          }, [studioTick])
+
           const refreshList = useCallback(async () => {
             const value = await api('/picks/overview')
             const list = value.items || []
             setItems(list)
             setActiveId((current) => {
+              const focus = pickStudio.focusBatchId
+              if (focus && list.some((item) => item.id === focus)) {
+                pickStudio.focusBatchId = ''
+                return focus
+              }
               if (current && list.some((item) => item.id === current)) return current
               return value.latestId || (list[0] && list[0].id) || ''
             })
@@ -8380,6 +8751,42 @@ window.__ModuleLoader__.load({
             )
           }
 
+          // 自动跑已改为任务：这里显示任务的实际时间与开关状态
+          const pickTask = data.pickTask || {}
+          const screenTask = pickTask.screen || null
+          const trackTask = pickTask.track || null
+          const autoTaskHint = screenTask
+            ? [
+                t('pick.taskPrefix'),
+                `${screenTask.scheduleText}${screenTask.enabled === false ? `（${t('pick.taskDisabled')}）` : ''}`,
+                trackTask ? `· ${trackTask.scheduleText}${trackTask.enabled === false ? `（${t('pick.taskDisabled')}）` : ''}` : '',
+                `· ${t('pick.taskManual')}`,
+              ]
+                .filter(Boolean)
+                .join(' ')
+            : t('pick.taskMissing')
+
+          // 规则冲突：error 直接挡住「开始筛选」，warn 只是提示
+          const conflicts = pickStudio.conflicts || []
+          const conflictText = conflicts
+            .filter((item) => item.level === 'error')
+            .map((item) => item.text)
+            .join('\n')
+          const conflictBlock = conflicts.length
+            ? h(
+                'div',
+                { className: 'sw-pick-conflict' },
+                ...conflicts.map((item) =>
+                  h(
+                    'div',
+                    { className: 'sw-pick-conflict-row', 'data-level': item.level },
+                    h('span', { className: 'sw-pick-conflict-tag' }, item.level === 'error' ? '冲突' : '提示'),
+                    h('span', null, item.text),
+                  ),
+                ),
+              )
+            : null
+
           const previewBlock = preview
             ? h(
                 'div',
@@ -8404,8 +8811,7 @@ window.__ModuleLoader__.load({
                       type: 'button',
                       className: 'sw-btn sw-btn-sm sw-btn-ghost',
                       onClick: () => {
-                        setPreview(null)
-                        setChoice([])
+                        pickStudio.patch({ preview: null, choice: [] })
                       },
                     },
                     t('pick.cancelPreview'),
@@ -8560,9 +8966,10 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
-                h('div', { className: 'sw-hint' }, t('pick.autoHint')),
+                h('div', { className: 'sw-hint' }, autoTaskHint),
               ),
             ),
+            conflictBlock,
             h(
               'div',
               { className: 'sw-pick-actions' },
@@ -8576,7 +8983,7 @@ window.__ModuleLoader__.load({
                 },
                 screenRunning ? t('pick.running') : t('pick.run'),
               ),
-              error || pickStudio.error
+              error || (pickStudio.error && pickStudio.error !== conflictText)
                 ? h('span', { className: 'sw-error' }, error || pickStudio.error)
                 : notice
                   ? h('span', { className: 'sw-hint' }, notice)
@@ -8785,6 +9192,31 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
+                batch.report
+                  ? h(
+                      'div',
+                      { className: 'sw-pick-card' },
+                      h(
+                        'div',
+                        { className: 'sw-report-head' },
+                        h('b', {}, t('pick.reportTitle')),
+                        h(
+                          'span',
+                          { className: 'sw-hint' },
+                          `${t('pick.reportTemplate')}${batch.report.templateName || '选股报告'} · ${pickMoment(batch.report.at)}`,
+                        ),
+                        h(
+                          'button',
+                          {
+                            className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                            onClick: () => setReportOpen((value) => !value),
+                          },
+                          reportOpen ? t('pick.hideDetail') : t('pick.detail'),
+                        ),
+                      ),
+                      reportOpen ? h('pre', { className: 'sw-report-pre' }, batch.report.output || '') : null,
+                    )
+                  : null,
                 (batch.warnings || []).length
                   ? h(
                       'div',
