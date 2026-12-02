@@ -27,9 +27,27 @@ import { allTemplates, saveTemplate, deleteTemplate, TEMPLATE_KINDS } from './li
 import { buildSchedule, normalizeSchedule } from './lib/schedule.js'
 import { createAnomalyMonitor } from './lib/anomaly.js'
 import { localDate, reviewRecords } from './lib/review.js'
+import {
+  MARKETS,
+  DEFAULT_LIMIT,
+  PRESETS,
+  TRACK_DAYS,
+  cloneRule,
+  createRule,
+  editRule,
+  normalizeSelection,
+  paramsHash,
+  presetList,
+  restoreRuleVersion,
+  ruleList,
+  seedRules,
+  setRuleEnabled,
+} from './lib/presets.js'
+import { runScreen } from './lib/screen.js'
+import { BENCHMARKS, batchId, computeScorecard, createPickStore } from './lib/picks.js'
 import { analyzeRun, summarizeReports } from './lib/report.js'
 import { buildProposal } from './lib/audit.js'
-import { isUsMarketOpen } from './lib/calendar.js'
+import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
 import { createSaver, dataDir, loadState, loadStateFailure } from './lib/store.js'
 import { fetchEastmoneyAccount } from './lib/eastmoney-account.js'
@@ -104,6 +122,7 @@ export function apply(ctx) {
   const state = loadState()
   const saver = createSaver(() => state)
   const sources = createSources(() => state, () => saver.schedule())
+  const pickStore = createPickStore()
   let scanning = false
   let lastQuoteFetch = 0
   let lastAutoQuoteAt = 0
@@ -533,6 +552,367 @@ export function apply(ctx) {
     return { ...out, has }
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Pick module                                                       */
+  /* ---------------------------------------------------------------- */
+
+  const PICK_DEFAULTS = {
+    auto: true,
+    conceptOnly: false,
+    excludeBearish: true,
+    limit: DEFAULT_LIMIT,
+    markets: MARKETS.map((item) => item.id),
+    presetIds: PRESETS.map((item) => item.id),
+    lastRunDay: '',
+    lastTrackDay: '',
+  }
+
+  function picksSettings() {
+    if (!state.settings.picks) state.settings.picks = { ...PICK_DEFAULTS }
+    return state.settings.picks
+  }
+
+  function pickPresets() {
+    return ruleList(pickRules())
+  }
+
+  /**
+   * The editable rule registry. Seeded from the built-in presets on first use;
+   * every edit bumps `version` and keeps the previous snapshot in `history`, so
+   * a batch can always be traced back to the exact thresholds it was screened
+   * with (see `batch.ruleVersions`).
+   */
+  function pickRules() {
+    if (!Array.isArray(state.picksRules) || !state.picksRules.length) {
+      state.picksRules = seedRules()
+      saver.schedule()
+    }
+    // 内置规则会随版本增加；已存在的、或用户主动删掉的（记在 picksRuleRemoved）
+    // 都不再自动补种，否则删掉的规则每次重启都会复活。
+    const list = state.picksRules
+    const removed = new Set(Array.isArray(state.picksRuleRemoved) ? state.picksRuleRemoved : [])
+    const now = Date.now()
+    let added = false
+    for (const preset of PRESETS) {
+      if (removed.has(preset.id)) continue
+      if (list.some((rule) => String(rule.id) === String(preset.id))) continue
+      list.push({ ...cloneRule(preset), version: 1, enabled: true, createdAt: now, updatedAt: now, history: [] })
+      added = true
+    }
+    // 老规则是在新字段（amplitude / sectorTop / sectorHeatMin）之前落库的，
+    // 用同一 id 的内置默认值补齐缺失的 filter 键；用户自己改过的值不动。
+    let patched = false
+    for (const rule of list) {
+      const preset = PRESETS.find((item) => item.id === rule.id)
+      if (!preset) continue
+      const base = preset.filter || {}
+      const merged = { ...base, ...(rule.filter || {}) }
+      if (JSON.stringify(merged) !== JSON.stringify(rule.filter || {})) {
+        rule.filter = merged
+        patched = true
+      }
+    }
+    if (added || patched) saver.schedule()
+    return list
+  }
+
+  function enabledRules() {
+    return pickRules().filter((rule) => rule.enabled !== false)
+  }
+
+  function findRule(id) {
+    return pickRules().find((rule) => String(rule.id) === String(id)) || null
+  }
+
+  function replaceRule(next) {
+    const list = pickRules()
+    const index = list.findIndex((rule) => String(rule.id) === String(next.id))
+    if (index === -1) list.push(next)
+    else list[index] = next
+    saver.schedule()
+    return next
+  }
+
+  async function resolveBenchmark() {
+    const secids = BENCHMARKS.map((item) => item.secid)
+    const quotes = await sources.indices(secids).catch(() => new Map())
+    const bench = {}
+    for (const item of BENCHMARKS) {
+      const quote = quotes.get(item.secid)
+      let at = Number.isFinite(quote?.price) ? quote.price : null
+      if (!Number.isFinite(at)) {
+        const result = await sources.klineSecid(item.secid, 5).catch(() => ({ bars: [] }))
+        const bars = result.bars || []
+        at = bars.length ? bars[bars.length - 1].close : null
+      }
+      bench[item.id] = { name: item.name, secid: item.secid, at: Number.isFinite(at) ? at : null }
+    }
+    return bench
+  }
+
+  let pickRun = null
+  let pickTrack = null
+  const pickPreviews = new Map()
+
+  function resolveSelection(params = {}) {
+    const cfg = picksSettings()
+    const rules = enabledRules()
+    const wanted = Array.isArray(params.presetIds) ? params.presetIds : cfg.presetIds
+    // A rule that was disabled (or deleted) simply drops out of the selection;
+    // the自动 path falls back to every enabled rule when nothing is left.
+    const usable = Array.isArray(wanted) && wanted.length
+      ? wanted.filter((id) => rules.some((rule) => String(rule.id) === String(id)))
+      : []
+    const presetIds = usable.length ? usable : rules.map((rule) => rule.id)
+    const wantMarkets = params.markets || cfg.markets
+    if (Array.isArray(params.markets) && !params.markets.length) throw new Error('请至少选择一个市场')
+    if (Array.isArray(wantMarkets) && !wantMarkets.length) throw new Error('请至少选择一个市场')
+    if (!presetIds.length) throw new Error('没有启用的规则，请先到「规则」页启用至少一条')
+    return normalizeSelection({
+      presetIds,
+      markets: wantMarkets,
+      limit: params.limit || cfg.limit,
+      options: {
+        conceptOnly: params.conceptOnly ?? cfg.conceptOnly,
+        excludeBearish: params.excludeBearish ?? cfg.excludeBearish,
+        auto: params.trigger === 'auto',
+      },
+    }, rules)
+  }
+
+  async function screenNow(params = {}) {
+    const selection = resolveSelection(params)
+    const market = state.market || {}
+    const started = Date.now()
+    const result = await runScreen({
+      sources,
+      market: {
+        label: market.hk ? 'A 股（含港股情绪）' : 'A 股',
+        regime: market.regime,
+        score: market.score,
+      },
+      presets: selection.presets,
+      markets: selection.markets,
+      limit: selection.limit,
+      options: selection.options,
+      llm,
+    })
+    if (!result.ok) throw new Error(result.error)
+    return { selection, result, market, started }
+  }
+
+  /** Screen only: nothing is persisted, the caller decides what to keep. */
+  async function previewPicks(params = {}) {
+    if (pickRun) throw new Error('已有选股任务在运行，请稍候再试')
+    pickRun = (async () => {
+      const { selection, result, market, started } = await screenNow(params)
+      const token = `pv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+      pickPreviews.set(token, { token, at: Date.now(), selection, result, market })
+      while (pickPreviews.size > 4) pickPreviews.delete(pickPreviews.keys().next().value)
+      return {
+        token,
+        candidates: result.candidates,
+        funnel: result.funnel || [],
+        poolSize: result.poolSize,
+        candidateCount: result.candidateCount,
+        enrichedCount: result.enrichedCount,
+        hotConcepts: result.hotConcepts || [],
+        review: result.review,
+        warnings: result.warnings || [],
+        market: { regime: market.regime ?? null, score: market.score ?? null },
+        elapsedMs: Date.now() - started,
+      }
+    })()
+    try {
+      return await pickRun
+    } finally {
+      pickRun = null
+    }
+  }
+
+  async function saveBatch({ selection, result, market, members, trigger = 'manual' }) {
+    const bench = await resolveBenchmark()
+    const now = Date.now()
+    const presetNames = new Map(selection.presets.map((preset) => [preset.id, preset.name]))
+    const presetVersions = new Map(selection.presets.map((preset) => [preset.id, Number(preset.version) || 1]))
+    const previous = await pickStore.latest().catch(() => null)
+    const seen = new Set((previous?.members || []).map((member) => member.code))
+    const enriched = members.map((member, index) => ({
+      ...member,
+      rank: index + 1,
+      presetName: presetNames.get(member.presetId) || member.presetId,
+      presetVersion: presetVersions.get(member.presetId) ?? null,
+      isNew: !seen.has(member.code),
+    }))
+    const tradeDate = localDate(new Date(now))
+    const batch = {
+      id: batchId(now),
+      at: now,
+      tradeDate,
+      status: 'tracking',
+      trigger,
+      presetIds: selection.presets.map((preset) => preset.id),
+      presetNames: selection.presets.map((preset) => preset.name),
+      // Exact rule versions used for this batch: the screening basis stays
+      // reproducible even after the rule is edited later.
+      ruleVersions: Object.fromEntries(selection.presets.map((preset) => [preset.id, Number(preset.version) || 1])),
+      markets: selection.markets.map((item) => item.id),
+      marketIds: selection.markets.map((item) => item.id),
+      limit: selection.limit,
+      options: selection.options,
+      paramsHash: selection.presets.map((preset) => paramsHash(preset)).join(','),
+      market: { regime: market.regime ?? null, score: market.score ?? null },
+      bench,
+      members: enriched,
+      poolSize: result.poolSize,
+      candidateCount: result.candidateCount,
+      enrichedCount: result.enrichedCount,
+      funnel: result.funnel || [],
+      hotConcepts: result.hotConcepts || [],
+      review: result.review,
+      warnings: result.warnings || [],
+      evalWindow: Math.max(...selection.presets.map((preset) => preset.window)),
+      daily: [
+        {
+          d: tradeDate,
+          nav: 0,
+          c500: bench.csi500?.at ?? null,
+          c2000: bench.cni2000?.at ?? null,
+          closes: Object.fromEntries(enriched.map((member) => [member.code, member.entryPrice])),
+          stale: 0,
+          settled: false,
+        },
+      ],
+    }
+    batch.scorecard = pickStore.computeScorecard(batch)
+    await pickStore.saveBatch(batch).catch(() => null)
+    await pickStore.prune().catch(() => {})
+    // Only the scheduled run consumes the day's slot; a manual click must not
+    // stop tonight's automatic batch from being generated.
+    if (trigger === 'auto') {
+      picksSettings().lastRunDay = tradeDate
+      persist()
+    }
+    return batch
+  }
+
+  /** Confirm a preview: only the codes the user ticked enter the batch. */
+  async function confirmPicks({ token, codes, push = false } = {}) {
+    const preview = pickPreviews.get(token)
+    if (!preview) throw new Error('选股结果已过期，请重新筛选')
+    const wanted = new Set((Array.isArray(codes) ? codes : []).map((code) => String(code)))
+    const chosen = (preview.result.candidates || []).filter((item) => wanted.has(item.code))
+    if (!chosen.length) throw new Error('请至少选择一只股票')
+    const { selection, result, market } = preview
+    const members = chosen.map((item) => ({
+      code: item.code,
+      secid: item.secid,
+      name: item.name,
+      kind: 'astock',
+      market: item.market,
+      industry: item.industry,
+      presetId: item.presetId,
+      rank: item.rank,
+      score: item.score,
+      entryPrice: item.price,
+      entryChangePct: item.changePct,
+      entryAt: Date.now(),
+      factors: item.factors,
+      partial: item.partial,
+      metrics: item.metrics,
+      concepts: item.concepts,
+      reasons: item.reasons,
+      pitch: item.pitch,
+      llmReason: item.llmReason,
+      status: 'tracking',
+    }))
+    const batch = await saveBatch({ selection, result, market, members, trigger: 'manual' })
+    pickPreviews.delete(token)
+    const fresh = batch.members.filter((member) => member.isNew)
+    if (push && fresh.length) {
+      await deliver({ title: `个股雷达 · ${batch.tradeDate} 选股 ${batch.members.length} 只`, text: pickPushText(batch, fresh) }).catch(() => null)
+    }
+    return { batch, summary: pickStore.summaryOf(batch) }
+  }
+
+  async function runPicks(params = {}) {
+    if (pickRun) throw new Error('已有选股任务在运行，请稍候再试')
+    const trigger = params.trigger === 'auto' ? 'auto' : 'manual'
+
+    pickRun = (async () => {
+      const { selection, result, market, started } = await screenNow(params)
+      const batch = await saveBatch({ selection, result, market, members: result.members, trigger })
+      const fresh = batch.members.filter((member) => member.isNew)
+      if (fresh.length && (trigger === 'auto' || params.push === true)) {
+        await deliver({ title: `个股雷达 · ${batch.tradeDate} 选股 ${batch.members.length} 只`, text: pickPushText(batch, fresh) }).catch(() => null)
+      }
+      return {
+        batch,
+        summary: pickStore.summaryOf(batch),
+        elapsedMs: Date.now() - started,
+      }
+    })()
+
+    try {
+      return await pickRun
+    } finally {
+      pickRun = null
+    }
+  }
+
+  function pickPushText(batch, fresh) {
+    const lines = [`**${batch.tradeDate} 选股 · ${batch.presetNames.join('/')}**`, '']
+    for (const member of batch.members) {
+      const tag = member.isNew ? '🆕 ' : ''
+      lines.push(`${tag}${member.rank}. ${member.name}(${member.code}) ${member.entryChangePct ?? '--'}%`)
+      lines.push(`   ${member.presetName} · 分 ${member.score} · ${(member.reasons || []).slice(0, 2).join('，')}`)
+    }
+    if (fresh.length < batch.members.length) {
+      lines.push('', `其中新增 ${fresh.length} 只，其余为上一批延续。`)
+    }
+    if (batch.review?.status === 'degraded') lines.push('', `模型复核降级：${batch.review.reason}`)
+    lines.push('', '仅供研究参考，不构成投资建议。')
+    return lines.join('\n')
+  }
+
+  async function trackPicks(ids) {
+    if (pickTrack) return pickTrack
+    pickTrack = (async () => {
+      const result = await pickStore.track({
+        ids: Array.isArray(ids) && ids.length ? ids : null,
+        fetchBars: async (secid, limit) => {
+          const value = await sources.klineSecid(secid, limit).catch(() => ({ bars: [] }))
+          return value.bars || []
+        },
+      })
+      // Stamp the day only when the run actually did something (or found every
+      // batch already up to date); a failed run must stay retryable.
+      if (!Array.isArray(ids) || !ids.length) {
+        const done = result.tracked > 0 || (result.batches || []).every((item) => item.skipped === 'already-tracked')
+        if (done) {
+          picksSettings().lastTrackDay = localDate()
+          persist()
+        }
+      }
+      return result
+    })().finally(() => {
+      pickTrack = null
+    })
+    return pickTrack
+  }
+
+  async function pickOverview() {
+    const [items, latest] = await Promise.all([
+      pickStore.listBatches({ status: 'all', limit: 40 }).catch(() => []),
+      pickStore.latest().catch(() => null),
+    ])
+    return {
+      items,
+      latestId: latest?.id || '',
+      tracking: items.filter((item) => item.status === 'tracking').length,
+    }
+  }
+
   function publicSettings() {
     const push = state.settings.push
     const channels = {}
@@ -622,6 +1002,10 @@ export function apply(ctx) {
       taskReports: (state.taskReports || []).slice(0, 5),
       alerts: (state.alerts || []).slice(0, 50),
       market: state.market,
+      pickPresets: pickPresets(),
+      pickRules: pickPresets(),
+      pickMarkets: MARKETS,
+      pickDefaults: { limit: DEFAULT_LIMIT, trackDays: TRACK_DAYS, benchmarks: BENCHMARKS },
       stocks,
     }
   }
@@ -1768,6 +2152,197 @@ export function apply(ctx) {
         sendJSON(response, 200, { ok: true, data: publicPayload() })
         return
       }
+      if (route === '/picks/overview' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: await pickOverview() })
+        return
+      }
+      if (route === '/picks/rules' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: { rules: pickPresets() } })
+        return
+      }
+      if (route === '/picks/rules' && request.method === 'POST') {
+        const body = (await readBody(request).catch(() => null)) || {}
+        try {
+          const order = pickRules().length + 1
+          const created = createRule(body, { order })
+          replaceRule(created)
+          sendJSON(response, 200, { ok: true, data: { rule: ruleList([created])[0], rules: pickPresets() } })
+        } catch (error) {
+          sendJSON(response, 409, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
+        return
+      }
+      const pickRuleRoute = route.match(/^\/picks\/rules\/([A-Za-z0-9-]+)(?:\/(restore|delete))?$/)
+      if (pickRuleRoute && request.method === 'POST') {
+        const [, id, action] = pickRuleRoute
+        const body = (await readBody(request).catch(() => null)) || {}
+        const current = findRule(id)
+        if (!current) {
+          sendJSON(response, 404, { ok: false, error: '规则不存在' })
+          return
+        }
+        if (action === 'delete') {
+          // Deleting a rule never rewrites past batches: they keep presetName and
+          // ruleVersions, so the screening basis stays traceable.
+          state.picksRules = pickRules().filter((item) => String(item.id) !== String(id))
+          // 记下来，避免内置规则在下次启动时被重新播种
+          const removed = new Set(Array.isArray(state.picksRuleRemoved) ? state.picksRuleRemoved : [])
+          removed.add(String(id))
+          state.picksRuleRemoved = [...removed]
+          state.settings.picks.presetIds = (picksSettings().presetIds || []).filter((item) => String(item) !== String(id))
+          saver.schedule()
+          sendJSON(response, 200, { ok: true, data: { rules: pickPresets() } })
+          return
+        }
+        if (action === 'restore') {
+          const result = restoreRuleVersion(current, body.version)
+          if (!result.changed) {
+            sendJSON(response, 409, { ok: false, error: '该版本不存在' })
+            return
+          }
+          replaceRule(result.rule)
+          sendJSON(response, 200, { ok: true, data: { rule: ruleList([result.rule])[0], rules: pickPresets() } })
+          return
+        }
+        // A pure enable/disable toggle is not a筛选口径 change, so it must not
+        // bump the version.
+        if (body.toggle === true) {
+          replaceRule(setRuleEnabled(current, body.enabled))
+        } else {
+          const result = editRule(current, body, { note: body.note })
+          replaceRule(result.rule)
+        }
+        sendJSON(response, 200, { ok: true, data: { rule: ruleList([pickRules().find((item) => String(item.id) === String(id))])[0], rules: pickPresets() } })
+        return
+      }
+      if (route === '/picks/settings' && request.method === 'POST') {
+        const body = (await readBody(request).catch(() => null)) || {}
+        const cfg = picksSettings()
+        if (typeof body.auto === 'boolean') cfg.auto = body.auto
+        if (typeof body.conceptOnly === 'boolean') cfg.conceptOnly = body.conceptOnly
+        if (typeof body.excludeBearish === 'boolean') cfg.excludeBearish = body.excludeBearish
+        if (Array.isArray(body.markets)) {
+          cfg.markets = body.markets.filter((id) => MARKETS.some((item) => item.id === id))
+        }
+        if (Array.isArray(body.presetIds)) cfg.presetIds = body.presetIds.filter((id) => pickRules().some((item) => String(item.id) === String(id)))
+        if (Number.isFinite(Number(body.limit))) cfg.limit = Math.max(1, Math.min(30, Number(body.limit)))
+        persist()
+        sendJSON(response, 200, { ok: true, data: { picks: cfg } })
+        return
+      }
+      if (route === '/picks/screen' && request.method === 'POST') {
+        const body = (await readBody(request).catch(() => null)) || {}
+        try {
+          const result = await previewPicks(body)
+          sendJSON(response, 200, { ok: true, data: result })
+        } catch (error) {
+          sendJSON(response, 409, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
+        return
+      }
+      if (route === '/picks/confirm' && request.method === 'POST') {
+        const body = (await readBody(request).catch(() => null)) || {}
+        try {
+          const result = await confirmPicks(body)
+          sendJSON(response, 200, { ok: true, data: { ...result, overview: await pickOverview() } })
+        } catch (error) {
+          sendJSON(response, 409, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
+        return
+      }
+      if (route === '/picks/run' && request.method === 'POST') {
+        const body = (await readBody(request).catch(() => null)) || {}
+        const wantedPresets = Array.isArray(body.presetIds) ? body.presetIds : picksSettings().presetIds
+        const wantedMarkets = Array.isArray(body.markets) ? body.markets : picksSettings().markets
+        if (!wantedPresets || !wantedPresets.length) {
+          sendJSON(response, 409, { ok: false, error: '请至少选择一个规则' })
+          return
+        }
+        if (!wantedMarkets || !wantedMarkets.length) {
+          sendJSON(response, 409, { ok: false, error: '请至少选择一个市场' })
+          return
+        }
+        try {
+          const result = await runPicks(body)
+          sendJSON(response, 200, { ok: true, data: result })
+        } catch (error) {
+          sendJSON(response, 409, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
+        return
+      }
+      if (route === '/picks/track' && request.method === 'POST') {
+        const now = new Date()
+        const minutes = now.getHours() * 60 + now.getMinutes()
+        if (isCnTradingDay(now) && minutes < 15 * 60 + 5) {
+          sendJSON(response, 409, {
+            ok: false,
+            error: '收盘后才能刷新：现在记录会用到盘中价，且当天不会再自动更新',
+          })
+          return
+        }
+        try {
+          const result = await trackPicks()
+          sendJSON(response, 200, { ok: true, data: { result, overview: await pickOverview() } })
+        } catch (error) {
+          sendJSON(response, 409, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
+        return
+      }
+      if (route === '/picks/batches' && request.method === 'GET') {
+        const status = url.searchParams.get('status') || 'all'
+        sendJSON(response, 200, { ok: true, data: { items: await pickStore.listBatches({ status, limit: 60 }) } })
+        return
+      }
+      if (route === '/picks/perf' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: await pickStore.perf() })
+        return
+      }
+      const pickBatchRoute = route.match(/^\/picks\/batches\/([A-Za-z0-9-]+)(?:\/(recalc|delete|track))?$/)
+      if (pickBatchRoute) {
+        const [, id, action] = pickBatchRoute
+        if (action === 'track' && request.method === 'POST') {
+          const now = new Date()
+          const minutes = now.getHours() * 60 + now.getMinutes()
+          if (isCnTradingDay(now) && minutes < 15 * 60 + 5) {
+            sendJSON(response, 409, {
+              ok: false,
+              error: '收盘后才能刷新：现在记录会用到盘中价，且当天不会再自动更新',
+            })
+            return
+          }
+          try {
+            const result = await trackPicks([id])
+            sendJSON(response, 200, { ok: true, data: { result, overview: await pickOverview() } })
+          } catch (error) {
+            sendJSON(response, 409, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          }
+          return
+        }
+        if (action === 'recalc' && request.method === 'POST') {
+          const result = await pickStore.recalc(id)
+          if (!result.ok) sendJSON(response, 404, { ok: false, error: result.error })
+          else sendJSON(response, 200, { ok: true, data: result })
+          return
+        }
+        if (action === 'delete' && request.method === 'POST') {
+          const result = await pickStore.deleteBatch(id)
+          if (!result.ok) sendJSON(response, 404, { ok: false, error: result.error })
+          else sendJSON(response, 200, { ok: true, data: { ...result, overview: await pickOverview() } })
+          return
+        }
+        if (!action && request.method === 'GET') {
+          const batch = await pickStore.readBatch(id)
+          if (!batch) {
+            sendJSON(response, 404, { ok: false, error: '批次不存在' })
+          } else {
+            // Recompute on read: the stored scorecard is a snapshot from the
+            // last tracking run and would hide new windows (e.g. `current`).
+            const scorecard = computeScorecard(batch)
+            sendJSON(response, 200, { ok: true, data: { batch: { ...batch, scorecard }, summary: pickStore.summaryOf(batch) } })
+          }
+          return
+        }
+      }
       if (route === '/tasks' && request.method === 'GET') {
         sendJSON(response, 200, {
           ok: true,
@@ -2123,6 +2698,58 @@ export function apply(ctx) {
     }, 15_000)
     return () => clearInterval(timer)
   }, 'stock-watch: anomaly')
+
+  /*
+   * Pick module schedule. The document asks for "every trading day after close,
+   * plus manual runs"; 15:10 fires once the 15:00 close has settled, and 15:25
+   * walks the open batches forward. Both are idempotent per day because the
+   * date is stamped into settings.picks.
+   */
+  ctx.effect(() => {
+    const runAt = 15 * 60 + 10
+    const trackAt = 15 * 60 + 25
+    const RETRY_GAP = 10 * 60_000
+    const timer = setInterval(() => {
+      const cfg = state.settings.picks
+      if (!cfg || cfg.auto === false) return
+      const now = new Date()
+      if (now.getDay() === 0 || now.getDay() === 6) return
+      const minutes = now.getHours() * 60 + now.getMinutes()
+      const today = localDate(now)
+      const cooling = Date.now() - (Number(cfg.lastFailAt) || 0) < RETRY_GAP
+      if (minutes >= runAt && cfg.lastRunDay !== today && !cooling) {
+        cfg.lastRunDay = today
+        persist()
+        runPicks({ trigger: 'auto' })
+          .then(() => {
+            cfg.lastFailAt = 0
+            persist()
+          })
+          .catch((error) => {
+            // Do not burn the slot: let a later tick retry after the cooldown.
+            cfg.lastRunDay = ''
+            cfg.lastFailAt = Date.now()
+            cfg.lastError = String((error && error.message) || error).slice(0, 160)
+            persist()
+          })
+      } else if (minutes >= trackAt && cfg.lastTrackDay !== today && !cooling) {
+        cfg.lastTrackDay = today
+        persist()
+        trackPicks()
+          .then(() => {
+            cfg.lastFailAt = 0
+            persist()
+          })
+          .catch((error) => {
+            cfg.lastTrackDay = ''
+            cfg.lastFailAt = Date.now()
+            cfg.lastError = String((error && error.message) || error).slice(0, 160)
+            persist()
+          })
+      }
+    }, 60_000)
+    return () => clearInterval(timer)
+  }, 'stock-watch: picks')
 
   // Keep the browser window alive across plugin hot reloads: the login session
   // lives in its profile, and re-adopting the CDP port is cheaper than another

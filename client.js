@@ -276,8 +276,115 @@ window.__ModuleLoader__.load({
       'tab.outputs': '输出',
       'tab.tasks': '定时任务',
       'tab.anomaly': '异动',
+      'tab.picks': '选股',
       'tab.review': '复盘',
       'tab.settings': '设置',
+      'pick.sub.screen': '筛选',
+      'pick.sub.batches': '批次',
+          'pick.sub.rules': '规则',
+      'pick.sub.score': '成绩',
+      'pick.rulesHint': '只有启用的规则会出现在筛选页，自动批次也只跑启用的规则',
+      'pick.newRule': '新建规则',
+      'pick.ruleName': '规则名称',
+      'pick.ruleDesc': '一句话说明',
+      'pick.ruleDays': '持有天数',
+      'pick.ruleWindow': '评分窗口',
+      'pick.ruleGates': '硬性门槛',
+      'pick.ruleWeights': '因子权重',
+      'pick.ruleInvert': '反转因子',
+      'pick.ruleAmount': '成交额下限',
+      'pick.ruleAmplitude': '振幅',
+      'pick.ruleSectorTop': '只看热门板块数',
+      'pick.ruleSectorHeat': '板块热度下限',
+      'pick.rulePb': 'PB 上限',
+      'pick.ruleMa20': '需站上 MA20',
+      'pick.ruleNet3': '近 3 日主力净流入',
+      'pick.ruleProfit': '市盈率为正',
+      'pick.ruleConcept': '必须属于热门概念',
+      'pick.ruleSave': '保存为新版本',
+      'pick.ruleSaved': '已保存',
+      'pick.ruleSame': '内容没有变化，未产生新版本',
+      'pick.ruleHistory': '历史版本',
+      'pick.ruleRestore': '恢复',
+      'pick.ruleRestored': '已回滚，生成',
+      'pick.ruleEnabled': '已启用',
+      'pick.ruleDisabled': '已停用',
+      'pick.ruleMin': '下限',
+      'pick.ruleMax': '上限',
+      'pick.ruleEmpty': '还没有规则',
+      'pick.ruleEmptyHint': '新建一条规则，或先去恢复已停用的规则',
+      'pick.ruleVersion': '版本',
+      'pick.trend': '趋势',
+      'pick.volume': '量价',
+      'pick.capital': '资金',
+      'pick.ruleCurrent': '当前',
+      'pick.ruleEnable': '启用',
+      'pick.ruleDeleteHint': '停用后不再参与筛选，历史批次仍保留其版本号',
+      'pick.ruleDelete': '删除规则',
+      'pick.ruleDeleteConfirm': '确认删除',
+      'pick.market': '市场范围',
+      'pick.presets': '筛选规则',
+      'pick.options': '选项',
+      'pick.limit': '每批数量',
+      'pick.conceptOnly': '只选热门概念内',
+      'pick.excludeBearish': '弱势市场只留抗跌',
+      'pick.auto': '交易日盘后自动选出批次',
+      'pick.run': '开始筛选',
+      'pick.running': '筛选中…',
+      'pick.previewTitle': '筛选结果',
+      'pick.previewHint': '勾选要跟踪的标的，确认后写入批次列表',
+      'pick.reasonRule': '规则',
+      'pick.reasonModel': '推荐',
+      'pick.dropReason': '不推荐',
+      'pick.dropUnsure': '模型未纳入推荐',
+      'pick.confirmTrack': '确认跟踪',
+      'pick.cancelPreview': '重新筛选',
+      'pick.selected': '已选',
+      'pick.noPitch': '暂无推荐话术',
+      'pick.detail': '阈值',
+      'pick.hideDetail': '收起',
+      'pick.weights': '权重',
+      'pick.empty': '还没有选股批次',
+      'pick.emptyHint': '选好市场和规则后点「开始筛选」，或等盘后自动执行。',
+      'pick.score': '评分',
+      'pick.grade': '评级',
+      'pick.excess': '超额',
+      'pick.members': '入选',
+      'pick.newBadge': '新',
+      'pick.delete': '删除',
+      'pick.confirmDelete': '确认删除',
+      'pick.recalc': '重算',
+      'pick.refresh': '刷新',
+      'pick.refreshHint': '补记缺失的收盘价并刷新评级与评分',
+      'pick.refreshIdle': '收盘后自动更新；只有缺失历史跟踪时才需要手工补记',
+      'pick.refreshing': '刷新中',
+      'pick.refreshed': '已刷新',
+      'pick.refreshAlready': '今天已经更新过，未重复记录',
+      'pick.refreshNoBar': '当天收盘价还没发布，晚点再试；非交易日可忽略',
+      'pick.refreshClosed': '该批次已结束跟踪',
+      'pick.tracking': '跟踪中',
+      'pick.closed': '已结束',
+      'pick.deleted': '已删除',
+      'pick.noMembers': '这一批没有成员',
+      'pick.bench': '基准',
+      'pick.funnel': '漏斗',
+      'pick.pool': '候选池',
+      'pick.runSummary': '用时',
+      'pick.entry': '入池价',
+      'pick.presetCol': '规则',
+      'pick.return': '收益',
+      'pick.hit': '命中',
+      'pick.advice': '建议',
+      'pick.adviceExpand': '放宽条件',
+      'pick.adviceTighten': '收紧条件',
+      'pick.adviceKeep': '维持',
+      'pick.insufficient': '样本不足',
+      'pick.trackNow': '更新跟踪',
+      'pick.autoHint': '交易日 15:10 自动筛选，15:25 更新跟踪',
+      'pick.noPreset': '至少选择一条规则',
+      'pick.noMarket': '至少选择一个市场',
+      'pick.windowDays': '跟踪天数',
+      'pick.latest': '最新批次',
       'task.title': '定时任务',
       'task.new': '新建任务',
       'task.edit': '编辑',
@@ -819,8 +926,115 @@ window.__ModuleLoader__.load({
       'tab.outputs': 'Output',
       'tab.tasks': 'Tasks',
       'tab.anomaly': 'Alerts',
+      'tab.picks': 'Picks',
       'tab.review': 'Review',
       'tab.settings': 'Settings',
+      'pick.sub.screen': 'Screen',
+      'pick.sub.batches': 'Batches',
+          'pick.sub.rules': 'Rules',
+      'pick.sub.score': 'Score',
+      'pick.rulesHint': 'Only enabled rules show up on the screen tab and in automatic batches',
+      'pick.newRule': 'New rule',
+      'pick.ruleName': 'Name',
+      'pick.ruleDesc': 'One-line note',
+      'pick.ruleDays': 'Hold days',
+      'pick.ruleWindow': 'Score window',
+      'pick.ruleGates': 'Hard gates',
+      'pick.ruleWeights': 'Factor weights',
+      'pick.ruleInvert': 'Inverted factors',
+      'pick.ruleAmount': 'Min turnover',
+      'pick.ruleAmplitude': 'Amplitude',
+      'pick.ruleSectorTop': 'Top sectors',
+      'pick.ruleSectorHeat': 'Sector heat',
+      'pick.rulePb': 'Max PB',
+      'pick.ruleMa20': 'Above MA20',
+      'pick.ruleNet3': '3-day net inflow',
+      'pick.ruleProfit': 'Positive PE',
+      'pick.ruleConcept': 'Must be a hot concept',
+      'pick.ruleSave': 'Save as new version',
+      'pick.ruleSaved': 'Saved',
+      'pick.ruleSame': 'No change, version kept',
+      'pick.ruleHistory': 'History',
+      'pick.ruleRestore': 'Restore',
+      'pick.ruleRestored': 'Rolled back as',
+      'pick.ruleEnabled': 'Enabled',
+      'pick.ruleDisabled': 'Disabled',
+      'pick.ruleMin': 'min',
+      'pick.ruleMax': 'max',
+      'pick.ruleEmpty': 'No rules yet',
+      'pick.ruleEmptyHint': 'Create one, or re-enable a disabled rule',
+      'pick.ruleVersion': 'Version',
+      'pick.trend': 'Trend',
+      'pick.volume': 'Volume',
+      'pick.capital': 'Capital',
+      'pick.ruleCurrent': 'Current',
+      'pick.ruleEnable': 'Enable',
+      'pick.ruleDeleteHint': 'Disabled rules stop screening; past batches keep their version',
+      'pick.ruleDelete': 'Delete',
+      'pick.ruleDeleteConfirm': 'Confirm delete',
+      'pick.market': 'Markets',
+      'pick.presets': 'Rules',
+      'pick.options': 'Options',
+      'pick.limit': 'Per batch',
+      'pick.conceptOnly': 'Hot concepts only',
+      'pick.excludeBearish': 'Defensive only in weak tape',
+      'pick.auto': 'Auto-run after every close',
+      'pick.run': 'Run screen',
+      'pick.running': 'Screening…',
+      'pick.previewTitle': 'Results',
+      'pick.previewHint': 'Tick the names to track, then confirm',
+      'pick.reasonRule': 'Rule',
+      'pick.reasonModel': 'Pitch',
+      'pick.dropReason': 'Drop',
+      'pick.dropUnsure': 'Not picked by the model',
+      'pick.confirmTrack': 'Track selected',
+      'pick.cancelPreview': 'Screen again',
+      'pick.selected': 'Selected',
+      'pick.noPitch': 'No pitch returned',
+      'pick.detail': 'Thresholds',
+      'pick.hideDetail': 'Hide',
+      'pick.weights': 'Weights',
+      'pick.empty': 'No batches yet',
+      'pick.emptyHint': 'Pick markets and rules, then run a screen — or wait for the close.',
+      'pick.score': 'Score',
+      'pick.grade': 'Grade',
+      'pick.excess': 'Excess',
+      'pick.members': 'Picks',
+      'pick.newBadge': 'new',
+      'pick.delete': 'Delete',
+      'pick.confirmDelete': 'Confirm',
+      'pick.recalc': 'Recalculate',
+      'pick.refresh': 'Refresh',
+      'pick.refreshHint': 'Backfill the missing closes and recalculate the grade',
+      'pick.refreshIdle': 'Updated automatically after the close; manual backfill only when tracking days are missing',
+      'pick.refreshing': 'Refreshing',
+      'pick.refreshed': 'Refreshed',
+      'pick.refreshAlready': 'Already updated today',
+      'pick.refreshNoBar': 'Close not published yet, retry later',
+      'pick.refreshClosed': 'This batch has finished tracking',
+      'pick.tracking': 'Tracking',
+      'pick.closed': 'Closed',
+      'pick.deleted': 'Deleted',
+      'pick.noMembers': 'No members in this batch',
+      'pick.bench': 'Benchmark',
+      'pick.funnel': 'Funnel',
+      'pick.pool': 'Universe',
+      'pick.runSummary': 'Took',
+      'pick.entry': 'Entry',
+      'pick.presetCol': 'Rule',
+      'pick.return': 'Return',
+      'pick.hit': 'Hit rate',
+      'pick.advice': 'Advice',
+      'pick.adviceExpand': 'Loosen',
+      'pick.adviceTighten': 'Tighten',
+      'pick.adviceKeep': 'Keep',
+      'pick.insufficient': 'Too few samples',
+      'pick.trackNow': 'Update tracking',
+      'pick.autoHint': 'Auto: screen at 15:10, track at 15:25 on trading days',
+      'pick.noPreset': 'Pick at least one rule',
+      'pick.noMarket': 'Pick at least one market',
+      'pick.windowDays': 'Track days',
+      'pick.latest': 'Latest batch',
       'task.title': 'Scheduled tasks',
       'task.new': 'New task',
       'task.edit': 'Edit',
@@ -1117,6 +1331,7 @@ window.__ModuleLoader__.load({
 .sw-btn-primary:hover{background:var(--dsw-alias-button-primary-hover);border-color:transparent}
 .sw-btn-ghost{background:transparent;border-color:transparent}
 .sw-btn-ghost:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1)}
+.sw-btn-ghost:disabled{opacity:.45;color:var(--dsw-alias-label-tertiary)}
 .sw-btn-sm{height:26px;padding:0 9px;font-size:12px;border-radius:7px}
 .sw-icon-btn{width:30px;padding:0;flex:none}
 .sw-market{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none}
@@ -1125,18 +1340,18 @@ window.__ModuleLoader__.load({
 .sw-mkt-label{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .sw-mkt-value{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw-mkt-note{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
-.sw-mkt-control{min-width:0;gap:3px;margin-left:auto;align-items:flex-end;text-align:right}
-.sw-mkt-control .sw-mkt-label{font-size:10px;letter-spacing:.04em;text-transform:uppercase}
-.sw-mkt-control .sw-mkt-note{white-space:normal}
-.sw-mkt-control .sw-mkt-actions{justify-content:flex-end;width:100%}
-.sw-mkt-line{display:flex;align-items:baseline;justify-content:flex-start;gap:8px}
-.sw-mkt-actions{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}
 .sw-toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:80%;padding:7px 14px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:12px;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .sw-body{display:grid;grid-template-columns:312px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
 .sw-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .sw-col-left{border-right:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base)}
 .sw-col-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
-.sw-list-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+.sw-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 6px}
+.sw-list-actions{display:flex;align-items:center;gap:6px;flex:none}
+.sw-list-actions .sw-icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);padding:0}
+.sw-list-actions .sw-icon-btn:hover{background:transparent;color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
+.sw-list-actions .sw-icon-btn:disabled{opacity:.45;color:var(--dsw-alias-label-secondary)}
+.sw-list-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px;border-top:1px solid var(--dsw-alias-border-l1);font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-list-foot-time{font-variant-numeric:tabular-nums}
 .sw-list-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary)}
 .sw-addbox{padding:0 12px 10px;position:relative}
 .sw-field{display:flex;gap:6px}
@@ -1203,7 +1418,7 @@ window.__ModuleLoader__.load({
 .sw-em{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
 .sw-em-link{display:flex;flex-direction:column;gap:8px}
 .sw-em-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sw-em-divider{font-size:12px;opacity:.6;margin-top:6px;border-top:1px dashed var(--dsw-alias-line-1);padding-top:10px}
+.sw-em-divider{font-size:12px;opacity:.6;margin-top:6px;border-top:1px dashed var(--dsw-alias-border-l1);padding-top:10px}
 .sw-em-cookie{min-height:76px;font-family:var(--dsw-alias-font-mono,ui-monospace,monospace);font-size:11px}
 .sw-em-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sw-em-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 18%,transparent);color:var(--dsw-alias-state-success-primary,#22c55e)}
@@ -1324,6 +1539,131 @@ window.__ModuleLoader__.load({
 .sw-proposal-foot>span{flex:1;min-width:0;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
 .sw-proposal-hint{flex:1;min-height:0;overflow:auto;padding:18px 14px;font-size:12.5px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
 
+/* Pick module -------------------------------------------------------- */
+.sw-pick{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:2px}
+.sw-pick-tabs{display:flex;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}
+.sw-pick-tab{padding:8px 12px;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sw-pick-tab:hover{color:var(--dsw-alias-label-primary)}
+.sw-pick-tab[data-active='true']{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary)}
+.sw-pick-row{display:flex;gap:12px;align-items:flex-start}
+.sw-pick-label{flex:none;width:58px;padding-top:5px;font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-pick-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sw-chip{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer}
+.sw-chip:hover{border-color:var(--dsw-alias-border-l2)}
+.sw-chip[data-active='true']{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);color:var(--dsw-alias-label-primary);font-weight:600}
+.sw-pick-grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:8px;align-items:start}
+.sw-preset{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:9px 10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.sw-preset:hover{border-color:var(--dsw-alias-border-l2)}
+.sw-preset:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.sw-preset[data-active='true']{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 6%,transparent)}
+.sw-preset-head{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.sw-preset-tick{flex:none;width:14px;height:14px;border-radius:4px;border:1px solid var(--dsw-alias-border-l2);display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:var(--dsw-alias-bg-base)}
+.sw-preset[data-active='true'] .sw-preset-tick{background:var(--dsw-alias-brand-primary);border-color:transparent}
+.sw-preset-head:hover b{color:var(--dsw-alias-brand-primary)}
+.sw-preset-head b{font-size:12.5px;color:var(--dsw-alias-label-primary)}
+.sw-preset-days{flex:none;font-size:10.5px;color:var(--dsw-alias-label-tertiary);padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2)}
+.sw-preset-sum{font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+.sw-preset-foot{display:flex;align-items:center;gap:6px}
+.sw-preset-foot span{flex:1;min-width:0;font-size:10.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-preset-cond{margin:0;padding:6px 8px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-pick-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sw-pick-actions .sw-hint{flex:1;min-width:0}
+.sw-preview{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sw-preview-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.sw-preview-head b{font-size:12.5px;font-weight:600}
+.sw-cand-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto}
+.sw-cand{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);cursor:pointer;transition:border-color .12s,background .12s}
+.sw-cand:hover{border-color:var(--dsw-alias-border-l2)}
+.sw-cand[data-on='true']{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
+.sw-cand[data-keep='false']{opacity:.62}
+.sw-cand-head{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.sw-cand-tick{flex:none;width:14px;height:14px;border:1px solid var(--dsw-alias-border-l2);border-radius:4px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary-foreground);font-size:10px;line-height:12px;text-align:center}
+.sw-cand[data-on='true'] .sw-cand-tick{background:var(--dsw-alias-brand-primary);border-color:transparent}
+.sw-cand-name{font-weight:600}
+.sw-cand-code{color:var(--dsw-alias-label-tertiary);font-size:11.5px;font-variant-numeric:tabular-nums}
+.sw-cand-meta{color:var(--dsw-alias-label-tertiary);font-size:11.5px}
+.sw-cand-tag{padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:10.5px;white-space:nowrap}
+.sw-cand-score{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+.sw-cand-row{display:flex;gap:8px;font-size:11.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
+.sw-cand-label{flex:none;min-width:34px;white-space:nowrap;color:var(--dsw-alias-label-tertiary)}
+.sw-cand-reasons{flex:1;min-width:0}
+.sw-cand-pitch{flex:1;min-width:0;color:var(--dsw-alias-label-primary)}
+.sw-preview-bar{display:flex;align-items:center;gap:8px;padding-top:6px;border-top:1px solid var(--dsw-alias-border-l1)}
+.sw-preview-bar>span{margin-right:auto}
+.sw-pick-split{display:flex;gap:10px;flex:1;min-height:0}
+.sw-pick-list{width:236px;flex:none;display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding-right:2px}
+.sw-batch{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);border-radius:9px;padding:8px 9px;display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sw-batch:hover{border-color:var(--dsw-alias-border-l2)}
+.sw-batch[data-active='true']{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 6%,transparent)}
+.sw-batch-top{display:flex;align-items:center;gap:6px}
+.sw-batch-del{flex:none;margin-left:auto;min-width:18px;height:18px;padding:0 4px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:10.5px;line-height:1;cursor:pointer;opacity:.4;transition:opacity .12s ease,color .12s ease}
+.sw-batch:hover .sw-batch-del,.sw-batch-del[data-confirm='true']{opacity:1}
+.sw-batch-del:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-state-error-primary)}
+.sw-batch-del[data-confirm='true']{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}
+.sw-batch-date{font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.sw-batch-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sw-miss{color:var(--dsw-alias-state-warn-primary);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);border-radius:4px;padding:0 4px;font-size:10px;line-height:14px}
+.sw-badge{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
+.sw-badge[data-tone='up']{color:var(--sw-up);background:color-mix(in srgb,var(--sw-up) 12%,transparent)}
+.sw-badge[data-tone='down']{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 12%,transparent)}
+.sw-badge[data-tone='good']{color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}
+.sw-badge[data-tone='bad']{color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}
+.sw-rule-ver{flex:none;font-style:normal;font-size:10px;line-height:14px;padding:0 4px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary)}
+.sw-rule-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--dsw-alias-label-tertiary);padding:0 2px 2px}
+.sw-rule-list-head .sw-btn{flex:none}
+.sw-rule-item{display:flex;flex-direction:column;gap:4px;width:100%;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.sw-rule-item:hover{border-color:var(--dsw-alias-border-l2)}
+.sw-rule-item[data-on='true']{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-base)}
+.sw-rule-item[data-off='true']{opacity:.6}
+.sw-rule-head{display:flex;align-items:center;gap:6px;min-width:0}
+.sw-rule-head b{font-size:12.5px;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-rule-toggle{margin-left:auto;display:inline-flex;align-items:center;cursor:pointer}
+.sw-rule-toggle input{cursor:pointer}
+.sw-rule-sum{font-size:11.5px;color:var(--dsw-alias-label-secondary);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sw-rule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:7px 14px}
+.sw-rule-field{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
+.sw-rule-key{flex:none;min-width:72px;color:var(--dsw-alias-label-tertiary);font-size:11.5px}
+.sw-rule-field input,.sw-rule-range input{flex:1;min-width:0;height:24px;padding:0 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px}
+.sw-rule-field input:focus,.sw-rule-range input:focus{outline:none;border-color:var(--dsw-alias-brand-primary)}
+.sw-rule-range{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.sw-rule-range input{width:56px;flex:none}
+.sw-rule-tilde,.sw-rule-unit{flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px}
+.sw-rule-section{font-size:11px;color:var(--dsw-alias-label-tertiary);border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;margin-top:2px}
+.sw-rule-grid-tight input{flex:none;width:64px}
+.sw-rule-checks{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+.sw-rule-check-item{display:flex;align-items:center;gap:5px;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.sw-rule-check-item input{cursor:pointer}
+.sw-rule-hist{display:flex;flex-direction:column;gap:4px}
+.sw-rule-hist-row{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:4px 6px;border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
+.sw-rule-hist-when{flex:none;color:var(--dsw-alias-label-tertiary)}
+.sw-rule-hist-note{flex:1;min-width:0;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-rule-restore{flex:none;padding:0 6px;height:20px;border:1px solid var(--dsw-alias-border-l1);border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer}
+.sw-rule-restore:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
+.sw-pick-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.sw-pick-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.sw-pick-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-pick-card-head b{font-size:13px;color:var(--dsw-alias-label-primary)}
+.sw-pick-card-head .sw-hint{margin-left:auto}
+.sw-metric-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.sw-metric{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
+.sw-metric em{font-style:normal;font-size:10.5px;color:var(--dsw-alias-label-tertiary)}
+.sw-metric b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+.sw-pick-table{display:flex;flex-direction:column;gap:2px;font-size:11.5px}
+.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.15fr) 56px minmax(0,1fr) 40px 62px 118px;gap:6px;align-items:center;padding:5px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-pick-trow:nth-child(even){background:var(--dsw-alias-bg-layer-2)}
+.sw-pick-thead{color:var(--dsw-alias-label-tertiary);font-size:11px;background:transparent!important}
+.sw-pick-name{display:flex;flex-direction:column;min-width:0}
+.sw-pick-name b{font-size:12px;font-weight:600;color:var(--dsw-alias-label-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-pick-name span{font-size:10px;color:var(--dsw-alias-label-tertiary);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.sw-pick-reason{font-size:10.5px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-tip{position:relative;display:inline-flex;align-items:center;justify-self:start}
+.sw-tip-body{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:214px;padding:8px 9px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);box-shadow:0 14px 34px rgba(0,0,0,.22);pointer-events:none;text-align:left}
+.sw-tip:hover .sw-tip-body{display:block}
+.sw-tip[data-up='true'] .sw-tip-body{top:auto;bottom:calc(100% + 8px)}
+.sw-tip-head{font-size:10.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-tip-foot{font-size:10px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-tip-body svg{display:block;margin:5px 0 2px}
+
 .sw-catalog{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;padding:2px}
 .sw-catalog-head{display:flex;align-items:center;gap:8px}
 .sw-catalog-title{font-size:15px;font-weight:600;margin-right:auto}
@@ -1441,7 +1781,7 @@ window.__ModuleLoader__.load({
 .sw-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 @media (max-width:900px){.sw-settings-grid{grid-template-columns:1fr}}
 .sw-bell{position:relative;display:inline-flex;align-items:center;justify-content:center}
-.sw-badge{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;border-radius:7px;background:var(--sw-up);color:#fff;font-size:9px;line-height:14px;text-align:center;padding:0 3px;font-variant-numeric:tabular-nums}
+.sw-bell .sw-badge{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;border-radius:7px;background:var(--sw-up);color:#fff;font-size:9px;line-height:14px;text-align:center;padding:0 3px;font-variant-numeric:tabular-nums}
 .sw-alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-layer-1);padding:8px 10px;font-size:12px;margin-bottom:6px}
 .sw-alert-time{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw-alert-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
@@ -1657,6 +1997,69 @@ window.__ModuleLoader__.load({
           )
         }
 
+        function IconTrend(props) {
+          const size = props && props.size ? props.size : 14
+          return h(
+            'svg',
+            {
+              width: size,
+              height: size,
+              viewBox: '0 0 24 24',
+              fill: 'none',
+              stroke: 'currentColor',
+              strokeWidth: 2,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              'aria-hidden': true,
+              style: { display: 'block' },
+            },
+            h('path', { d: 'M3 17l6-6 4 4 7-7' }),
+            h('path', { d: 'M14 8h6v6' }),
+          )
+        }
+
+        function IconPlus(props) {
+          const size = props && props.size ? props.size : 15
+          return h(
+            'svg',
+            {
+              width: size,
+              height: size,
+              viewBox: '0 0 24 24',
+              fill: 'none',
+              stroke: 'currentColor',
+              strokeWidth: 2,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              'aria-hidden': true,
+              style: { display: 'block' },
+            },
+            h('path', { d: 'M12 5v14' }),
+            h('path', { d: 'M5 12h14' }),
+          )
+        }
+
+        function IconNews(props) {
+          const size = props && props.size ? props.size : 14
+          return h(
+            'svg',
+            {
+              width: size,
+              height: size,
+              viewBox: '0 0 24 24',
+              fill: 'none',
+              stroke: 'currentColor',
+              strokeWidth: 2,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              'aria-hidden': true,
+              style: { display: 'block' },
+            },
+            h('rect', { x: 3, y: 5, width: 18, height: 14, rx: 2 }),
+            h('path', { d: 'M7 9h5M7 13h10M7 17h10' }),
+          )
+        }
+
         function MarketStrip(props) {
           const market = props.market
           if (!market) {
@@ -1754,51 +2157,6 @@ window.__ModuleLoader__.load({
               ),
             )
           }
-          const quoteTime = props.lastQuoteAt ? new Date(props.lastQuoteAt).toLocaleTimeString() : '—'
-          cells.push(
-            h(
-              'div',
-              { className: 'sw-mkt sw-mkt-control', key: 'refresh' },
-              h(
-                'span',
-                { className: 'sw-mkt-line' },
-                h('span', { className: 'sw-mkt-label' }, t('market.auto')),
-                h('span', { className: 'sw-mkt-note' }, props.autoQuotes === false ? t('market.autoOff') : t('market.autoEvery').replace('{min}', String(props.autoQuoteMin || 10))),
-              ),
-              h(
-                'span',
-                { className: 'sw-mkt-line' },
-                h('span', { className: 'sw-mkt-label' }, t('market.lastRefresh')),
-                h('span', { className: 'sw-mkt-note' }, quoteTime),
-              ),
-              h(
-                'span',
-                { className: 'sw-mkt-actions' },
-                h(
-                  'button',
-                  {
-                    className: 'sw-btn sw-btn-sm',
-                    type: 'button',
-                    disabled: props.quotesBusy,
-                    title: t('market.refreshQuotesHint'),
-                    onClick: props.onRefreshQuotes,
-                  },
-                  props.quotesBusy ? t('app.loading') : t('market.refreshQuotes'),
-                ),
-                h(
-                  'button',
-                  {
-                    className: 'sw-btn sw-btn-sm',
-                    type: 'button',
-                    disabled: props.newsBusy,
-                    title: t('market.refreshNewsHint'),
-                    onClick: props.onRefreshNews,
-                  },
-                  props.newsBusy ? t('app.loading') : t('market.refreshNews'),
-                ),
-              ),
-            ),
-          )
           return h('div', { className: 'sw-market' }, ...cells)
         }
 
@@ -5839,6 +6197,7 @@ window.__ModuleLoader__.load({
           const [waiting, setWaiting] = useState(false)
           const [browserMsg, setBrowserMsg] = useState('')
           const pollRef = useRef(null)
+          const positionCount = data && Array.isArray(data.positions) ? data.positions.length : 0
 
           const stopPolling = () => {
             if (pollRef.current) {
@@ -5923,6 +6282,10 @@ window.__ModuleLoader__.load({
           useEffect(() => {
             if (account.linked) load(false)
           }, [])
+
+          useEffect(() => {
+            if (tab === 'positions' && positionCount === 0) setTab('self')
+          }, [tab, positionCount])
 
           const link = async () => {
             if (busy) return
@@ -6049,7 +6412,9 @@ window.__ModuleLoader__.load({
                   ),
                 ),
             error ? h('div', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error) : null,
-            data && data.warning ? h('div', { className: 'sw-hint' }, data.warning) : null,
+            data && data.warning && !(positionCount === 0 && data.warning.includes('持仓'))
+              ? h('div', { className: 'sw-hint' }, data.warning)
+              : null,
             linked && data
               ? h(
                   'div',
@@ -6057,7 +6422,7 @@ window.__ModuleLoader__.load({
                   h(
                     'div',
                     { className: 'sw-tabs' },
-                    ...['self', 'positions'].map((id) =>
+                    ...(positionCount > 0 ? ['self', 'positions'] : ['self']).map((id) =>
                       h(
                         'button',
                         {
@@ -6327,12 +6692,14 @@ window.__ModuleLoader__.load({
                   ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose }, '✕')
                   : null,
             ),
-            h(
-              'div',
-              { className: 'sw-quick' },
-              h('span', { className: 'sw-settings-label' }, t('import.quickAdd')),
-              h(AddBox, { onAdd: props.onQuickAdd, onClose: () => {} }),
-            ),
+            mode === 'text'
+              ? h(
+                  'div',
+                  { className: 'sw-quick' },
+                  h('span', { className: 'sw-settings-label' }, t('import.quickAdd')),
+                  h(AddBox, { onAdd: props.onQuickAdd, onClose: () => {} }),
+                )
+              : null,
             mode === 'text'
               ? h('textarea', {
                   className: 'sw-textarea',
@@ -6437,7 +6804,9 @@ window.__ModuleLoader__.load({
                         ),
                       ),
                 )
-              : h(
+              : mode === 'em'
+                ? null
+                : h(
                   'div',
                   { className: 'sw-import-foot' },
                   h(
@@ -6694,6 +7063,13 @@ window.__ModuleLoader__.load({
 
           const loading = data === null && !loadError
           const subtitle = `${stocks.length}${t('app.countSuffix')} · ${settings.autoScan === false ? t('app.manualOnly') : `${t('app.autoScan')} ${settings.cron || ''}`}`
+          const quoteStamp = data ? data.lastQuoteAt || data.lastScanAt : null
+          const quoteTime = quoteStamp ? new Date(quoteStamp).toLocaleTimeString() : '—'
+          const autoLabel =
+            settings.autoQuotes === false
+              ? t('market.autoOff')
+              : t('market.autoEvery').replace('{min}', String(Number(settings.autoQuoteMin) || 10))
+          const quoteTitle = `${t('market.refreshQuotes')} · ${t('market.auto')} · ${autoLabel}`
 
           const rows = stocks.map((stock) => {
             const quote = stock.quote || {}
@@ -6776,6 +7152,7 @@ window.__ModuleLoader__.load({
             { id: 'agents', label: 'tab.agents' },
             { id: 'outputs', label: 'tab.outputs' },
             { id: 'anomaly', label: 'tab.anomaly' },
+            { id: 'picks', label: 'tab.picks' },
             { id: 'settings', label: 'tab.settings' },
           ]
 
@@ -6825,16 +7202,7 @@ window.__ModuleLoader__.load({
               ? h(
                   'div',
                   { className: 'sw-tab-body' },
-                  h(MarketStrip, {
-                    market,
-                    lastQuoteAt: data ? data.lastQuoteAt || data.lastScanAt : null,
-                    autoQuotes: settings.autoQuotes !== false,
-                    autoQuoteMin: Number(settings.autoQuoteMin) || 10,
-                    quotesBusy,
-                    newsBusy,
-                    onRefreshQuotes: refreshQuotesNow,
-                    onRefreshNews: () => refreshNews(null),
-                  }),
+                  h(MarketStrip, { market }),
             h(
               'div',
               { className: 'sw-body' },
@@ -6846,9 +7214,43 @@ window.__ModuleLoader__.load({
                   { className: 'sw-list-head' },
                   h('span', { className: 'sw-list-title' }, `${t('list.title')} · ${stocks.length}`),
                   h(
-                    'button',
-                    { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', onClick: () => setImportOpen(true) },
-                    t('import.title'),
+                    'div',
+                    { className: 'sw-list-actions' },
+                    h(
+                      'button',
+                      {
+                        className: 'sw-btn sw-btn-sm sw-btn-ghost sw-icon-btn',
+                        type: 'button',
+                        disabled: quotesBusy,
+                        title: quoteTitle,
+                        'aria-label': t('market.refreshQuotes'),
+                        onClick: refreshQuotesNow,
+                      },
+                      h(IconTrend),
+                    ),
+                    h(
+                      'button',
+                      {
+                        className: 'sw-btn sw-btn-sm sw-btn-ghost sw-icon-btn',
+                        type: 'button',
+                        disabled: newsBusy,
+                        title: t('market.refreshNews'),
+                        'aria-label': t('market.refreshNews'),
+                        onClick: () => refreshNews(null),
+                      },
+                      h(IconNews),
+                    ),
+                    h(
+                      'button',
+                      {
+                        className: 'sw-btn sw-btn-sm sw-icon-btn sw-list-add',
+                        type: 'button',
+                        title: t('import.title'),
+                        'aria-label': t('import.title'),
+                        onClick: () => setImportOpen(true),
+                      },
+                      h(IconPlus),
+                    ),
                   ),
                 ),
                 h(
@@ -6877,6 +7279,12 @@ window.__ModuleLoader__.load({
                           h('button', { className: 'sw-btn', type: 'button', onClick: () => setImportOpen(true) }, t('import.title')),
                         )
                     : rows,
+                ),
+                h(
+                  'div',
+                  { className: 'sw-list-foot' },
+                  h('span', {}, t('market.lastRefresh')),
+                  h('span', { className: 'sw-list-foot-time' }, quoteTime),
                 ),
               ),
               h(
@@ -6950,6 +7358,8 @@ window.__ModuleLoader__.load({
                         })
                       : tab === 'anomaly'
                       ? h(AnomalyPanel, { settings: settings.anomaly, alerts, onChanged: applyData })
+                      : tab === 'picks'
+                      ? h(PickPanel, { data, settings: settings.picks, onChanged: applyData })
                       : h(SettingsPage, {
                             settings,
                             sources: data ? data.sources : null,
@@ -6969,6 +7379,1499 @@ window.__ModuleLoader__.load({
                   onClose: () => setReportRun(null),
                 })
               : null,
+          )
+        }
+
+        /* ------------------------------------------------------------------ */
+        /* Pick module                                                         */
+        /* ------------------------------------------------------------------ */
+
+        function pickMoment(ts) {
+          const date = new Date(Number(ts) || Date.now())
+          return `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+        }
+
+        function pickPercent(value, digits = 2) {
+          const n = Number(value)
+          if (!Number.isFinite(n)) return '--'
+          return `${n > 0 ? '+' : ''}${n.toFixed(digits)}%`
+        }
+
+        function pickNumber(value, digits = 0, suffix = '') {
+          const n = Number(value)
+          if (!Number.isFinite(n)) return '--'
+          return `${n.toFixed(digits)}${suffix}`
+        }
+
+        function pickGradeTone(grade) {
+          if (grade === 'A' || grade === 'B') return 'good'
+          if (grade === 'D') return 'bad'
+          return 'flat'
+        }
+
+        // Close series for one member, from the entry snapshot to the latest
+        // tracked day. Used by the return column's hover chart.
+        function pickSeries(batch, member) {
+          const daily = batch && Array.isArray(batch.daily) ? batch.daily : []
+          const points = []
+          for (const point of daily) {
+            const price = point && point.closes ? Number(point.closes[member.code]) : NaN
+            if (Number.isFinite(price) && price > 0) points.push({ d: point.d, p: price })
+          }
+          if (!points.length && Number.isFinite(member.entryPrice) && member.entryPrice > 0) {
+            points.push({ d: batch.tradeDate, p: member.entryPrice })
+          }
+          return points
+        }
+
+        function PickSpark({ series, entry }) {
+          const list = Array.isArray(series) ? series.filter((point) => Number.isFinite(point.p)) : []
+          if (list.length < 2) return null
+          const width = 196
+          const height = 52
+          const pad = 4
+          const values = list.map((point) => point.p)
+          if (Number.isFinite(entry)) values.push(entry)
+          const min = Math.min(...values)
+          const max = Math.max(...values)
+          const span = max - min || Math.max(1, Math.abs(max) * 0.01)
+          const stepX = (width - pad * 2) / (list.length - 1)
+          const xOf = (index) => pad + index * stepX
+          const yOf = (value) => height - pad - ((value - min) / span) * (height - pad * 2)
+          const path = list.map((point, index) => `${index ? 'L' : 'M'}${xOf(index).toFixed(1)},${yOf(point.p).toFixed(1)}`).join(' ')
+          const last = list[list.length - 1].p
+          const base = Number.isFinite(entry) ? entry : list[0].p
+          const tone = last >= base ? 'var(--sw-up)' : 'var(--sw-down)'
+          return h(
+            'svg',
+            { width, height, viewBox: `0 0 ${width} ${height}` },
+            Number.isFinite(entry)
+              ? h('line', {
+                  x1: pad,
+                  y1: yOf(entry).toFixed(1),
+                  x2: width - pad,
+                  y2: yOf(entry).toFixed(1),
+                  stroke: 'var(--dsw-alias-border-l2)',
+                  'stroke-dasharray': '3 3',
+                })
+              : null,
+            h('path', { d: path, fill: 'none', stroke: tone, 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+            h('circle', { cx: xOf(list.length - 1).toFixed(1), cy: yOf(last).toFixed(1), r: 2.5, fill: tone }),
+          )
+        }
+
+        function PickMetric(props) {
+          return h('div', { className: 'sw-metric' }, h('em', {}, props.label), h('b', { className: props.tone || '' }, props.value))
+        }
+
+        const PICK_SUB_TABS = [
+          { id: 'screen', label: 'pick.sub.screen' },
+          { id: 'batches', label: 'pick.sub.batches' },
+          { id: 'rules', label: 'pick.sub.rules' },
+          { id: 'score', label: 'pick.sub.score' },
+        ]
+
+        // 手工筛选的中间结果放在模块级：切到别的页签再回来，按钮状态、
+        // 已勾选的票和筛选结果都还在（组件重新挂载后从 store 同步）。
+        const pickStudio = {
+          pending: false,
+          preview: null,
+          choice: [],
+          elapsed: 0,
+          error: '',
+          listeners: new Set(),
+          notify() {
+            for (const fn of [...pickStudio.listeners]) fn()
+          },
+          patch(next) {
+            Object.assign(pickStudio, next)
+            pickStudio.notify()
+          },
+          subscribe(fn) {
+            pickStudio.listeners.add(fn)
+            return () => pickStudio.listeners.delete(fn)
+          },
+        }
+
+        async function startPickScreen(params) {
+          if (pickStudio.pending) return
+          pickStudio.patch({ pending: true, error: '', preview: null, choice: [], elapsed: 0 })
+          const startedAt = Date.now()
+          try {
+            const value = await api('/picks/screen', params)
+            const list = (value && value.candidates) || []
+            pickStudio.patch({
+              pending: false,
+              preview: { ...value, candidates: list },
+              choice: list.filter((item) => item.keep).map((item) => item.code),
+              elapsed: Number(value && value.elapsedMs) || Date.now() - startedAt,
+            })
+          } catch (err) {
+            pickStudio.patch({
+              pending: false,
+              error: err && err.message ? err.message : String(err),
+            })
+          }
+        }
+
+        function draftFromRule(rule) {
+          const filter = rule.filter || {}
+          const range = (value) => (Array.isArray(value) && value.length === 2 ? [value[0], value[1]] : [null, null])
+          return {
+            version: Number(rule.version) || 1,
+            name: rule.name || '',
+            desc: rule.desc || '',
+            holdDays: Array.isArray(rule.holdDays) ? [rule.holdDays[0], rule.holdDays[1]] : [3, 5],
+            window: Number(rule.window) || 5,
+            needMa20: rule.needMa20 === true,
+            invert: Array.isArray(rule.invert) ? rule.invert.slice() : [],
+            weight: {
+              trend: Math.round(Number((rule.weight && rule.weight.trend) || 0) * 100),
+              volume: Math.round(Number((rule.weight && rule.weight.volume) || 0) * 100),
+              capital: Math.round(Number((rule.weight && rule.weight.capital) || 0) * 100),
+            },
+            filter: {
+              change: range(filter.change),
+              turnover: range(filter.turnover),
+              volRatio: range(filter.volRatio),
+              chg60: range(filter.chg60),
+              mainPct: range(filter.mainPct),
+              amplitude: range(filter.amplitude),
+              amount: Number.isFinite(filter.amount) ? Number((filter.amount / 1e8).toFixed(2)) : null,
+              pbMax: Number.isFinite(filter.pbMax) ? filter.pbMax : null,
+              sectorTop: Number.isFinite(filter.sectorTop) ? filter.sectorTop : null,
+              // 存的是 0~1，UI 用百分数，便于和「热度」的说法对齐
+              sectorHeatMin: Number.isFinite(filter.sectorHeatMin) ? Math.round(filter.sectorHeatMin * 100) : null,
+              net3Positive: filter.net3Positive === true,
+              needProfit: filter.needProfit === true,
+              conceptTop: filter.conceptTop === true,
+            },
+          }
+        }
+
+        function PickPanel({ data, settings, onChanged }) {
+          const rules = (data && (data.pickRules || data.pickPresets)) || []
+          // 筛选页只展示启用的规则；停用的规则保留在「规则」页里，历史批次仍带版本号
+          const presets = rules.filter((item) => item.enabled !== false)
+          const markets = (data && data.pickMarkets) || []
+          const defaults = (data && data.pickDefaults) || {}
+          const cfg = settings || {}
+          const [sub, setSub] = useState('screen')
+          const [picked, setPicked] = useState(() => {
+            const known = new Set(presets.map((item) => item.id))
+            // 未初始化过（undefined）才默认全选；用户清空过（[]）要保持清空
+            if (!Array.isArray(cfg.presetIds)) return presets.map((item) => item.id)
+            return cfg.presetIds.filter((id) => known.has(id))
+          })
+          const [marketIds, setMarketIds] = useState(() => {
+            const known = new Set(markets.map((item) => item.id))
+            if (!Array.isArray(cfg.markets)) return markets.map((item) => item.id)
+            return cfg.markets.filter((id) => known.has(id))
+          })
+          const [limit, setLimit] = useState(Number(cfg.limit) || defaults.limit || 8)
+          const [conceptOnly, setConceptOnly] = useState(cfg.conceptOnly === true)
+          const [excludeBearish, setExcludeBearish] = useState(cfg.excludeBearish !== false)
+          const [autoRun, setAutoRun] = useState(cfg.auto !== false)
+          const [busy, setBusy] = useState('')
+          const [error, setError] = useState('')
+          const [notice, setNotice] = useState('')
+          const [items, setItems] = useState([])
+          const [activeId, setActiveId] = useState('')
+          const [detail, setDetail] = useState(null)
+          const [perf, setPerf] = useState(null)
+          const [expanded, setExpanded] = useState('')
+          const [confirmId, setConfirmId] = useState('')
+          const [studioTick, setStudioTick] = useState(0)
+
+          useEffect(() => pickStudio.subscribe(() => setStudioTick((value) => value + 1)), [])
+
+          const preview = pickStudio.preview
+          const choice = pickStudio.choice
+          const screenRunning = pickStudio.pending
+
+          const refreshList = useCallback(async () => {
+            const value = await api('/picks/overview')
+            const list = value.items || []
+            setItems(list)
+            setActiveId((current) => {
+              if (current && list.some((item) => item.id === current)) return current
+              return value.latestId || (list[0] && list[0].id) || ''
+            })
+          }, [])
+
+          useEffect(() => {
+            refreshList().catch((err) => setError(err && err.message ? err.message : String(err)))
+          }, [])
+
+          useEffect(() => {
+            if (!activeId) {
+              setDetail(null)
+              return undefined
+            }
+            let alive = true
+            api(`/picks/batches/${activeId}`)
+              .then((value) => {
+                if (alive) setDetail(value)
+              })
+              .catch((err) => {
+                if (alive) setError(err && err.message ? err.message : String(err))
+              })
+            return () => {
+              alive = false
+            }
+          }, [activeId])
+
+          useEffect(() => {
+            if (sub !== 'score') return undefined
+            let alive = true
+            api('/picks/perf')
+              .then((value) => {
+                if (alive) setPerf(value)
+              })
+              .catch((err) => {
+                if (alive) setError(err && err.message ? err.message : String(err))
+              })
+            return () => {
+              alive = false
+            }
+          }, [sub])
+
+          const saveCfg = (patch) => {
+            api('/picks/settings', patch).catch(() => {})
+          }
+
+          const togglePreset = (id) => {
+            setPicked((current) => {
+              const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+              saveCfg({ presetIds: next })
+              return next
+            })
+          }
+
+          const toggleMarket = (id) => {
+            setMarketIds((current) => {
+              const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+              saveCfg({ markets: next })
+              return next
+            })
+          }
+
+          const runScreen = async () => {
+            if (pickStudio.pending) return
+            if (!picked.length) {
+              setError(t('pick.noPreset'))
+              return
+            }
+            if (!marketIds.length) {
+              setError(t('pick.noMarket'))
+              return
+            }
+            setError('')
+            setNotice('')
+            await startPickScreen({
+              presetIds: picked,
+              markets: marketIds,
+              limit,
+              conceptOnly,
+              excludeBearish,
+            })
+          }
+
+          const toggleChoice = (code) => {
+            const current = pickStudio.choice
+            pickStudio.patch({
+              choice: current.includes(code)
+                ? current.filter((item) => item !== code)
+                : [...current, code],
+            })
+          }
+
+          const confirmPreview = async () => {
+            if (!preview || busy) return
+            if (!choice.length) {
+              setError(t('pick.noPreset'))
+              return
+            }
+            setBusy('confirm')
+            setError('')
+            setNotice('')
+            try {
+              const value = await api('/picks/confirm', { token: preview.token, codes: choice })
+              pickStudio.patch({ preview: null, choice: [], elapsed: 0 })
+              setDetail({ batch: value.batch, summary: value.summary })
+              setActiveId(value.batch.id)
+              setSub('batches')
+              setNotice(`${(value.batch.members || []).length} ${t('pick.members')}`)
+              await refreshList()
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const refreshBatch = async () => {
+            if (!activeId || busy) return
+            setBusy('refresh')
+            setError('')
+            setNotice('')
+            try {
+              const res = await api(`/picks/batches/${activeId}/track`, {})
+              const first = res && res.result && Array.isArray(res.result.batches) ? res.result.batches[0] : null
+              if (first && first.skipped) {
+                const text =
+                  first.skipped === 'already-tracked'
+                    ? t('pick.refreshAlready')
+                    : first.skipped === 'closed'
+                      ? t('pick.refreshClosed')
+                      : t('pick.refreshNoBar')
+                setNotice(text)
+              } else if (first) {
+                const extra = Number(first.appended) > 1 ? ` · 补记 ${first.appended} 天` : ''
+                setNotice(`${t('pick.refreshed')}${extra} · D+${first.days == null ? '' : first.days}`)
+              }
+              setDetail(await api(`/picks/batches/${activeId}`))
+              await refreshList()
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const removeBatch = async (id) => {
+            const target = id || activeId
+            if (!target) return
+            if (confirmId !== target) {
+              setConfirmId(target)
+              return
+            }
+            setBusy('delete')
+            try {
+              await api(`/picks/batches/${target}/delete`, {})
+              setConfirmId('')
+              if (!id || activeId === target) {
+                setDetail(null)
+                setActiveId('')
+              }
+              await refreshList()
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const [ruleSel, setRuleSel] = useState('')
+          const [ruleDraft, setRuleDraft] = useState(null)
+          const [ruleBusy, setRuleBusy] = useState('')
+          const [ruleNotice, setRuleNotice] = useState('')
+          const [ruleConfirm, setRuleConfirm] = useState(false)
+
+          useEffect(() => {
+            if (sub !== 'rules') return
+            if (!rules.length) {
+              setRuleSel('')
+              return
+            }
+            if (!rules.some((item) => item.id === ruleSel)) setRuleSel(rules[0].id)
+          }, [sub, rules, ruleSel])
+
+          useEffect(() => {
+            if (sub !== 'rules') return
+            const current = rules.find((item) => item.id === ruleSel)
+            setRuleDraft(current ? draftFromRule(current) : null)
+          }, [sub, ruleSel, rules])
+
+          const activeRule = rules.find((item) => item.id === ruleSel) || null
+          const historyList = (activeRule && activeRule.history) || []
+
+          const applyRules = (list) => {
+            onChanged({ ...data, pickRules: list, pickPresets: list })
+          }
+
+          const pickRule = (rule) => {
+            setRuleSel(rule.id)
+            setRuleNotice('')
+            setRuleConfirm(false)
+          }
+
+          const patchRule = (patch) => setRuleDraft((current) => (current ? { ...current, ...patch } : current))
+
+          const patchFilter = (key, value) =>
+            setRuleDraft((current) => (current ? { ...current, filter: { ...current.filter, [key]: value } } : current))
+
+          const patchRange = (key, index, raw) =>
+            setRuleDraft((current) => {
+              if (!current) return current
+              const parsed = Number(raw)
+              const range = [...current.filter[key]]
+              range[index] = raw === '' || !Number.isFinite(parsed) ? null : parsed
+              return { ...current, filter: { ...current.filter, [key]: range } }
+            })
+
+          const patchWeight = (key, raw) =>
+            setRuleDraft((current) => {
+              if (!current) return current
+              const next = Math.max(0, Math.min(100, Math.round(Number(raw) || 0)))
+              return { ...current, weight: { ...current.weight, [key]: next } }
+            })
+
+          const toggleInvert = (key) =>
+            setRuleDraft((current) => {
+              if (!current) return current
+              const list = current.invert.includes(key)
+                ? current.invert.filter((item) => item !== key)
+                : [...current.invert, key]
+              return { ...current, invert: list }
+            })
+
+          const saveRule = async () => {
+            if (!ruleDraft || !ruleSel || ruleBusy) return
+            setRuleBusy('save')
+            setRuleNotice('')
+            setError('')
+            try {
+              const payload = {
+                name: ruleDraft.name,
+                desc: ruleDraft.desc,
+                holdDays: ruleDraft.holdDays,
+                window: ruleDraft.window,
+                needMa20: ruleDraft.needMa20,
+                invert: ruleDraft.invert,
+                weight: {
+                  trend: ruleDraft.weight.trend / 100,
+                  volume: ruleDraft.weight.volume / 100,
+                  capital: ruleDraft.weight.capital / 100,
+                },
+                filter: {
+                  ...ruleDraft.filter,
+                  amount: Number.isFinite(ruleDraft.filter.amount) ? ruleDraft.filter.amount * 1e8 : null,
+                  sectorHeatMin: Number.isFinite(ruleDraft.filter.sectorHeatMin)
+                    ? ruleDraft.filter.sectorHeatMin / 100
+                    : null,
+                },
+              }
+              const value = await api(`/picks/rules/${ruleSel}`, payload)
+              applyRules(value.rules)
+              setRuleNotice(
+                value.rule && value.rule.version !== ruleDraft.version
+                  ? `${t('pick.ruleSaved')} v${value.rule.version}`
+                  : t('pick.ruleSame'),
+              )
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setRuleBusy('')
+            }
+          }
+
+          const toggleRuleEnabled = async (rule) => {
+            if (ruleBusy) return
+            setRuleBusy(rule.id)
+            setRuleNotice('')
+            try {
+              const value = await api(`/picks/rules/${rule.id}`, { toggle: true, enabled: rule.enabled === false })
+              applyRules(value.rules)
+              setRuleNotice(rule.enabled === false ? t('pick.ruleEnabled') : t('pick.ruleDisabled'))
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setRuleBusy('')
+            }
+          }
+
+          const createNewRule = async () => {
+            if (ruleBusy) return
+            setRuleBusy('new')
+            setRuleNotice('')
+            try {
+              const value = await api('/picks/rules', { name: t('pick.newRule'), filter: { change: [0, 5] } })
+              applyRules(value.rules)
+              if (value.rule) setRuleSel(value.rule.id)
+              setRuleNotice(`${t('pick.ruleSaved')} v1`)
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setRuleBusy('')
+            }
+          }
+
+          const deleteRule = async () => {
+            if (ruleBusy || !ruleSel) return
+            if (!ruleConfirm) {
+              setRuleConfirm(true)
+              return
+            }
+            setRuleBusy('delete')
+            setRuleNotice('')
+            try {
+              const value = await api(`/picks/rules/${ruleSel}/delete`, {})
+              applyRules(value.rules)
+              setRuleSel('')
+              setRuleConfirm(false)
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setRuleBusy('')
+            }
+          }
+
+          const restoreRule = async (version) => {
+            if (ruleBusy || !ruleSel) return
+            setRuleBusy('restore')
+            setRuleNotice('')
+            try {
+              const value = await api(`/picks/rules/${ruleSel}/restore`, { version })
+              applyRules(value.rules)
+              setRuleNotice(`${t('pick.ruleRestored')} v${value.rule.version}`)
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setRuleBusy('')
+            }
+          }
+
+          const ruleField = (label, node) =>
+            h(
+              'label',
+              { className: 'sw-rule-field' },
+              h('span', { className: 'sw-rule-key' }, label),
+              node,
+            )
+
+          const ruleRange = (label, key, unit) =>
+            h(
+              'label',
+              { className: 'sw-rule-field' },
+              h('span', { className: 'sw-rule-key' }, label),
+              h(
+                'span',
+                { className: 'sw-rule-range' },
+                h('input', {
+                  type: 'number',
+                  step: 'any',
+                  value: ruleDraft.filter[key][0] === null ? '' : ruleDraft.filter[key][0],
+                  placeholder: t('pick.ruleMin'),
+                  onChange: (event) => patchRange(key, 0, event.target.value),
+                }),
+                h('span', { className: 'sw-rule-tilde' }, '~'),
+                h('input', {
+                  type: 'number',
+                  step: 'any',
+                  value: ruleDraft.filter[key][1] === null ? '' : ruleDraft.filter[key][1],
+                  placeholder: t('pick.ruleMax'),
+                  onChange: (event) => patchRange(key, 1, event.target.value),
+                }),
+                unit ? h('span', { className: 'sw-rule-unit' }, unit) : null,
+              ),
+            )
+
+          const ruleCheck = (label, checked, onChange) =>
+            h(
+              'label',
+              { className: 'sw-rule-check-item' },
+              h('input', { type: 'checkbox', checked, onChange: (event) => onChange(event.target.checked) }),
+              h('span', {}, label),
+            )
+
+          const ruleEditor = ruleDraft
+            ? h(
+                'div',
+                { className: 'sw-pick-card' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card-head' },
+                  h('b', {}, t('pick.ruleCurrent')),
+                  h('em', { className: 'sw-rule-ver' }, `v${ruleDraft.version}`),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                      style: ruleConfirm
+                        ? { color: 'var(--dsw-alias-state-error-primary)', borderColor: 'var(--dsw-alias-state-error-primary)', marginLeft: 'auto' }
+                        : { color: 'var(--dsw-alias-label-tertiary)', marginLeft: 'auto' },
+                      disabled: Boolean(ruleBusy),
+                      onClick: deleteRule,
+                    },
+                    ruleConfirm ? t('pick.ruleDeleteConfirm') : t('pick.ruleDelete'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'sw-btn sw-btn-sm sw-btn-primary',
+                      disabled: Boolean(ruleBusy),
+                      onClick: saveRule,
+                    },
+                    ruleBusy === 'save' ? t('pick.running') : t('pick.ruleSave'),
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-rule-grid' },
+                  ruleField(
+                    t('pick.ruleName'),
+                    h('input', {
+                      type: 'text',
+                      value: ruleDraft.name,
+                      maxLength: 24,
+                      onChange: (event) => patchRule({ name: event.target.value }),
+                    }),
+                  ),
+                  ruleField(
+                    t('pick.ruleDesc'),
+                    h('input', {
+                      type: 'text',
+                      value: ruleDraft.desc,
+                      maxLength: 60,
+                      onChange: (event) => patchRule({ desc: event.target.value }),
+                    }),
+                  ),
+                  ruleField(
+                    t('pick.ruleDays'),
+                    h(
+                      'span',
+                      { className: 'sw-rule-range' },
+                      h('input', {
+                        type: 'number',
+                        min: '1',
+                        max: '30',
+                        value: ruleDraft.holdDays[0],
+                        onChange: (event) =>
+                          patchRule({ holdDays: [Number(event.target.value) || 1, ruleDraft.holdDays[1]] }),
+                      }),
+                      h('span', { className: 'sw-rule-tilde' }, '~'),
+                      h('input', {
+                        type: 'number',
+                        min: '1',
+                        max: '30',
+                        value: ruleDraft.holdDays[1],
+                        onChange: (event) =>
+                          patchRule({ holdDays: [ruleDraft.holdDays[0], Number(event.target.value) || 1] }),
+                      }),
+                      h('span', { className: 'sw-rule-unit' }, '日'),
+                    ),
+                  ),
+                  ruleField(
+                    t('pick.ruleWindow'),
+                    h('input', {
+                      type: 'number',
+                      min: '1',
+                      max: '30',
+                      value: ruleDraft.window,
+                      onChange: (event) => patchRule({ window: Number(event.target.value) || 5 }),
+                    }),
+                  ),
+                  ruleField(
+                    t('pick.ruleAmount'),
+                    h(
+                      'span',
+                      { className: 'sw-rule-range' },
+                      h('input', {
+                        type: 'number',
+                        step: 'any',
+                        value: ruleDraft.filter.amount === null ? '' : ruleDraft.filter.amount,
+                        placeholder: '0',
+                        onChange: (event) => {
+                          const parsed = Number(event.target.value)
+                          patchFilter('amount', event.target.value === '' || !Number.isFinite(parsed) ? null : parsed)
+                        },
+                      }),
+                      h('span', { className: 'sw-rule-unit' }, '亿'),
+                    ),
+                  ),
+                  ruleField(
+                    t('pick.rulePb'),
+                    h('input', {
+                      type: 'number',
+                      step: 'any',
+                      value: ruleDraft.filter.pbMax === null ? '' : ruleDraft.filter.pbMax,
+                      placeholder: '∞',
+                      onChange: (event) => {
+                        const parsed = Number(event.target.value)
+                        patchFilter('pbMax', event.target.value === '' || !Number.isFinite(parsed) ? null : parsed)
+                      },
+                    }),
+                  ),
+                  ruleField(
+                    t('pick.ruleSectorTop'),
+                    h('input', {
+                      type: 'number',
+                      min: '0',
+                      max: '10',
+                      value: ruleDraft.filter.sectorTop === null ? '' : ruleDraft.filter.sectorTop,
+                      placeholder: '关闭',
+                      onChange: (event) => {
+                        const parsed = Number(event.target.value)
+                        patchFilter(
+                          'sectorTop',
+                          event.target.value === '' || !Number.isFinite(parsed) ? null : Math.round(parsed),
+                        )
+                      },
+                    }),
+                  ),
+                  ruleField(
+                    t('pick.ruleSectorHeat'),
+                    h(
+                      'span',
+                      { className: 'sw-rule-range' },
+                      h('input', {
+                        type: 'number',
+                        min: '0',
+                        max: '100',
+                        value: ruleDraft.filter.sectorHeatMin === null ? '' : ruleDraft.filter.sectorHeatMin,
+                        placeholder: '60',
+                        onChange: (event) => {
+                          const parsed = Number(event.target.value)
+                          patchFilter(
+                            'sectorHeatMin',
+                            event.target.value === '' || !Number.isFinite(parsed) ? null : Math.round(parsed),
+                          )
+                        },
+                      }),
+                      h('span', { className: 'sw-rule-unit' }, '%'),
+                    ),
+                  ),
+                ),
+                h('div', { className: 'sw-rule-section' }, t('pick.ruleGates')),
+                h(
+                  'div',
+                  { className: 'sw-rule-grid' },
+                  ruleRange('涨幅', 'change', '%'),
+                  ruleRange('换手率', 'turnover', '%'),
+                  ruleRange('量比', 'volRatio', ''),
+                  ruleRange('60 日涨幅', 'chg60', '%'),
+                  ruleRange('主力净占比', 'mainPct', '%'),
+                  ruleRange(t('pick.ruleAmplitude'), 'amplitude', '%'),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-rule-checks' },
+                  ruleCheck(t('pick.ruleMa20'), ruleDraft.needMa20, (value) => patchRule({ needMa20: value })),
+                  ruleCheck(t('pick.ruleNet3'), ruleDraft.filter.net3Positive, (value) => patchFilter('net3Positive', value)),
+                  ruleCheck(t('pick.ruleProfit'), ruleDraft.filter.needProfit, (value) => patchFilter('needProfit', value)),
+                  ruleCheck(t('pick.ruleConcept'), ruleDraft.filter.conceptTop, (value) => patchFilter('conceptTop', value)),
+                ),
+                h('div', { className: 'sw-rule-section' }, t('pick.ruleWeights')),
+                h(
+                  'div',
+                  { className: 'sw-rule-grid sw-rule-grid-tight' },
+                  ruleField(
+                    t('pick.trend'),
+                    h('input', {
+                      type: 'number',
+                      min: '0',
+                      max: '100',
+                      value: ruleDraft.weight.trend,
+                      onChange: (event) => patchWeight('trend', event.target.value),
+                    }),
+                  ),
+                  ruleField(
+                    t('pick.volume'),
+                    h('input', {
+                      type: 'number',
+                      min: '0',
+                      max: '100',
+                      value: ruleDraft.weight.volume,
+                      onChange: (event) => patchWeight('volume', event.target.value),
+                    }),
+                  ),
+                  ruleField(
+                    t('pick.capital'),
+                    h('input', {
+                      type: 'number',
+                      min: '0',
+                      max: '100',
+                      value: ruleDraft.weight.capital,
+                      onChange: (event) => patchWeight('capital', event.target.value),
+                    }),
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-rule-checks' },
+                  h('span', { className: 'sw-rule-key' }, t('pick.ruleInvert')),
+                  ruleCheck(t('pick.trend'), ruleDraft.invert.includes('trend'), () => toggleInvert('trend')),
+                  ruleCheck(t('pick.volume'), ruleDraft.invert.includes('volume'), () => toggleInvert('volume')),
+                  ruleCheck(t('pick.capital'), ruleDraft.invert.includes('capital'), () => toggleInvert('capital')),
+                ),
+                ruleNotice ? h('div', { className: 'sw-hint' }, ruleNotice) : null,
+                h('div', { className: 'sw-rule-section' }, t('pick.ruleHistory')),
+                historyList.length
+                  ? h(
+                      'div',
+                      { className: 'sw-rule-hist' },
+                      ...historyList.map((entry) =>
+                        h(
+                          'div',
+                          { key: entry.version, className: 'sw-rule-hist-row' },
+                          h('em', { className: 'sw-rule-ver' }, `v${entry.version}`),
+                          h('span', { className: 'sw-rule-hist-when' }, pickMoment(entry.at)),
+                          h('span', { className: 'sw-rule-hist-note' }, entry.note || entry.name || ''),
+                          h(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'sw-rule-restore',
+                              disabled: Boolean(ruleBusy),
+                              onClick: () => restoreRule(entry.version),
+                            },
+                            t('pick.ruleRestore'),
+                          ),
+                        ),
+                      ),
+                    )
+                  : h('div', { className: 'sw-hint' }, '—'),
+              )
+            : h(
+                'div',
+                { className: 'sw-empty' },
+                h('b', {}, t('pick.ruleEmpty')),
+                h('div', { className: 'sw-hint' }, t('pick.ruleEmptyHint')),
+              )
+
+          const rulesView = h(
+            'div',
+            { className: 'sw-pick-row' },
+            h(
+              'div',
+              { className: 'sw-pick-list' },
+              h(
+                'div',
+                { className: 'sw-rule-list-head' },
+                h('span', {}, t('pick.rulesHint')),
+                h(
+                  'button',
+                  { type: 'button', className: 'sw-btn sw-btn-sm', disabled: Boolean(ruleBusy), onClick: createNewRule },
+                  ruleBusy === 'new' ? t('pick.running') : t('pick.newRule'),
+                ),
+              ),
+              ...rules.map((rule) =>
+                h(
+                  'button',
+                  {
+                    key: rule.id,
+                    type: 'button',
+                    className: 'sw-rule-item',
+                    'data-on': rule.id === ruleSel ? 'true' : 'false',
+                    'data-off': rule.enabled === false ? 'true' : 'false',
+                    onClick: () => pickRule(rule),
+                  },
+                  h(
+                    'div',
+                    { className: 'sw-rule-head' },
+                    h('b', {}, rule.name),
+                    h('em', { className: 'sw-rule-ver' }, `v${rule.version}`),
+                    h(
+                      'label',
+                      {
+                        className: 'sw-rule-toggle',
+                        title: rule.enabled === false ? t('pick.ruleEnable') : t('pick.ruleDisabled'),
+                        onClick: (event) => event.stopPropagation(),
+                      },
+                      h('input', {
+                        type: 'checkbox',
+                        checked: rule.enabled !== false,
+                        disabled: Boolean(ruleBusy),
+                        onChange: () => toggleRuleEnabled(rule),
+                      }),
+                    ),
+                  ),
+                  h('div', { className: 'sw-rule-sum' }, rule.summary || ''),
+                  h(
+                    'div',
+                    { className: 'sw-batch-sub' },
+                    `${rule.holdDays[0]}~${rule.holdDays[1]} 日 · ${rule.weightsText}`,
+                  ),
+                ),
+              ),
+            ),
+            h('div', { className: 'sw-pick-main' }, ruleEditor),
+          )
+
+          const subTabs = h(
+            'div',
+            { className: 'sw-pick-tabs', role: 'tablist' },
+            ...PICK_SUB_TABS.map((entry) =>
+              h(
+                'button',
+                {
+                  key: entry.id,
+                  type: 'button',
+                  className: 'sw-pick-tab',
+                  role: 'tab',
+                  'aria-selected': sub === entry.id,
+                  'data-active': sub === entry.id ? 'true' : 'false',
+                  onClick: () => setSub(entry.id),
+                },
+                t(entry.label),
+              ),
+            ),
+          )
+
+          const checkLine = (label, checked, onChange) =>
+            h(
+              'label',
+              { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } },
+              h('input', { type: 'checkbox', checked, onChange: (event) => onChange(event.target.checked) }),
+              h('span', {}, label),
+            )
+
+          const renderCandidate = (item) => {
+            const on = choice.includes(item.code)
+            return h(
+              'div',
+              {
+                key: item.code,
+                className: 'sw-cand',
+                'data-on': on ? 'true' : 'false',
+                'data-keep': item.keep ? 'true' : 'false',
+                role: 'checkbox',
+                'aria-checked': on ? 'true' : 'false',
+                tabIndex: 0,
+                onClick: () => toggleChoice(item.code),
+                onKeyDown: (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    toggleChoice(item.code)
+                  }
+                },
+              },
+              h(
+                'div',
+                { className: 'sw-cand-head' },
+                h('span', { className: 'sw-cand-tick', 'aria-hidden': 'true' }, on ? '✓' : ''),
+                h('b', { className: 'sw-cand-name' }, item.name),
+                h('span', { className: 'sw-cand-code' }, item.code),
+                item.industry ? h('span', { className: 'sw-cand-meta' }, item.industry) : null,
+                h('span', { className: 'sw-cand-tag' }, item.presetName || item.presetId),
+                h('span', { className: 'sw-cand-score' }, pickNumber(item.score)),
+              ),
+              h(
+                'div',
+                { className: 'sw-cand-row' },
+                h('span', { className: 'sw-cand-label' }, t('pick.reasonRule')),
+                h(
+                  'span',
+                  { className: 'sw-cand-reasons' },
+                  (item.reasons || []).length ? (item.reasons || []).join(' · ') : '—',
+                ),
+              ),
+              item.pitch || item.keep
+                ? h(
+                    'div',
+                    { className: 'sw-cand-row' },
+                    h('span', { className: 'sw-cand-label' }, t('pick.reasonModel')),
+                    item.pitch
+                      ? h('span', { className: 'sw-cand-pitch' }, item.pitch)
+                      : h('span', { className: 'sw-hint' }, t('pick.noPitch')),
+                  )
+                : null,
+              !item.keep
+                ? h(
+                    'div',
+                    { className: 'sw-cand-row' },
+                    h('span', { className: 'sw-cand-label' }, t('pick.dropReason')),
+                    h('span', { className: 'sw-hint' }, item.dropReason || t('pick.dropUnsure')),
+                  )
+                : null,
+            )
+          }
+
+          const previewBlock = preview
+            ? h(
+                'div',
+                { className: 'sw-preview' },
+                h(
+                  'div',
+                  { className: 'sw-preview-head' },
+                  h('b', {}, t('pick.previewTitle')),
+                  h('span', { className: 'sw-hint' }, t('pick.previewHint')),
+                  preview.review && preview.review.status !== 'ok'
+                    ? h('span', { className: 'sw-hint' }, `模型复核：${preview.review.status}`)
+                    : null,
+                ),
+                h('div', { className: 'sw-cand-list' }, ...preview.candidates.map(renderCandidate)),
+                h(
+                  'div',
+                  { className: 'sw-preview-bar' },
+                  h('span', { className: 'sw-hint' }, `${t('pick.selected')} ${choice.length} / ${preview.candidates.length}`),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                      onClick: () => {
+                        setPreview(null)
+                        setChoice([])
+                      },
+                    },
+                    t('pick.cancelPreview'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'sw-btn sw-btn-sm sw-btn-primary',
+                      disabled: busy === 'confirm' || !choice.length,
+                      onClick: confirmPreview,
+                    },
+                    `${t('pick.confirmTrack')} (${choice.length})`,
+                  ),
+                ),
+              )
+            : null
+
+          const screenView = h(
+            'div',
+            { className: 'sw-col', style: { gap: '14px' } },
+            h(
+              'div',
+              { className: 'sw-pick-row' },
+              h('div', { className: 'sw-pick-label' }, t('pick.market')),
+              h(
+                'div',
+                { className: 'sw-pick-chips' },
+                ...markets.map((item) =>
+                  h(
+                    'button',
+                    {
+                      key: item.id,
+                      type: 'button',
+                      className: 'sw-chip',
+                      'data-active': marketIds.includes(item.id) ? 'true' : 'false',
+                      onClick: () => toggleMarket(item.id),
+                    },
+                    `${item.short || item.label || item.id} · ±${item.limitPct}%`,
+                  ),
+                ),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'sw-pick-row' },
+              h('div', { className: 'sw-pick-label' }, t('pick.presets')),
+              h(
+                'div',
+                { className: 'sw-pick-grid' },
+                ...presets.map((preset) => {
+                  const active = picked.includes(preset.id)
+                  const open = expanded === preset.id
+                  return h(
+                    'div',
+                    {
+                      key: preset.id,
+                      className: 'sw-preset',
+                      'data-active': active ? 'true' : 'false',
+                      role: 'checkbox',
+                      'aria-checked': active ? 'true' : 'false',
+                      tabIndex: 0,
+                      onClick: () => togglePreset(preset.id),
+                      onKeyDown: (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          togglePreset(preset.id)
+                        }
+                      },
+                    },
+                    h(
+                      'span',
+                      { className: 'sw-preset-head' },
+                      h('span', { className: 'sw-preset-tick', 'aria-hidden': 'true' }, active ? '✓' : ''),
+                      h('b', {}, preset.name),
+                      h('span', { className: 'sw-preset-days' }, `${preset.holdDays[0]}-${preset.holdDays[1]}d`),
+                    ),
+                    h('div', { className: 'sw-preset-sum' }, preset.summary || preset.desc || ''),
+                    h(
+                      'div',
+                      { className: 'sw-preset-foot' },
+                      h('span', {}, `${t('pick.weights')} ${preset.weightsText || ''}`),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                          onClick: (event) => {
+                            event.stopPropagation()
+                            setExpanded(open ? '' : preset.id)
+                          },
+                        },
+                        open ? t('pick.hideDetail') : t('pick.detail'),
+                      ),
+                    ),
+                    open
+                      ? h(
+                          'div',
+                          { className: 'sw-preset-cond' },
+                          ...(preset.conditions || []).map((line, index) => h('span', { key: index }, `· ${line}`)),
+                        )
+                      : null,
+                  )
+                }),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'sw-pick-row' },
+              h('div', { className: 'sw-pick-label' }, t('pick.options')),
+              h(
+                'div',
+                { className: 'sw-col', style: { gap: '8px' } },
+                h(
+                  'div',
+                  { style: { display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' } },
+                  checkLine(t('pick.conceptOnly'), conceptOnly, (value) => {
+                    setConceptOnly(value)
+                    saveCfg({ conceptOnly: value })
+                  }),
+                  checkLine(t('pick.excludeBearish'), excludeBearish, (value) => {
+                    setExcludeBearish(value)
+                    saveCfg({ excludeBearish: value })
+                  }),
+                  checkLine(t('pick.auto'), autoRun, (value) => {
+                    setAutoRun(value)
+                    saveCfg({ auto: value })
+                  }),
+                  h(
+                    'label',
+                    { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--dsw-alias-label-secondary)' } },
+                    h('span', {}, t('pick.limit')),
+                    h('input', {
+                      type: 'number',
+                      min: 1,
+                      max: 30,
+                      value: limit,
+                      style: {
+                        width: '56px',
+                        padding: '3px 6px',
+                        fontSize: '12px',
+                        borderRadius: '6px',
+                        border: '1px solid var(--dsw-alias-border-l1)',
+                        background: 'var(--dsw-alias-bg-base)',
+                        color: 'var(--dsw-alias-label-primary)',
+                      },
+                      onChange: (event) => {
+                        const next = Math.max(1, Math.min(30, Number(event.target.value) || 1))
+                        setLimit(next)
+                        saveCfg({ limit: next })
+                      },
+                    }),
+                  ),
+                ),
+                h('div', { className: 'sw-hint' }, t('pick.autoHint')),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'sw-pick-actions' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'sw-btn sw-btn-sm sw-btn-primary',
+                  disabled: screenRunning,
+                  onClick: runScreen,
+                },
+                screenRunning ? t('pick.running') : t('pick.run'),
+              ),
+              error || pickStudio.error
+                ? h('span', { className: 'sw-error' }, error || pickStudio.error)
+                : notice
+                  ? h('span', { className: 'sw-hint' }, notice)
+                  : preview
+                    ? h(
+                        'span',
+                        { className: 'sw-hint' },
+                        `${t('pick.runSummary')} ${(pickStudio.elapsed / 1000).toFixed(1)}s`,
+                      )
+                    : null,
+            ),
+            previewBlock,
+          )
+
+          const batchRows = items.length
+            ? items.map((item) => {
+                const pending = confirmId === item.id
+                return h(
+                  'div',
+                  {
+                    key: item.id,
+                    className: 'sw-batch',
+                    'data-active': activeId === item.id ? 'true' : 'false',
+                    role: 'button',
+                    tabIndex: 0,
+                    onClick: () => setActiveId(item.id),
+                    onKeyDown: (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        setActiveId(item.id)
+                      }
+                    },
+                  },
+                  h(
+                    'div',
+                    { className: 'sw-batch-top' },
+                    h('span', { className: 'sw-batch-date' }, item.tradeDate || item.id),
+                    Number.isFinite(Number(item.score))
+                      ? h(
+                          'span',
+                          { className: 'sw-badge', 'data-tone': pickGradeTone(item.grade) },
+                          `${item.grade || '--'} ${pickNumber(item.score)}`,
+                        )
+                      : null,
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'sw-batch-del',
+                        'data-confirm': pending ? 'true' : 'false',
+                        title: pending ? t('pick.confirmDelete') : t('pick.delete'),
+                        'aria-label': pending ? t('pick.confirmDelete') : t('pick.delete'),
+                        onClick: (event) => {
+                          event.stopPropagation()
+                          removeBatch(item.id)
+                        },
+                      },
+                      pending ? t('pick.confirmDelete') : '✕',
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-batch-sub' },
+                    h('span', {}, `${item.memberCount} ${t('pick.members')}`),
+                    h('span', {}, item.status === 'tracking' ? `D+${item.days}` : t('pick.closed')),
+                    Number(item.missingDays) > 0
+                      ? h('span', { className: 'sw-miss' }, `缺 ${item.missingDays} 天`)
+                      : null,
+                    Number.isFinite(Number(item.excess))
+                      ? h('span', { className: toneOf(item.excess) }, `超额 ${pickPercent(item.excess)}`)
+                      : null,
+                  ),
+                  h('div', { className: 'sw-batch-sub' }, (item.presetNames || []).join(' / ')),
+                )
+              })
+            : h('div', { className: 'sw-empty' }, h('span', {}, t('pick.empty')), h('span', { className: 'sw-hint' }, t('pick.emptyHint')))
+
+          const batch = detail && detail.batch ? detail.batch : null
+          const card = batch && batch.scorecard ? batch.scorecard : null
+          const missing = Number(detail && detail.summary && detail.summary.missingDays) || 0
+
+          const detailView = batch
+            ? h(
+                'div',
+                { className: 'sw-pick-main' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card' },
+                  h(
+                    'div',
+                    { className: 'sw-pick-card-head' },
+                    h('b', {}, `${batch.tradeDate} · ${(batch.presetNames || []).join(' / ')}`),
+                    h(
+                      'span',
+                      { className: 'sw-badge', 'data-tone': pickGradeTone(card && card.grade) },
+                      `${t('pick.grade')} ${(card && card.grade) || '--'} · ${t('pick.score')} ${pickNumber(card && card.score)}`,
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: `sw-btn sw-btn-sm${missing > 0 ? '' : ' sw-btn-ghost'}`,
+                        disabled: Boolean(busy) || missing <= 0,
+                        title: missing > 0 ? `${t('pick.refreshHint')}（缺 ${missing} 天）` : t('pick.refreshIdle'),
+                        onClick: refreshBatch,
+                      },
+                      busy === 'refresh' ? t('pick.refreshing') : t('pick.refresh'),
+                    ),
+                    h('span', { className: 'sw-hint' }, batch.trigger === 'auto' ? '自动批次' : '手工批次'),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-metric-grid' },
+                    h(PickMetric, { label: `${t('pick.pool')}`, value: pickNumber(batch.poolSize) }),
+                    h(PickMetric, { label: '门槛后', value: pickNumber(batch.candidateCount) }),
+                    h(PickMetric, { label: t('pick.members'), value: pickNumber((batch.members || []).length) }),
+                    h(PickMetric, {
+                      label: `T+${card ? card.days : 0} 超额`,
+                      value: pickPercent(card && card.current ? card.current.excess : null),
+                    }),
+                    h(PickMetric, {
+                      label: t('pick.hit'),
+                      value: pickNumber(card && card.current ? card.current.hitRate : null, 0, '%'),
+                    }),
+                    h(PickMetric, {
+                      label: t('pick.bench'),
+                      value: `${pickNumber(batch.bench && batch.bench.csi500 && batch.bench.csi500.at, 0)}`,
+                    }),
+                  ),
+                  batch.review && batch.review.status === 'degraded'
+                    ? h('div', { className: 'sw-hint' }, `模型复核降级：${batch.review.reason || ''}`)
+                    : null,
+                ),
+                h(
+                  'div',
+                  { className: 'sw-pick-card' },
+                  h(
+                    'div',
+                    { className: 'sw-pick-table' },
+                    h(
+                      'div',
+                      { className: 'sw-pick-trow sw-pick-thead' },
+                      h('span', {}, '#'),
+                      h('span', {}, '标的'),
+                      h('span', {}, t('pick.presetCol')),
+                      h('span', {}, '理由'),
+                      h('span', {}, t('pick.score')),
+                      h('span', {}, t('pick.entry')),
+                      h('span', {}, t('pick.return')),
+                    ),
+                    ...(batch.members || []).map((member, memberIndex) => {
+                      const series = pickSeries(batch, member)
+                      const last = series.length ? series[series.length - 1] : null
+                      const latest = last ? last.p : null
+                      const gross =
+                        Number.isFinite(latest) && Number.isFinite(member.entryPrice) && member.entryPrice > 0
+                          ? (latest / member.entryPrice - 1) * 100
+                          : null
+                      return h(
+                        'div',
+                        { key: member.code, className: 'sw-pick-trow' },
+                        h('span', {}, String(member.rank || '')),
+                        h(
+                          'div',
+                          { className: 'sw-pick-name' },
+                          h('b', {}, member.name || member.code),
+                          h('span', {}, `${member.code}${member.industry ? ` · ${member.industry}` : ''}`),
+                        ),
+                        h(
+                          'span',
+                          { style: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)', display: 'inline-flex', alignItems: 'center', gap: '3px' } },
+                          member.presetName || member.presetId || '--',
+                          member.presetVersion ? h('em', { className: 'sw-rule-ver' }, 'v' + member.presetVersion) : null,
+                        ),
+                        h('span', { className: 'sw-pick-reason', title: (member.reasons || []).join('，') }, (member.reasons || []).join('，') || '--'),
+                        h('span', {}, pickNumber(member.score)),
+                        h('span', {}, pickNumber(member.entryPrice, 2)),
+                        h(
+                          'div',
+                          { className: 'sw-tip', 'data-up': memberIndex >= 4 ? 'true' : 'false' },
+                          h(
+                            'span',
+                            { className: Number.isFinite(gross) ? toneOf(gross) : '' },
+                            Number.isFinite(latest) ? `${pickNumber(latest, 2)} (${pickPercent(gross)})` : '--',
+                          ),
+                          Number.isFinite(latest)
+                            ? h(
+                                'div',
+                                { className: 'sw-tip-body' },
+                                h('div', { className: 'sw-tip-head' }, `${member.name || member.code} · 建仓 ${batch.tradeDate}`),
+                                h(PickSpark, { series, entry: member.entryPrice }),
+                                h(
+                                  'div',
+                                  { className: 'sw-tip-foot' },
+                                  `入池 ${pickNumber(member.entryPrice, 2)} → 最新 ${pickNumber(latest, 2)}（${pickPercent(gross)}）`,
+                                ),
+                                h(
+                                  'div',
+                                  { className: 'sw-tip-foot' },
+                                  series.length > 1 ? `${series.length} 个交易日 · ${series[0].d} → ${last.d}` : '还没有收盘数据，收盘后自动补',
+                                ),
+                              )
+                            : null,
+                        ),
+                      )
+                    }),
+                  ),
+                ),
+                (batch.warnings || []).length
+                  ? h(
+                      'div',
+                      { className: 'sw-pick-card' },
+                      h('div', { className: 'sw-pick-card-head' }, h('b', {}, '提示')),
+                      ...(batch.warnings || []).map((line, index) => h('div', { key: index, className: 'sw-hint' }, line)),
+                    )
+                  : null,
+              )
+            : h('div', { className: 'sw-empty' }, h('span', {}, t('pick.empty')), h('span', { className: 'sw-hint' }, t('pick.emptyHint')))
+
+          const batchesView = h(
+            'div',
+            { className: 'sw-pick-split' },
+            h('div', { className: 'sw-pick-list' }, ...(Array.isArray(batchRows) ? batchRows : [batchRows])),
+            detailView,
+          )
+
+          const perfRows = perf && perf.presets ? perf.presets : []
+          const scoreView = h(
+            'div',
+            { className: 'sw-pick-main' },
+            h(
+              'div',
+              { className: 'sw-pick-card' },
+              h(
+                'div',
+                { className: 'sw-pick-card-head' },
+                h('b', {}, '按规则的成绩'),
+                h('span', { className: 'sw-hint' }, '样本少于 8 只时只提示、不给结论'),
+              ),
+              perfRows.length
+                ? h(
+                    'div',
+                    { className: 'sw-pick-table' },
+                    h(
+                      'div',
+                      { className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: 'minmax(0,240px) 44px 52px 52px 64px 64px 118px 1fr' } },
+                      h('span', {}, t('pick.presetCol')),
+                      h('span', {}, '批次'),
+                      h('span', {}, '样本'),
+                      h('span', {}, t('pick.hit')),
+                      h('span', {}, '均值超额'),
+                      h('span', {}, '最差'),
+                      h('span', {}, t('pick.advice')),
+                    ),
+                    ...perfRows.map((row) =>
+                      h(
+                        'div',
+                        { key: row.presetId, className: 'sw-pick-trow', style: { gridTemplateColumns: 'minmax(0,240px) 44px 52px 52px 64px 64px 118px 1fr' } },
+                        h('span', {}, row.name),
+                        h('span', {}, pickNumber(row.batches)),
+                        h('span', {}, pickNumber(row.samples)),
+                        h('span', {}, pickNumber(row.hitRate, 0, '%')),
+                        h('span', { className: Number.isFinite(row.avgExcess) ? toneOf(row.avgExcess) : '' }, pickPercent(row.avgExcess)),
+                        h('span', { className: Number.isFinite(row.worstExcess) ? toneOf(row.worstExcess) : '' }, pickPercent(row.worstExcess)),
+                        h(
+                          'span',
+                          { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' } },
+                          row.samples < 8
+                            ? t('pick.insufficient')
+                            : row.avgExcess >= 1
+                            ? t('pick.adviceKeep')
+                            : row.avgExcess <= -1
+                            ? t('pick.adviceTighten')
+                            : t('pick.adviceKeep'),
+                        ),
+                      ),
+                    ),
+                  )
+                : h('div', { className: 'sw-hint' }, '还没有可统计的批次。'),
+            ),
+          )
+
+          return h(
+            'div',
+            { className: 'sw-pick' },
+            subTabs,
+            error ? h('div', { className: 'sw-error' }, error) : null,
+            !error && sub !== 'screen' && notice ? h('div', { className: 'sw-hint' }, notice) : null,
+            sub === 'screen'
+              ? screenView
+              : sub === 'batches'
+              ? batchesView
+              : sub === 'rules'
+              ? rulesView
+              : scoreView,
           )
         }
 
