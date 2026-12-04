@@ -297,6 +297,7 @@ window.__ModuleLoader__.load({
       'pick.ruleAmplitude': '振幅',
       'pick.ruleSectorTop': '只看热门板块数',
       'pick.ruleSectorHeat': '板块热度下限',
+      'pick.ruleResonance': '热门概念共振数',
       'pick.rulePb': 'PB 上限',
       'pick.ruleMa20': '需站上 MA20',
       'pick.ruleNet3': '近 3 日主力净流入',
@@ -342,6 +343,9 @@ window.__ModuleLoader__.load({
       'pick.cancelPreview': '重新筛选',
       'pick.selected': '已选',
       'pick.noPitch': '暂无推荐话术',
+      'pick.pitchRules': '规则生成',
+      'pick.reviewPartial': '模型复核：保守',
+      'pick.reviewLabel': '模型复核：',
       'pick.detail': '阈值',
       'pick.hideDetail': '收起',
       'pick.reportTitle': '选股报告',
@@ -370,6 +374,14 @@ window.__ModuleLoader__.load({
       'pick.deleted': '已删除',
       'pick.noMembers': '这一批没有成员',
       'pick.bench': '基准',
+      'pick.missingBench': '基准缺失 {count} 只，已从命中率分母中剔除',
+      'pick.benchBoth': '基准 500 / 2000',
+      'pick.afterGate': '门槛后',
+      'pick.triggerAuto': '自动批次',
+      'pick.triggerManual': '手工批次',
+      'pick.colIndex': '#',
+      'pick.colName': '标的',
+      'pick.colReason': '理由',
       'pick.funnel': '漏斗',
       'pick.pool': '候选池',
       'pick.runSummary': '用时',
@@ -543,6 +555,8 @@ window.__ModuleLoader__.load({
       'market.regime.weak': '弱势',
       'market.sentiment': '市场情绪',
       'market.leaders': '领涨概念',
+      'market.tipLead': '领涨个股',
+      'market.tipEmpty': '暂无成分股数据',
       'market.above': '上证位于 20 日线上方',
       'market.below': '上证位于 20 日线下方',
       'market.hkLabel': '港股情绪',
@@ -962,6 +976,7 @@ window.__ModuleLoader__.load({
       'pick.ruleAmplitude': 'Amplitude',
       'pick.ruleSectorTop': 'Top sectors',
       'pick.ruleSectorHeat': 'Sector heat',
+      'pick.ruleResonance': 'Hot concepts',
       'pick.rulePb': 'Max PB',
       'pick.ruleMa20': 'Above MA20',
       'pick.ruleNet3': '3-day net inflow',
@@ -1007,6 +1022,9 @@ window.__ModuleLoader__.load({
       'pick.cancelPreview': 'Screen again',
       'pick.selected': 'Selected',
       'pick.noPitch': 'No pitch returned',
+      'pick.pitchRules': 'By rules',
+      'pick.reviewPartial': 'Review: conservative',
+      'pick.reviewLabel': 'Review: ',
       'pick.detail': 'Thresholds',
       'pick.hideDetail': 'Hide',
       'pick.reportTitle': 'Screen report',
@@ -1035,6 +1053,14 @@ window.__ModuleLoader__.load({
       'pick.deleted': 'Deleted',
       'pick.noMembers': 'No members in this batch',
       'pick.bench': 'Benchmark',
+      'pick.missingBench': '{count} sample(s) skipped: benchmark data missing',
+      'pick.benchBoth': 'Bench 500 / 2000',
+      'pick.afterGate': 'After gates',
+      'pick.triggerAuto': 'Auto batch',
+      'pick.triggerManual': 'Manual batch',
+      'pick.colIndex': '#',
+      'pick.colName': 'Stock',
+      'pick.colReason': 'Rationale',
       'pick.funnel': 'Funnel',
       'pick.pool': 'Universe',
       'pick.runSummary': 'Took',
@@ -1208,6 +1234,8 @@ window.__ModuleLoader__.load({
       'market.regime.weak': 'Weak',
       'market.sentiment': 'Sentiment',
       'market.leaders': 'Leading concepts',
+      'market.tipLead': 'Top movers',
+      'market.tipEmpty': 'No constituents',
       'market.above': 'SSE above MA20',
       'market.below': 'SSE below MA20',
       'market.hkLabel': 'HK sentiment',
@@ -1366,7 +1394,24 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-btn-sm{height:26px;padding:0 9px;font-size:12px;border-radius:8px}
 .sw-icon-btn{width:30px;padding:0;flex:none}
 .sw-market{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none}
-.sw-mkt{display:flex;flex-direction:column;gap:1px;padding:9px 18px;border-right:1px solid var(--dsw-alias-border-l1);min-width:132px}
+.sw-market-block{position:relative;flex:none;min-width:0}
+.sw-leaders{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);min-width:0}
+.sw-leaders-label{flex:none;font-size:10px;letter-spacing:.06em;color:var(--dsw-alias-label-tertiary);text-transform:uppercase}
+.sw-leaders-items{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 94%,transparent);mask-image:linear-gradient(to right,#000 94%,transparent)}
+.sw-leaders-items::-webkit-scrollbar{display:none}
+.sw-leader-chip{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:3px 8px;border-radius:999px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);font-size:11.5px;line-height:1.4;white-space:nowrap}
+.sw-leader-name{color:var(--dsw-alias-label-secondary)}
+.sw-leader-pct{font-weight:600;font-variant-numeric:tabular-nums}
+.sw-leader-tip{position:absolute;z-index:30;width:236px;padding:8px 10px 9px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:6px}
+.sw-leader-tip-head{display:flex;align-items:baseline;gap:6px}
+.sw-leader-tip-name{font-size:12px;font-weight:650;color:var(--dsw-alias-label-primary)}
+.sw-leader-tip-hint{font-size:10px;color:var(--dsw-alias-label-tertiary)}
+.sw-leader-tip-list{display:flex;flex-direction:column;gap:4px}
+.sw-leader-tip-row{display:flex;align-items:baseline;gap:8px;font-size:11.5px}
+.sw-leader-tip-code{flex:1;min-width:0;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-leader-tip-pct{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.sw-leader-tip-empty{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.sw-mkt{display:flex;flex-direction:column;gap:1px;padding:9px 18px;border-right:1px solid var(--dsw-alias-border-l1);min-width:132px;flex:1 1 0}
 .sw-mkt:last-child{border-right:none}
 .sw-mkt-label{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .sw-mkt-value{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1374,6 +1419,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:80%;padding:7px 14px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:12px;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .sw-body{display:grid;grid-template-columns:312px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
 .sw-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sw-col-screen{overflow:visible;flex:none}
 .sw-col-left{border-right:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base)}
 .sw-col-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .sw-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 6px}
@@ -1581,7 +1627,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-proposal-hint{flex:1;min-height:0;overflow:auto;padding:18px 14px;font-size:13px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
 
 /* Pick module -------------------------------------------------------- */
-.sw-pick{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto}
+.sw-pick{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .sw-pick-tabs{display:flex;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}
 .sw-pick-tab{padding:8px 12px;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .sw-pick-tab:hover{color:var(--dsw-alias-label-primary)}
@@ -1616,6 +1662,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-pick-conflict-tag{flex:none;font-weight:600;white-space:nowrap}
 .sw-pick-conflict-row[data-level='error'] .sw-pick-conflict-tag{color:var(--dsw-alias-state-error-primary)}
 .sw-pick-conflict-row[data-level='warn'] .sw-pick-conflict-tag{color:var(--dsw-alias-state-warn-primary)}
+.sw-preview-warn{flex:none;min-width:0;max-width:56ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-cand-pitch-tag{flex:none;margin-right:6px;padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);color:var(--dsw-alias-label-tertiary);font-size:11px}
 .sw-preview{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
 .sw-preview-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
 .sw-preview-head b{font-size:13px;font-weight:600}
@@ -1692,6 +1740,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-pick-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sw-pick-card-head b{font-size:13px;color:var(--dsw-alias-label-primary)}
 .sw-pick-card-head .sw-hint{margin-left:auto}
+.sw-pick-card-head .sw-refresh-note{margin-left:0;max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .sw-report-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
       .sw-report-head b{font-size:13px;color:var(--dsw-alias-label-primary)}
       .sw-report-head .sw-hint{flex:1;min-width:0}
@@ -2117,8 +2166,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
+        const boardPeerCache = new Map()
+
         function MarketStrip(props) {
           const market = props.market
+          const [tip, setTip] = React.useState(null)
+          const blockRef = React.useRef(null)
+          const tipTimer = React.useRef(0)
           if (!market) {
             return h(
               'div',
@@ -2126,6 +2180,36 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h('div', { className: 'sw-mkt' }, h('span', { className: 'sw-mkt-label' }, t('market.title')), h('span', { className: 'sw-mkt-value' }, '—')),
             )
           }
+          const openBoardTip = (event, board) => {
+            const node = blockRef.current
+            if (!node) return
+            const blockRect = node.getBoundingClientRect()
+            const rect = event.currentTarget.getBoundingClientRect()
+            const width = 236
+            const left = Math.max(8, Math.min(rect.left - blockRect.left, blockRect.width - width - 8))
+            const next = { code: board.code, name: displayName(board.name), left, top: rect.bottom - blockRect.top + 6, items: null }
+            setTip(next)
+            window.clearTimeout(tipTimer.current)
+            const cached = boardPeerCache.get(board.code)
+            if (cached && Date.now() - cached.at < 300000) {
+              setTip((prev) => (prev && prev.code === board.code ? { ...prev, items: cached.items } : prev))
+              return
+            }
+            api(`/boards/constituents?code=${encodeURIComponent(board.code)}&size=6`)
+              .then((payload) => {
+                const items = Array.isArray(payload?.items) ? payload.items : []
+                boardPeerCache.set(board.code, { at: Date.now(), items })
+                setTip((prev) => (prev && prev.code === board.code ? { ...prev, items } : prev))
+              })
+              .catch(() => {
+                setTip((prev) => (prev && prev.code === board.code ? { ...prev, items: [] } : prev))
+              })
+          }
+          const closeBoardTip = () => {
+            window.clearTimeout(tipTimer.current)
+            tipTimer.current = window.setTimeout(() => setTip(null), 90)
+          }
+          const keepBoardTip = () => window.clearTimeout(tipTimer.current)
           const cells = []
           for (const index of market.indices || []) {
             cells.push(
@@ -2142,7 +2226,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               ),
             )
           }
-          const leaders = (market.topBoards || []).slice(0, 2)
+          const leaders = (market.topBoards || []).slice(0, 12)
           cells.push(
             h(
               'div',
@@ -2197,24 +2281,65 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               ),
             )
           }
-          if (leaders.length) {
-            cells.push(
-              h(
+          const leadersRow = leaders.length
+            ? h(
                 'div',
-                { className: 'sw-mkt', key: 'leaders' },
-                h('span', { className: 'sw-mkt-label' }, t('market.leaders')),
-                ...leaders.map((board) =>
-                  h(
-                    'span',
-                    { className: 'sw-mkt-value', key: board.code },
-                    h('span', { style: { fontWeight: 500 } }, displayName(board.name)),
-                    h('span', { className: `sw-mkt-note ${toneOf(board.changePct)}` }, pct(board.changePct)),
+                { className: 'sw-leaders', key: 'leaders' },
+                h('span', { className: 'sw-leaders-label' }, t('market.leaders')),
+                h(
+                  'div',
+                  { className: 'sw-leaders-items' },
+                  ...leaders.map((board) =>
+                    h(
+                      'span',
+                      {
+                        className: 'sw-leader-chip',
+                        key: board.code,
+                        onMouseEnter: (event) => openBoardTip(event, board),
+                        onMouseLeave: closeBoardTip,
+                      },
+                      h('span', { className: 'sw-leader-name' }, displayName(board.name)),
+                      h('span', { className: `sw-leader-pct ${toneOf(board.changePct)}` }, pct(board.changePct)),
+                    ),
                   ),
                 ),
-              ),
-            )
-          }
-          return h('div', { className: 'sw-market' }, ...cells)
+              )
+            : null
+          const tipLayer =
+            tip === null
+              ? null
+              : h(
+                  'div',
+                  {
+                    className: 'sw-leader-tip',
+                    style: { left: `${tip.left}px`, top: `${tip.top}px` },
+                    onMouseEnter: keepBoardTip,
+                    onMouseLeave: closeBoardTip,
+                  },
+                  h(
+                    'div',
+                    { className: 'sw-leader-tip-head' },
+                    h('span', { className: 'sw-leader-tip-name' }, tip.name),
+                    h('span', { className: 'sw-leader-tip-hint' }, t('market.tipLead')),
+                  ),
+                  tip.items === null
+                    ? h('div', { className: 'sw-leader-tip-empty' }, t('app.loading'))
+                    : tip.items.length === 0
+                      ? h('div', { className: 'sw-leader-tip-empty' }, t('market.tipEmpty'))
+                      : h(
+                          'div',
+                          { className: 'sw-leader-tip-list' },
+                          ...tip.items.map((item) =>
+                            h(
+                              'div',
+                              { className: 'sw-leader-tip-row', key: item.code },
+                              h('span', { className: 'sw-leader-tip-code' }, item.name || item.code),
+                              h('span', { className: `sw-leader-tip-pct ${toneOf(item.changePct)}` }, pct(item.changePct)),
+                            ),
+                          ),
+                        ),
+                )
+          return h('div', { className: 'sw-market-block', ref: blockRef }, h('div', { className: 'sw-market' }, ...cells), leadersRow, tipLayer)
         }
 
         function AdviceHero(props) {
@@ -7739,7 +7864,15 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return `${n > 0 ? '+' : ''}${n.toFixed(digits)}%`
         }
 
+        function pickDayLabel(value) {
+          const text = String(value || '')
+          const match = text.match(/^\d{4}-(\d{2})-(\d{2})/)
+          return match ? `${match[1]}-${match[2]}` : text
+        }
+
         function pickNumber(value, digits = 0, suffix = '') {
+          // Number(null) === 0、Number('') === 0，直接转换会把「没有数据」显示成 0。
+          if (value === null || value === undefined || value === '') return '--'
           const n = Number(value)
           if (!Number.isFinite(n)) return '--'
           return `${n.toFixed(digits)}${suffix}`
@@ -7897,6 +8030,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               sectorTop: Number.isFinite(filter.sectorTop) ? filter.sectorTop : null,
               // 存的是 0~1，UI 用百分数，便于和「热度」的说法对齐
               sectorHeatMin: Number.isFinite(filter.sectorHeatMin) ? Math.round(filter.sectorHeatMin * 100) : null,
+              resonanceMin: Number.isFinite(filter.resonanceMin) ? filter.resonanceMin : null,
               net3Positive: filter.net3Positive === true,
               needProfit: filter.needProfit === true,
               conceptTop: filter.conceptTop === true,
@@ -7935,6 +8069,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [busy, setBusy] = useState('')
           const [error, setError] = useState('')
           const [notice, setNotice] = useState('')
+          // 手工刷新的结果就近显示在按钮右侧，不占用页面底部的通用提示位
+          const [refreshNote, setRefreshNote] = useState('')
+          const [refreshFailed, setRefreshFailed] = useState(false)
           const [items, setItems] = useState([])
           const [activeId, setActiveId] = useState('')
           const [detail, setDetail] = useState(null)
@@ -8085,7 +8222,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             if (!activeId || busy) return
             setBusy('refresh')
             setError('')
-            setNotice('')
+            setRefreshNote('')
+            setRefreshFailed(false)
             try {
               const res = await api(`/picks/batches/${activeId}/track`, {})
               const first = res && res.result && Array.isArray(res.result.batches) ? res.result.batches[0] : null
@@ -8096,15 +8234,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     : first.skipped === 'closed'
                       ? t('pick.refreshClosed')
                       : t('pick.refreshNoBar')
-                setNotice(text)
+                setRefreshNote(text)
               } else if (first) {
                 const extra = Number(first.appended) > 1 ? ` · 补记 ${first.appended} 天` : ''
-                setNotice(`${t('pick.refreshed')}${extra} · D+${first.days == null ? '' : first.days}`)
+                setRefreshNote(`${t('pick.refreshed')}${extra} · T+${first.days == null ? '' : first.days}`)
               }
               setDetail(await api(`/picks/batches/${activeId}`))
               await refreshList()
             } catch (err) {
-              setError(err && err.message ? err.message : String(err))
+              setRefreshNote(err && err.message ? err.message : String(err))
+              setRefreshFailed(true)
             } finally {
               setBusy('')
             }
@@ -8505,6 +8644,23 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('span', { className: 'sw-rule-unit' }, '%'),
                     ),
                   ),
+                  ruleField(
+                    t('pick.ruleResonance'),
+                    h('input', {
+                      type: 'number',
+                      min: '0',
+                      max: '4',
+                      value: ruleDraft.filter.resonanceMin === null ? '' : ruleDraft.filter.resonanceMin,
+                      placeholder: '关闭',
+                      onChange: (event) => {
+                        const parsed = Number(event.target.value)
+                        patchFilter(
+                          'resonanceMin',
+                          event.target.value === '' || !Number.isFinite(parsed) ? null : Math.round(parsed),
+                        )
+                      },
+                    }),
+                  ),
                 ),
                 h('div', { className: 'sw-rule-section' }, t('pick.ruleGates')),
                 h(
@@ -8736,7 +8892,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     { className: 'sw-cand-row' },
                     h('span', { className: 'sw-cand-label' }, t('pick.reasonModel')),
                     item.pitch
-                      ? h('span', { className: 'sw-cand-pitch' }, item.pitch)
+                      ? h(
+                          'span',
+                          { className: 'sw-cand-pitch' },
+                          item.pitchSource === 'rules'
+                            ? h('span', { className: 'sw-cand-pitch-tag' }, t('pick.pitchRules'))
+                            : null,
+                          item.pitch,
+                        )
                       : h('span', { className: 'sw-hint' }, t('pick.noPitch')),
                   )
                 : null,
@@ -8796,8 +8959,25 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   { className: 'sw-preview-head' },
                   h('b', {}, t('pick.previewTitle')),
                   h('span', { className: 'sw-hint' }, t('pick.previewHint')),
-                  preview.review && preview.review.status !== 'ok'
-                    ? h('span', { className: 'sw-hint' }, `模型复核：${preview.review.status}`)
+                  preview.review && preview.review.status === 'partial'
+                    ? h(
+                        'span',
+                        { className: 'sw-hint', title: preview.review.reason },
+                        t('pick.reviewPartial'),
+                      )
+                    : preview.review && preview.review.status !== 'ok'
+                      ? h(
+                          'span',
+                          { className: 'sw-hint', title: preview.review.reason },
+                          `${t('pick.reviewLabel')}${preview.review.status}`,
+                        )
+                      : null,
+                  (preview.warnings || []).length
+                    ? h(
+                        'span',
+                        { className: 'sw-hint sw-preview-warn', title: (preview.warnings || []).join('\n') },
+                        preview.warnings[0],
+                      )
                     : null,
                 ),
                 h('div', { className: 'sw-cand-list' }, ...preview.candidates.map(renderCandidate)),
@@ -8832,7 +9012,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
           const screenView = h(
             'div',
-            { className: 'sw-col', style: { gap: '14px' } },
+            { className: 'sw-col sw-col-screen', style: { gap: '14px' } },
             h(
               'div',
               { className: 'sw-pick-row' },
@@ -8924,7 +9104,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h('div', { className: 'sw-pick-label' }, t('pick.options')),
               h(
                 'div',
-                { className: 'sw-col', style: { gap: '8px' } },
+                { className: 'sw-col sw-col-screen', style: { gap: '8px' } },
                 h(
                   'div',
                   { style: { display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' } },
@@ -9009,7 +9189,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     'data-active': activeId === item.id ? 'true' : 'false',
                     role: 'button',
                     tabIndex: 0,
-                    onClick: () => setActiveId(item.id),
+                    onClick: () => {
+                      setRefreshNote('')
+                      setRefreshFailed(false)
+                      setActiveId(item.id)
+                    },
                     onKeyDown: (event) => {
                       if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault()
@@ -9048,7 +9232,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     'div',
                     { className: 'sw-batch-sub' },
                     h('span', {}, `${item.memberCount} ${t('pick.members')}`),
-                    h('span', {}, item.status === 'tracking' ? `D+${item.days}` : t('pick.closed')),
+                    h('span', {}, item.status === 'tracking' ? `T+${item.days}` : t('pick.closed')),
                     Number(item.missingDays) > 0
                       ? h('span', { className: 'sw-miss' }, `缺 ${item.missingDays} 天`)
                       : null,
@@ -9092,13 +9276,20 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       },
                       busy === 'refresh' ? t('pick.refreshing') : t('pick.refresh'),
                     ),
-                    h('span', { className: 'sw-hint' }, batch.trigger === 'auto' ? '自动批次' : '手工批次'),
+                    refreshNote
+                      ? h(
+                          'span',
+                          { className: refreshFailed ? 'sw-error sw-refresh-note' : 'sw-hint sw-refresh-note', title: refreshNote },
+                          refreshNote,
+                        )
+                      : null,
+                    h('span', { className: 'sw-hint' }, batch.trigger === 'auto' ? t('pick.triggerAuto') : t('pick.triggerManual')),
                   ),
                   h(
                     'div',
                     { className: 'sw-metric-grid' },
                     h(PickMetric, { label: `${t('pick.pool')}`, value: pickNumber(batch.poolSize) }),
-                    h(PickMetric, { label: '门槛后', value: pickNumber(batch.candidateCount) }),
+                    h(PickMetric, { label: t('pick.afterGate'), value: pickNumber(batch.candidateCount) }),
                     h(PickMetric, { label: t('pick.members'), value: pickNumber((batch.members || []).length) }),
                     h(PickMetric, {
                       label: `T+${card ? card.days : 0} 超额`,
@@ -9109,12 +9300,26 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       value: pickNumber(card && card.current ? card.current.hitRate : null, 0, '%'),
                     }),
                     h(PickMetric, {
-                      label: t('pick.bench'),
-                      value: `${pickNumber(batch.bench && batch.bench.csi500 && batch.bench.csi500.at, 0)}`,
+                      // 两个基准都要露出来：只显示中证 500 时，超额 2000 那一列就无从对照
+                      label: t('pick.benchBoth'),
+                      value: `${pickNumber(batch.bench && batch.bench.csi500 && batch.bench.csi500.at, 0)} / ${pickNumber(
+                        batch.bench && batch.bench.cni2000 && batch.bench.cni2000.at,
+                        0,
+                      )}`,
                     }),
                   ),
                   batch.review && batch.review.status === 'degraded'
                     ? h('div', { className: 'sw-hint' }, `模型复核降级：${batch.review.reason || ''}`)
+                    : null,
+                  card && card.current && Number(card.current.missingBench) > 0
+                    ? h(
+                        'div',
+                        { className: 'sw-hint' },
+                        t('pick.missingBench').replace(
+                          '{count}',
+                          String(Number(card.current.missingBench)),
+                        ),
+                      )
                     : null,
                 ),
                 h(
@@ -9126,13 +9331,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     h(
                       'div',
                       { className: 'sw-pick-trow sw-pick-thead' },
-                      h('span', {}, '#'),
-                      h('span', {}, '标的'),
+                      h('span', {}, t('pick.colIndex')),
+                      h('span', {}, t('pick.colName')),
                       h('span', {}, t('pick.presetCol')),
-                      h('span', {}, '理由'),
+                      h('span', {}, t('pick.colReason')),
                       h('span', {}, t('pick.score')),
                       h('span', {}, t('pick.entry')),
-                      h('span', {}, t('pick.return')),
+                      // 收益是「截至哪一天」的收盘价，不写日期容易被当成实时值
+                      h('span', {}, card && card.current && card.current.d ? `${t('pick.return')} · ${pickDayLabel(card.current.d)}` : t('pick.return')),
                     ),
                     ...(batch.members || []).map((member, memberIndex) => {
                       const series = pickSeries(batch, member)

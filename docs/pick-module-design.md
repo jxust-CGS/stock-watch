@@ -1686,3 +1686,206 @@ P2（原生 checkbox、空态与骨架屏统一、任务行五个同权重按钮
 - `task.title`（子页签「定时任务」与页内标题）保持不变，仍指「定时任务」这一具体页面。
 - README 的页签清单、子页签说明、选股四子页同步改写。
 - 验收：`node --check` 通过；26 token / 372 类名全部有定义；预览截图 `.tmp/shot-tasklist-light.png`（定时任务 / 盯盘规则 / 智能体 / 输出模板 / 盯盘报告 / 运行历史）与 `.tmp/shot-pick-screen-light.png`（手工筛选 / 批次结果 / 选股规则 / 成绩盘点）。
+
+
+---
+
+## 53. 领涨概念独立成行（v1.8.1 · 2026-12-03）
+
+需求：首页行情条里的「领涨概念」由一格改为市场行情下方独立一行，尽量铺满、能显示更多。
+
+- 数据：`lib/sources.js` 的 `loadMarket()` 把 `sources.marketBoards(8)` 改为 `marketBoards(12)`，一次多取 4 个概念（接口实测返回 12 条：民爆概念、氦气概念、工业气体、熔盐储能…）。
+- 结构：`MarketStrip` 不再把领涨概念塞进 `.sw-market` 的格子，改为外层 `.sw-market-block` 包两层——`.sw-market`（指数与情绪格子）+ `.sw-leaders`（整行概念）。
+- 视觉：`.sw-leaders` 单行、`padding:7px 12px`、底部 1px 分隔；左侧 `.sw-leaders-label`（10px、字距 .06em、三级色）与行情条标签同款；右侧 `.sw-leaders-items` 为横向可滚动 flex，`gap:6px`，隐藏滚动条并加 `mask-image:linear-gradient(to right,#000 94%,transparent)` 渐隐提示还有更多；每项 `.sw-leader-chip` 是胶囊（`bg-base` + `border-l1` + 999 圆角），名称用二级色、涨跌用 `--sw-up/--sw-down`，`tabular-nums` 对齐。
+- 顺带：`.sw-mkt` 增加 `flex:1 1 0`，五个格子等宽（原先最后一格吃掉剩余空间，去掉领涨格后比例失衡）。
+- 验收：`node --check` 通过；`GET /state` 的 `market.topBoards` 为 12 条；预览页 `.tmp/make-pick.mjs` 同步十个芯片（含三个下跌）后截图 `.tmp/shot-pick-batches-{light,dark}.png`，单行平铺、右侧渐隐、深色对比正常。
+
+
+---
+
+## 54. 领涨概念悬停查看板块内领涨个股（v1.8.2 · 2026-12-03）
+
+- 交互：鼠标移到行情条下方的任一颗概念胶囊，浮层显示该板块涨幅前 6 的个股（名称 + 涨跌幅），移出即收；浮层本身可停留，方便看仔细并移入其中。
+- 服务端：新增 `GET /stock-watch/api/boards/constituents?code=BK1066&size=6`（在 `/search` 之前）——先走 `sources.peers(code, size)`（`clist?fs=b:<code>&fid=f3`），为空再回退到 `sources.rank({ fs: 'b:<code>', fid: 'f3' })`；结果按板块代码缓存 3 分钟（`boardConstituents` Map + `BOARD_CACHE_MS`），代码不合法返回 409。
+  之所以加回退：本机 `peers` 直接调 `clist` 对 `b:BKxxxx` 经常返回空（与 push2 连接抖动一致），而 `rank` 那条链路带重试与兜底，实测可用——民爆概念返回 新余国科 +12.46%、江南化工 +10.06%、易普力 +10.06%…；氦气概念 中船特气 +20.00%、华特气体 +15.73%…
+- 前端：`MarketStrip` 增加 `tip` 状态、`blockRef` 与 `boardPeerCache`（模块级，5 分钟）；`openBoardTip(event, board)` 用 `getBoundingClientRect()` 计算相对 `.sw-market-block` 的位置（左边界夹在 8px 内，避免溢出），首次悬停发请求、命中缓存直接用；`closeBoardTip` 延迟 90ms 关闭，浮层自身 `onMouseEnter` 取消关闭，形成「移入浮层不消失」。
+- 样式：`.sw-market-block{position:relative}` 作为定位上下文；`.sw-leader-tip` 宽 236px、`bg-layer-3`、`border-l2`、阴影，头部「板块名 + 领涨个股」，列表行名称与涨跌幅两端对齐、`tabular-nums`；加载中显示「加载中…」、无数据显示「暂无成分股数据」。
+- 细节：去掉胶囊的原生 `title`（避免与浮层重复出现两个提示）。
+- 验收：`node --check` 两个文件通过；接口实测三个板块各返回 6 条；token 26 个全有定义、类名 388 used / 424 defined；预览页 `.tmp/make-pick.mjs` 植入浮层样例后截图 `.tmp/shot-pick-screen-{light,dark}.png`。
+
+
+---
+
+## 53. 业务口径修正 B1–B5（v1.8.0 · 2026-12-03）
+
+审查发现五处会算错账、或让用户误判的地方，本轮全部修掉：
+
+### B1 空批次不再占用当天自动名额
+- 原来：自动批次只要跑过就写 `lastRunDay`，0 只入选也会让 16:00 / 17:30 的兜底时段被跳过。
+- 现在：`saveBatch` 仅在 `trigger === 'auto' && members.length > 0` 时落笔；`runPicks` 在自动路径 0 只时不落库，返回 `{ batch: null, empty: true, warnings }`；任务 `run()` 对应返回静默「本批 0 只入选（原因），稍后时段会重试」。
+
+### B2 多规则命中不再只记一条
+- 原来：同一只票命中多条规则时按分数只留一条，宽规则会系统性抢走窄规则的样本。
+- 现在：主归因仍取最高分，但 `presetIds`/`presetNames` 记录全部命中规则；`computeScorecard().byPreset` 按每只票的全部命中规则各计一次 `members`，并各自累计 `samples/judged/hit/hitRate`；`perf()` 也改为累加每规则自己的 `judged/hit`（此前是整批口径，等于每条规则都拿整批命中率）。
+- 实测：2 只票（浙大网新 `行业轮动+强势突破`、西安饮食 `资金流入+行业轮动`）→ `byPreset` 出现 3 条规则，行业轮动计 2 只。
+
+### B3 精筛名额按规则分配
+- 原来：`max(60, limit*4)` 全局按分数排序，池子大的规则独占名额，7 条规则同跑时「板块动量轮动」恒为 0。
+- 现在：`ENRICH_MIN_PER_PRESET = 8`，每条规则先拿 `max(8, 预算/规则数)`，剩余按全局分补满；同一只票按代码分组只拉一次行情/概念，结果回填给同代码的其它规则候选。
+
+### B4 预览结果有保质期，建仓价取确认时的现价
+- 原来：预览只存在内存、按数量淘汰；确认时用**筛选那一刻的价**当建仓价，放久了这段时间的涨跌会被算成收益。
+- 现在：`PREVIEW_TTL_MS = 30 * 60_000`，写入时清理过期项，`confirmPicks` 命中过期直接报「选股结果已超过 30 分钟，为避免用过期价格建仓，请重新筛选」；确认时用 `sources.quotes()` 重新取现价作为 `entryPrice`，筛选价存为 `screenPrice`（`screenChangePct` 同理），取不到现价才回退筛选价。
+- 实测：确认接口返回的成员同时带 `screenPrice` 与 `entryPrice`；同一 token 二次确认返回 409「选股结果已过期，请重新筛选」。
+
+### B5 基准缺失的样本不再算「没跑赢」
+- 原来：`statsOf()` 只在 `c500` 有效时判命中，缺基准时 `judged` 有值而 `hit` 不增 → 命中率被拉低，且与「真跑输」无法区分。
+- 现在：`judged` 只统计基准有效的样本，缺基准的记入 `missingBench`，命中率为 `null` 时前端显示 `--`；评分公式对 `hitRate === null` 做了 NaN 保护；详情页在 `missingBench > 0` 时提示「基准缺失 N 只，已从命中率分母中剔除」。
+- 附带修掉 `pickNumber()` 把 `null` 显示成 0 的问题（`Number(null) === 0`）。
+
+### 验收
+- 新增 `.tmp/test-bench.mjs` 4 项：基准正常时 `judged 2 / hit 1 / hitRate 50`、基准缺失时 `judged 0 / hitRate null / missingBench 2`、评分不为 NaN、多规则归属两条都计数。
+- 全量回归：`test-picks`/`test-preview`/`test-rules`/`test-sector`/`test-conflicts`/`test-template-types`/`test-track-guard` 全过；`validate-tokens` 26 token 全有定义；`audit-classes` 388 used / 424 defined。
+
+
+---
+
+## 54. 显示口径修正 D1/D2/D3/D5（v1.8.1 · 2026-12-03）
+
+### D1 批次卡的「D+n」与「超额」不再混用两种口径
+- 原来：批次卡写 `D+6`（建仓至今），旁边的超额取的却是固定窗口 `windows[5].excess`；详情页用的是 `current`。同一个词在两处指不同东西。
+- 现在：`summaryOf()` 的 `excess/excess2000/hitRate` 一律取 `card.current`，固定窗口另存 `windowExcess`；批次卡的标签从 `D+n` 改为 `T+n`，与详情页的「T+N 超额」统一。
+
+### D2 基准点位同时显示两个
+- 原来：只显示中证 500 的建仓点位（如 7020），但详情里有「超额(2000)」一列，无处对照。
+- 现在：指标卡改为「基准 500 / 2000」，值为 `7020 / 8196`。
+
+### D3 界面文案走 i18n
+- 补上此前硬编码的中文：`pick.triggerAuto`（自动批次）/ `pick.triggerManual`（手工批次）/ `pick.afterGate`（门槛后）/ `pick.colIndex`、`pick.colName`、`pick.colReason`（表头 # 标的 理由），中英各一份。
+
+### D5 收益列标注数据日期
+- 原来：表头只写「收益」，看不出是实时价还是某日收盘价。
+- 现在：表头渲染为「收益 · 12-03」，日期取 `card.current.d`（最近一个跟踪点的日期），无数据时退回纯「收益」。
+
+### 未执行
+- D4（任务卡把「已启用」做成切换按钮）按用户要求保留现状。
+
+### 验收
+- 新增 `.tmp/test-summary.mjs`：构造 3 天批次，断言 `summary.excess === scorecard.current.excess`、`summary.windowExcess === windows[5].excess`、`hitRate` 同源；实测 `current 4.5` / `windows[5] null` / `summary 4.5`。
+- `node --check` client/picks 通过；预览页同步后截图 `.tmp/shot-pick-batches-{light,dark}.png`，可见 `T+3`、`基准 500 / 2000 → 7020 / 8196`、`收益 · 12-03`。
+
+
+---
+
+## 55. 手工刷新的结果就近显示（v1.8.2 · 2026-12-03）
+
+- 问题：批次详情点「刷新」后，结果写进面板底部的通用提示位（`.sw-task-body` 末尾的 `notice`），离按钮很远，容易以为没反应。
+- 改法：新增 `refreshNote` / `refreshFailed` 两个 state（`client.js` 的 PickPanel 内），`refreshBatch()` 只写这两个，不再写 `notice`：
+  - 成功：按钮右侧显示「已刷新 · 补记 N 天 · T+4」；
+  - 跳过：`already-tracked` / `no-new-bar` / `closed` 分别显示对应文案；
+  - 失败：同一位置用 `.sw-error` 显示错误文本，不再抛到页面底部。
+- 样式：新增 `.sw-pick-card-head .sw-refresh-note{margin-left:0;max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`。卡片头原有的 `.sw-pick-card-head .sw-hint{margin-left:auto}` 会让第一个 hint 抢走弹性间距、把按钮挤到中间；给提示单独去掉 auto 后，顺序变成「标题 / 评级徽标 / 刷新按钮 / 结果 / 自动批次」，结果紧贴按钮。过长的错误文本用 `title` 兜底。
+- 切换批次时清空（`onClick` 里先 `setRefreshNote('')`），避免把上一批的结果带到下一批。
+- 顺带把提示里的 `D+` 改成 `T+`，与 D1 的口径一致。
+- 验收：`node --check` 通过；26 token 全有定义；类名 388 used / 425 defined；预览页标注 `sw-refresh-note` 后截图 `.tmp/shot-pick-batches-{light,dark}.png`（`.tmp/make-pick.mjs` 新增 `NO_TIP=1` 环境变量，用于隐藏常驻的板块浮层以便看清头部）。
+
+
+---
+
+## 56. 新增规则「热门概念共振」（v1.9.0 · 2026-12-04）
+
+### 56.1 规则口径
+- 门槛：涨幅 1%~8%、换手 2%~20%、量比 ≥ 1.1、振幅 ≤ 12%、成交额 ≥ 0.8 亿，**同时属于 ≥ 2 个当日热门概念**。
+- 权重：趋势 0.25 / 量价 0.35 / 资金 0.40；持有期 3~5 日，评分窗口 5 日。
+- 「热门」沿用既有口径：概念榜（`m:90+t:3`）按 `0.65 × 涨幅分位 + 0.35 × 上涨家数占比` 算热度，`heat ≥ 0.85` 记为热门概念。
+
+### 56.2 实现
+- `lib/screen.js`：
+  - `attachConcepts()` 在原有 `conceptBonus` 之外，新增 `hotConcepts / hotCount / hotStrength`（命中的热门概念列表、个数、当日涨幅之和），并把 `conceptsKnown` 定为 `concepts.length > 0`；
+  - 新增门槛 id `conceptResonance`（label「概念共振不足」）；
+  - 打分后过滤：只对 `conceptAvailable`（概念榜有数据）且 `item.conceptsKnown`（个股概念归属拿到了）的票判门槛，不满足则计入 `conceptDropped.resonance` 并剔除；
+  - `reasonList()` 增加共振分支：「同时属于 N 个热门概念：A、B」+「「A」当日 X%」+ 量比。
+- `lib/presets.js`：新增 preset `resonance`（order 8），`filter.resonanceMin: 2`；`FILTER_NUMBERS` 增加 `resonanceMin: [1,4]`（取整），`describeConditions`/`describePreset` 输出「同时属于 ≥ 2 个当日热门概念」「概念共振 ≥2」。
+- `client.js`：规则编辑器新增「热门概念共振数」输入（空 = 关闭），i18n `pick.ruleResonance`（中/英）；`draftFromRule` 带上 `resonanceMin`。
+- `candidateView` 增加 `hotCount / hotStrength / hotConcepts`，便于前端与复盘解释。
+
+### 56.3 两道 fail-open（关键）
+概念数据是最容易抖动的一环，所以这条规则做了两级兜底：
+1. **概念榜拿不到** → `conceptAvailable = false`，整条门槛跳过；
+2. **个股概念归属拿丢**（`sources.boards()` 抛错或返回空 —— A 股个股至少挂 1 个概念板块，空数组基本等于上游失败）→ 该票不计入「不共振」，跳过门槛并计入 `conceptDropped.resonanceUnknown`，结果里给出提示：「N 只候选的板块归属没取到，共振门槛对它们已跳过（概念接口异常时该规则会退化为量价筛选）」。
+`attachConcepts()` 也从「抛错中断整轮」改为 try/catch 后按未知处理。
+
+### 56.4 验收
+- `.tmp/test-resonance.mjs`（新增）10 项全 PASS：预设注册、默认 `resonanceMin = 2`、双热门票通过、单热门与冷门概念票被剔、无概念数据的票 fail-open 通过、候选带 `hotCount = 2`、理由含「同时属于 2 个热门概念」与最热概念名、告警说明剔除数量、`resonanceMin = 1` 时单热门也通过。
+- 回归：`test-picks`/`test-preview`/`test-rules`(24)/`test-sector`(17)/`test-conflicts`(9)/`test-template-types`(9)/`test-summary` 全过；`node --check` 三文件通过；token 26 个全有定义。
+- 真实环境探针（`.tmp/probe-resonance.mjs`，走插件自己的 `sources`）：东财 clist 当时不可用、已切新浪兜底，候选池 2518 → 门槛后 **73 只**，说明阈值在当前行情下不过严；`POST /picks/screen` 只跑该规则返回 10 个候选，并如实给出「60 只候选没有同时落在足够多的热门概念里」「N 只候选概念归属没取到」两类告警。
+- 接口：`GET /picks/rules` 返回 8 条，`resonance v1` 自动补种（既有 7 条版本号不受影响）；`pick-screen` 任务的规则多选自动多出这一项。
+
+### 56.5 已知限制
+- 只取个股的前 3 个概念板块（`slice(0, 3)`），命中 4 个以上热门概念的票只按 3 个计数；
+- 概念榜与个股概念都依赖东财，限流时规则会退化为量价筛选（有告警，不会静默）。
+
+
+---
+
+## 57. 筛选结果无法滚动（v1.9.1 · 2026-12-04）
+
+### 57.1 现象与根因
+手工筛选后「筛选结果」卡片只能露出第一两只，滚不到底，也点不到「确认跟踪」。
+
+根因是滚动容器套了一个裁剪容器：
+- `.sw-pick{overflow-y:auto}` 是页签的滚动容器；
+- 但 `screenView` 的根节点用的是 `.sw-col`，而 `.sw-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}` 是为「自选页左右两栏」设计的裁剪容器。
+- 于是内层列被 flex 约束成可视高度、并把自己的溢出裁掉；外层 `.sw-pick` 的 `scrollHeight` 只算到这个被约束的盒子，**裁剪掉的部分根本不在滚动范围内**，所以滚到底也看不到结果区下半部分。
+
+### 57.2 修法
+- 新增修饰类 `.sw-col-screen{overflow:visible;flex:none}`，让这一列按内容自然生长、不再裁剪，滚动交给外层 `.sw-pick`；
+- `screenView` 根节点与「选项」子列都改用 `sw-col sw-col-screen`（选项列同样会随规则数量变高）；
+- `.sw-pick` 增加 `scrollbar-width:thin`，滚动位置更明显。
+
+### 57.3 验证
+- 新增最小复现页 `.tmp/make-preview-scroll.mjs`：把真实插件 CSS + 真实主题套在「`.sw-pick` 限高 420px → `.sw-col` → 结果卡片（10 只候选）」的链路上，加载后执行 `pick.scrollTop = pick.scrollHeight`，分别渲染「不带修饰类」与「带修饰类」两版。
+- 修复前（不加 `sw-col-screen`）：滚到「底」仍只有筛选结果标题 + 第一只候选，确认条完全不可达；
+- 修复后：滚到底能看到最后几只候选与「已选 3 / 10 · 重新筛选 · 确认跟踪 (3)」。
+- 截图 `.tmp/shot-scroll-broken.png` / `.tmp/shot-scroll-fixed.png`（1120×460，2 倍图）。
+- `node --check` 通过；token 26 个全有定义；类名 389 used / 426 defined。
+
+
+---
+
+## 58. 「同样规则结果差异大 / 没有推荐理由」定位与修复（v1.9.2 · 2026-12-04）
+
+### 58.1 三个现象与真因
+
+| 现象 | 真因 |
+| --- | --- |
+| 两次结果几乎完全不同 | 东方财富 `clist` 当天间歇性 `fetch failed`，`sources.rank()` 首次失败就切新浪兜底；新浪返回的 `hs_a/cyb/kcb` 只覆盖约 2900 只、且 `量比/主力资金/60 日涨幅` 为空 → 候选池与打分基数整体换了一套。同一轮里不同市场还可能分别命中不同源（东财 + 新浪混池），字段完整度不一致 |
+| 第一次点「开始筛选」直接找不到 | 用户当时只勾了「热门概念共振」一条规则，且开着「只看热门概念」：当日热门概念与候选池不重合 → 概念门槛把结果清空，接口 409 |
+| 筛选结果没有「推荐」一行 | 模型复核返回的 keep 数量低于 `minKeep`（`ceil(limit*0.6)`）时被判 `degraded`，而旧代码把 `review.keep` 整个丢弃（连同已经写好的 pitch），前端自然一片空白 |
+
+### 58.2 修复
+
+1. **话术不再随降级丢失**
+   - `llmReview()` 在 keep 不足时返回 `status: 'partial'` 并保留 `keep`（含 `reason`/`pitch`）；
+   - `runScreen()` 的 `keepMap/dropMap` 不再区分状态，只要有 keep 就合并；
+   - 新增 `buildFallbackPitch(item, preset)`：模型没给话术时，用当日涨幅、量比、主力净占比、换手、所属概念拼一句人话，保证「推荐」永远不为空；候选带 `pitchSource: 'model' | 'rules'`，前端用「规则生成」小标签标明来源，避免把规则文案误当模型观点。
+2. **东财重试**：`sources.rank()` 改为连续 3 次尝试（0 / 400 / 900ms 退避），三次都失败才降级新浪，成功时 note 记「第 N 次重试成功」。
+3. **混源告警**：`buildUniverse()` 记录本轮实际用到的行情源，出现两种以上时追加告警「候选池混合了多个行情源…结果可能与其它批次不可比」，并在筛选结果头部直接显示第一条告警（可悬停看全文）。
+4. **「只看热门概念」自动放宽**：概念门槛把结果清空时不再直接 409，而是重新按规则分数收一遍并告警「已自动放宽该选项」；若放宽后仍为空（例如共振数要求太高），给出更准确的提示「N 只候选没有同时命中足够多的热门概念，可降低共振数或关闭该选项」。
+5. **复核状态可见**：结果头部显示「模型复核：保守 / 降级」，悬停看原因；`partial` 时按模型保留的少数标的执行（不再退回 top-N）。
+
+### 58.3 实测对比（同一份设置，连跑两次）
+
+| 指标 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 两次候选重合 | 1 / 16 | 6 / 16 |
+| 候选缺「推荐」话术 | 16 / 16 | 0 / 16 |
+| 复核状态 | 两次均 degraded | 一次 ok、一次 degraded（仍能出话术） |
+| 空结果 | 直接 409 | 先自动放宽，仍空才 409，且说明是哪条门槛 |
+
+剩余差异无法在今天的上游状态下消除：截图里的运行显示「东方财富排行榜不可用 → 新浪兜底」与「第 2/3 次重试成功」同时出现，说明候选池仍是混源的。等东财 `clist` 恢复后，两次结果应基本一致。
+
+### 58.4 使用建议
+- 若只想看当日最好的一批，把「热门概念共振」的共振数临时调到 1；
+- 或者在设置里关闭「只看热门概念」再跑；
+- 盘后（15:30 之后）数据稳定，结果可复现性最好。

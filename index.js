@@ -300,6 +300,16 @@ export function apply(ctx) {
         templateId: params.templateId,
       })
       const batch = result.batch
+      if (!batch) {
+        // Nothing picked: keep the day's slot open and stay quiet instead of
+        // reporting an empty batch; the later fallback slots will retry.
+        const reason = (result.warnings || [])[0] || ''
+        return {
+          quiet: true,
+          title: '盘后选股',
+          summary: reason ? `本批 0 只入选（${reason}），稍后时段会重试` : '本批 0 只入选，稍后时段会重试',
+        }
+      }
       // 报告在 saveBatch 里按任务绑定的模板渲染并挂在批次上，这里只取回来交给任务引擎
       const report = batch.report || {}
       return {
@@ -944,12 +954,31 @@ export function apply(ctx) {
   }
 
   /** Screen only: nothing is persisted, the caller decides what to keep. */
+  // 空结果的原因可能有多个（数据源兜底、概念门槛、行情降级），优先把「真正
+  // 把票筛没了」的那条摆到前面，而不是笼统地报第一条数据源告警。
+  function pickEmptyReason(warnings) {
+    const list = (warnings || []).filter(Boolean)
+    const key = list.find((item) => /只看热门概念|剔除|板块榜不可用|没有标的|放宽/.test(item))
+    return key || list[0] || '可放宽规则或稍后重试'
+  }
+
+  // 预览结果的存活时间：超过它就不再允许确认跟踪。
+  const PREVIEW_TTL_MS = 30 * 60_000
+
   async function previewPicks(params = {}) {
     if (pickRun) throw new Error('已有选股任务在运行，请稍候再试')
     pickRun = (async () => {
       const { selection, result, market, started } = await screenNow(params)
+      if (!(result.candidates || []).length) {
+        throw new Error(`本次没有可跟踪的标的：${pickEmptyReason(result.warnings)}`)
+      }
       const token = `pv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
-      pickPreviews.set(token, { token, at: Date.now(), selection, result, market })
+      const now = Date.now()
+      // 预览只保留 30 分钟：筛选价离真实成交价越远，跟踪收益越失真。
+      for (const [key, entry] of pickPreviews) {
+        if (now - (entry.at || 0) > PREVIEW_TTL_MS) pickPreviews.delete(key)
+      }
+      pickPreviews.set(token, { token, at: now, selection, result, market })
       while (pickPreviews.size > 4) pickPreviews.delete(pickPreviews.keys().next().value)
       return {
         token,
@@ -1003,6 +1032,9 @@ export function apply(ctx) {
       ...member,
       rank: index + 1,
       presetName: presetNames.get(member.presetId) || member.presetId,
+      presetNames: (member.presetIds || [member.presetId]).map(
+        (id) => presetNames.get(id) || id,
+      ),
       presetVersion: presetVersions.get(member.presetId) ?? null,
       isNew: !seen.has(member.code),
     }))
@@ -1050,9 +1082,10 @@ export function apply(ctx) {
     attachPickReport(batch, templateId)
     await pickStore.saveBatch(batch).catch(() => null)
     await pickStore.prune().catch(() => {})
-    // Only the scheduled run consumes the day's slot; a manual click must not
-    // stop tonight's automatic batch from being generated.
-    if (trigger === 'auto') {
+    // Only a scheduled run that actually picked something consumes the day's
+    // slot: an empty batch must stay retryable by the later fallback slots,
+    // and a manual click must never block tonight's automatic batch.
+    if (trigger === 'auto' && enriched.length > 0) {
       picksSettings().lastRunDay = tradeDate
       persist()
     }
@@ -1063,10 +1096,24 @@ export function apply(ctx) {
   async function confirmPicks({ token, codes, push = false } = {}) {
     const preview = pickPreviews.get(token)
     if (!preview) throw new Error('选股结果已过期，请重新筛选')
+    if (Date.now() - (preview.at || 0) > PREVIEW_TTL_MS) {
+      pickPreviews.delete(token)
+      throw new Error('选股结果已超过 30 分钟，为避免用过期价格建仓，请重新筛选')
+    }
     const wanted = new Set((Array.isArray(codes) ? codes : []).map((code) => String(code)))
     const chosen = (preview.result.candidates || []).filter((item) => wanted.has(item.code))
     if (!chosen.length) throw new Error('请至少选择一只股票')
     const { selection, result, market } = preview
+    // 建仓价必须取「确认这一刻」的现价：预览可能已经放了一会儿，用筛选价会把
+    // 中间这段涨跌算成用户的收益。拉不到现价时才退回筛选价。
+    const quoteResult = await sources
+      .quotes(chosen.map((item) => ({ code: item.code, secid: item.secid, kind: 'astock' })))
+      .catch(() => null)
+    const quoted = quoteResult?.quotes instanceof Map ? quoteResult.quotes : new Map()
+    const priceOf = (item) => {
+      const quote = quoted.get(item.code)
+      return Number.isFinite(quote?.price) && quote.price > 0 ? quote.price : null
+    }
     const members = chosen.map((item) => ({
       code: item.code,
       secid: item.secid,
@@ -1075,10 +1122,15 @@ export function apply(ctx) {
       market: item.market,
       industry: item.industry,
       presetId: item.presetId,
+      presetIds: item.presetIds || [item.presetId],
+      presetNames: item.presetNames || [],
       rank: item.rank,
       score: item.score,
-      entryPrice: item.price,
-      entryChangePct: item.changePct,
+      // 筛选时的价格留档，便于核对「筛选价 → 确认价」的偏离。
+      screenPrice: item.price,
+      screenChangePct: item.changePct,
+      entryPrice: priceOf(item) ?? item.price,
+      entryChangePct: quoted.get(item.code)?.changePct ?? item.changePct,
       entryAt: Date.now(),
       factors: item.factors,
       partial: item.partial,
@@ -1089,7 +1141,7 @@ export function apply(ctx) {
       llmReason: item.llmReason,
       status: 'tracking',
     }))
-    const batch = await saveBatch({ selection, result, market, members, trigger: 'manual', templateId: params.templateId })
+    const batch = await saveBatch({ selection, result, market, members, trigger: 'manual', templateId: picksSettings().templateId })
     pickPreviews.delete(token)
     const fresh = batch.members.filter((member) => member.isNew)
     if (push && fresh.length) {
@@ -1104,6 +1156,17 @@ export function apply(ctx) {
 
     pickRun = (async () => {
       const { selection, result, market, started } = await screenNow(params)
+      if (trigger === 'auto' && !(result.members || []).length) {
+        // Nothing passed the gates: keep the day free so the 16:00 / 17:30
+        // fallback slots can retry instead of locking the schedule out.
+        return {
+          batch: null,
+          summary: null,
+          empty: true,
+          warnings: result.warnings || [],
+          elapsedMs: Date.now() - started,
+        }
+      }
       const batch = await saveBatch({ selection, result, market, members: result.members, trigger, templateId: params.templateId })
       const fresh = batch.members.filter((member) => member.isNew)
       if (fresh.length && params.push === true) {
@@ -2240,6 +2303,9 @@ export function apply(ctx) {
   /* HTTP surface                                                      */
   /* ---------------------------------------------------------------- */
 
+  const boardConstituents = new Map()
+  const BOARD_CACHE_MS = 3 * 60_000
+
   async function handleAPI(request, response) {
     if (!isLoopback(request) || request.headers['x-stock-watch'] !== '1') {
       sendJSON(response, 403, { ok: false, error: '仅允许本机页面访问' })
@@ -2280,6 +2346,31 @@ export function apply(ctx) {
       if (route === '/state' && request.method === 'GET') {
         await refreshQuotes()
         sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/boards/constituents' && request.method === 'GET') {
+        const code = String(url.searchParams.get('code') || '').trim()
+        const size = Math.max(3, Math.min(12, Number(url.searchParams.get('size')) || 6))
+        if (!/^[A-Za-z0-9]{2,12}$/.test(code)) {
+          sendJSON(response, 409, { ok: false, error: '板块代码无效' })
+          return
+        }
+        const cached = boardConstituents.get(code)
+        if (cached && Date.now() - cached.at < BOARD_CACHE_MS) {
+          sendJSON(response, 200, { ok: true, data: { code, items: cached.items, cached: true } })
+          return
+        }
+        const pick = (rows) =>
+          (Array.isArray(rows) ? rows : [])
+            .slice(0, size)
+            .map((row) => ({ code: row.code, name: row.name, price: row.price, changePct: row.changePct }))
+        let items = pick(await sources.peers(code, size).catch(() => []))
+        if (!items.length) {
+          const fallback = await sources.rank({ fs: `b:${code}`, fid: 'f3', size }).catch(() => null)
+          items = pick(fallback?.rows || [])
+        }
+        if (items.length) boardConstituents.set(code, { at: Date.now(), items })
+        sendJSON(response, 200, { ok: true, data: { code, items, cached: false } })
         return
       }
       if (route === '/search' && request.method === 'GET') {
