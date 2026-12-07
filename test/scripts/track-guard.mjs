@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-const store = await import('file:///E:/harnessWorkSpace/default/stock-watch/lib/picks.js')
+const store = await import('../../lib/picks.js')
 
 const { createPickStore, batchId, computeScorecard, TRACK_DAYS } = store
 const dir = path.join(os.tmpdir(), `pick-no-new-bar-${Date.now()}`)

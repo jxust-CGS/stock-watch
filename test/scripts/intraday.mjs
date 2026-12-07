@@ -1,5 +1,6 @@
+import os from 'node:os'
 import path from 'node:path'
-process.env.DSH_HOME = path.join('E:/harnessWorkSpace/default/.tmp/dsh-test-home')
+process.env.DSH_HOME = path.join(os.tmpdir(), `dsh-test-home-${process.pid}`)
 
 const { createIntradayType } = await import('../../lib/intraday.js')
 const { createTaskEngine } = await import('../../lib/tasks.js')

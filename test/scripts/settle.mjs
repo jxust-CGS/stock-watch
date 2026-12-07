@@ -1,6 +1,6 @@
-﻿import os from 'node:os'
+import os from 'node:os'
 import path from 'node:path'
-const { createPickStore, batchId, computeScorecard, missingDaysOf } = await import('file:///E:/harnessWorkSpace/default/stock-watch/lib/picks.js')
+const { createPickStore, batchId, computeScorecard, missingDaysOf } = await import('../../lib/picks.js')
 
 /* --- same-day settlement of an intraday batch ------------------------- */
 const dir2 = path.join(os.tmpdir(), `pick-settle-${Date.now()}`)

@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 const { createPickStore, batchId, computeScorecard, missingDaysOf, completedTradingDate } = await import(
-  'file:///E:/harnessWorkSpace/default/stock-watch/lib/picks.js'
+  '../../lib/picks.js'
 )
 
 console.log('completedTradingDate(now):', completedTradingDate(new Date()))
