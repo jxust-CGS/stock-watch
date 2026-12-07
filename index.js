@@ -59,7 +59,7 @@ import { isLoopback, readBody, sendJSON } from './lib/http.js'
 export const inject = ['webServer']
 
 const API_PREFIX = '/stock-watch/api'
-const MAX_STOCKS = 50
+const MAX_STOCKS = 200
 const KLINE_TTL = 20 * 60_000
 const BOARD_TTL = 20 * 60_000
 const NEWS_TTL = 60 * 60_000
