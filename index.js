@@ -782,20 +782,26 @@ export function apply(ctx) {
   /* Pick module                                                       */
   /* ---------------------------------------------------------------- */
 
-  const PICK_DEFAULTS = {
-    auto: true,
-    conceptOnly: false,
-    excludeBearish: true,
-    limit: DEFAULT_LIMIT,
-    markets: MARKETS.map((item) => item.id),
-    presetIds: PRESETS.map((item) => item.id),
-    templateId: 'ot-pick',
-    lastRunDay: '',
-    lastTrackDay: '',
+  // 用函数而不是 const：ensureDefaultTasks() 在 apply() 里先于本段执行，
+  // 首次安装时 state.settings.picks 还不存在，会走到默认值分支——
+  // 若这里用 const 声明就会踩 TDZ（ReferenceError: Cannot access
+  // 'PICK_DEFAULTS' before initialization），整个插件启动失败。
+  function pickDefaults() {
+    return {
+      auto: true,
+      conceptOnly: false,
+      excludeBearish: true,
+      limit: DEFAULT_LIMIT,
+      markets: MARKETS.map((item) => item.id),
+      presetIds: PRESETS.map((item) => item.id),
+      templateId: 'ot-pick',
+      lastRunDay: '',
+      lastTrackDay: '',
+    }
   }
 
   function picksSettings() {
-    if (!state.settings.picks) state.settings.picks = { ...PICK_DEFAULTS }
+    if (!state.settings.picks) state.settings.picks = pickDefaults()
     return state.settings.picks
   }
 
@@ -2710,6 +2716,11 @@ export function apply(ctx) {
               ok: false,
               error: '收盘后才能刷新：现在记录会用到盘中价，且当天不会再自动更新',
             })
+            return
+          }
+          // 批次不存在时不能回 200：前端会以为刷新成功（实际什么都没记）
+          if (!(await pickStore.readBatch(id))) {
+            sendJSON(response, 404, { ok: false, error: '批次不存在' })
             return
           }
           try {
