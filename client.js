@@ -677,6 +677,21 @@ window.__ModuleLoader__.load({
       'settings.visionOk': '视觉桥可用',
       'settings.visionMissing': '视觉桥不可用（未配置 modlens 引擎）',
       'settings.visionHint': '图片导入依赖 modlens；在 DSH 插件设置里配置 Gemini 或 OpenAI 兼容视觉模型后可用。',
+      'backup.title': '备份与恢复',
+      'backup.hint': '状态文件每天自动备份一份，批量写入前再留一份，最多保留 14 份；恢复会覆盖当前自选、任务与设置。',
+      'backup.create': '立即备份',
+      'backup.refresh': '刷新',
+      'backup.restore': '恢复',
+      'backup.empty': '还没有备份。',
+      'backup.created': '已创建备份',
+      'backup.restored': '已恢复：{stocks} 只自选、{tasks} 个任务',
+      'backup.restoreConfirm1': '确定要恢复到备份「{name}」吗？当前状态会先自动备份。',
+      'backup.restoreConfirm2': '恢复会覆盖当前自选、任务与设置，确定继续？',
+      'backup.reason.daily': '每日',
+      'backup.reason.batch': '写入前',
+      'backup.reason.manual': '手动',
+      'backup.reason.before-restore': '恢复前',
+      'backup.reason.auto': '自动',
       'sources.hint': '主源失败会自动切到备用源；连续失败会短暂熔断。',
       'settings.invalid': 'cron 表达式无效',
       'notice.added': '已添加，正在扫描…',
@@ -690,6 +705,8 @@ window.__ModuleLoader__.load({
       'app.deepScanHint': '清空 K 线/概念/同类/新闻缓存后重新扫描',
       'app.latestRefresh': '最新刷新',
       'footer.updated': '更新于',
+      'detail.lateQuote': '延时',
+      'detail.fallbackSource': '主数据源不可用，当前为腾讯兜底行情',
       'footer.stocks': '股票',
       'nav.hint': '自选个股与操作建议',
     }
@@ -1356,6 +1373,21 @@ window.__ModuleLoader__.load({
       'settings.visionOk': 'Vision bridge available',
       'settings.visionMissing': 'Vision bridge unavailable (modlens engine not configured)',
       'settings.visionHint': 'Image import needs modlens; configure a Gemini or OpenAI-compatible vision model in the DSH plugin settings.',
+      'backup.title': 'Backup & restore',
+      'backup.hint': 'One snapshot per day plus one before each batch write, keeping the newest 14. Restoring overwrites the current watchlist, tasks and settings.',
+      'backup.create': 'Back up now',
+      'backup.refresh': 'Refresh',
+      'backup.restore': 'Restore',
+      'backup.empty': 'No backups yet.',
+      'backup.created': 'Backup created',
+      'backup.restored': 'Restored: {stocks} stocks, {tasks} tasks',
+      'backup.restoreConfirm1': 'Restore the snapshot “{name}”? The current state is backed up first.',
+      'backup.restoreConfirm2': 'This overwrites the current watchlist, tasks and settings. Continue?',
+      'backup.reason.daily': 'Daily',
+      'backup.reason.batch': 'Before write',
+      'backup.reason.manual': 'Manual',
+      'backup.reason.before-restore': 'Before restore',
+      'backup.reason.auto': 'Auto',
       'sources.hint': 'The fallback takes over when the primary fails; repeated failures trigger a short circuit breaker.',
       'settings.invalid': 'Invalid cron expression',
       'notice.added': 'Added, scanning…',
@@ -1369,6 +1401,8 @@ window.__ModuleLoader__.load({
       'app.deepScanHint': 'Clear K-line, board, peer and news caches, then scan again',
       'app.latestRefresh': 'Refreshed',
       'footer.updated': 'Updated',
+      'detail.lateQuote': 'Delayed',
+      'detail.fallbackSource': 'Primary feed unavailable — currently showing Tencent fallback quotes',
       'footer.stocks': 'quotes',
       'nav.hint': 'Watchlist and suggestions',
     }
@@ -1468,6 +1502,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-empty{padding:28px 18px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
 .sw-settings{border-top:1px solid var(--dsw-alias-border-l1);padding:12px 14px;display:flex;flex-direction:column;gap:9px;background:var(--dsw-alias-bg-layer-1);flex:none;max-height:56vh;overflow-y:auto}
 .sw-settings-row{display:flex;flex-direction:column;gap:4px}
+.sw-backup-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
+.sw-backup-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dsw-alias-label-secondary);padding:4px 0;border-bottom:1px dashed var(--dsw-alias-border-l1)}
+.sw-backup-row:last-child{border-bottom:none}
+.sw-backup-at{flex:1;min-width:0}
+.sw-backup-reason{flex:0 0 auto;font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid var(--dsw-alias-border-l1)}
+.sw-backup-size{flex:0 0 auto;font-variant-numeric:tabular-nums}
+.sw-fallback-note{color:var(--dsw-alias-state-warn-primary)}
+.sw-late-badge{display:inline-flex;align-items:center;padding:0 4px;margin-left:4px;border-radius:4px;font-size:10px;line-height:15px;color:var(--dsw-alias-state-warn-primary);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);background:transparent;vertical-align:middle}
 .sw-settings-label{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--dsw-alias-label-secondary)}
 .sw-check{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;user-select:none}
 .sw-check input{accent-color:var(--dsw-alias-brand-primary);width:14px;height:14px;cursor:pointer}
@@ -2002,6 +2044,20 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       return String(value || '').replace(/\s+/g, '')
     }
 
+    const QUOTE_STALE_MS = 5 * 60_000
+
+    /** A quote older than five minutes during a live session is "late". */
+    function quoteIsLate(stock) {
+      const at = Number(stock && (stock.quoteAt || stock.scannedAt))
+      if (!Number.isFinite(at) || at <= 0) return false
+      if (Date.now() - at <= QUOTE_STALE_MS) return false
+      const now = new Date()
+      const day = now.getDay()
+      if (day === 0 || day === 6) return false
+      const minutes = now.getHours() * 60 + now.getMinutes()
+      return minutes >= 555 && minutes <= 970
+    }
+
     function kindLabel(kind, t) {
       if (kind === 'us') return t('kind.us')
       if (kind === 'hk') return t('kind.hk')
@@ -2372,6 +2428,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 'div',
                 { className: 'sw-price-line' },
                 h('span', { className: 'sw-price' }, fmt(quote.price)),
+                quoteIsLate(stock) ? h('span', { className: 'sw-late-badge' }, t('detail.lateQuote')) : null,
                 h('span', { className: `sw-change ${toneOf(quote.changePct)}` }, pct(quote.changePct)),
                 h('span', { className: `sw-change ${toneOf(quote.change)}` }, `${quote.change > 0 ? '+' : ''}${fmt(quote.change)}`),
                 h('span', { className: 'sw-meta-line' }, `${t('detail.volRatio')} ${fmt(stock.trend && stock.trend.volRatio)}`),
@@ -3035,6 +3092,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               { className: 'sw-footer' },
               h('span', {}, t('app.disclaimer')),
               h('span', {}, `${stock.source ? `${labels[stock.source] || stock.source} · ` : ''}${t('footer.updated')} ${stock.scannedAt ? new Date(stock.scannedAt).toLocaleTimeString() : '—'}`),
+              stock.source === 'tencent' ? h('span', { className: 'sw-fallback-note' }, t('detail.fallbackSource')) : null,
             ),
           )
         }
@@ -3279,6 +3337,55 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             return form
           }
           const [pushForm, setPushForm] = useState(buildForm)
+          const [backups, setBackups] = useState([])
+          const [backupBusy, setBackupBusy] = useState(false)
+          const [backupMsg, setBackupMsg] = useState('')
+
+          const loadBackups = async () => {
+            try {
+              const result = await api('/backup/list')
+              setBackups(Array.isArray(result.backups) ? result.backups : [])
+            } catch (error) {
+              setBackupMsg(error && error.message ? error.message : String(error))
+            }
+          }
+
+          useEffect(() => {
+            loadBackups()
+          }, [])
+
+          const createBackupNow = async () => {
+            setBackupBusy(true)
+            setBackupMsg('')
+            try {
+              await api('/backup/create', {})
+              await loadBackups()
+              setBackupMsg(t('backup.created'))
+            } catch (error) {
+              setBackupMsg(error && error.message ? error.message : String(error))
+            } finally {
+              setBackupBusy(false)
+            }
+          }
+
+          const restoreFrom = async (name) => {
+            const okFirst = window.confirm(t('backup.restoreConfirm1').replace('{name}', name))
+            if (!okFirst) return
+            const okSecond = window.confirm(t('backup.restoreConfirm2'))
+            if (!okSecond) return
+            setBackupBusy(true)
+            setBackupMsg('')
+            try {
+              const result = await api('/backup/restore', { name })
+              await loadBackups()
+              setBackupMsg(t('backup.restored').replace('{stocks}', String(result.stocks)).replace('{tasks}', String(result.tasks)))
+              if (props.onRestored) await props.onRestored()
+            } catch (error) {
+              setBackupMsg(error && error.message ? error.message : String(error))
+            } finally {
+              setBackupBusy(false)
+            }
+          }
 
           useEffect(() => {
             setCron(settings.cron || '')
@@ -3635,6 +3742,50 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   },
                   props.vision && props.vision.available ? t('settings.visionOk') : t('settings.visionMissing'),
                 ),
+              ),
+              h(
+                'div',
+                { className: 'sw-card sw-card-wide' },
+                h(
+                  'div',
+                  { className: 'sw-card-title-row' },
+                  h('div', { className: 'sw-card-title', title: t('backup.hint') }, t('backup.title'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
+                  h(
+                    'div',
+                    { className: 'sw-card-tools' },
+                    h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: backupBusy, onClick: createBackupNow }, t('backup.create')),
+                    h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: backupBusy, onClick: loadBackups }, t('backup.refresh')),
+                  ),
+                ),
+                h('div', { className: 'sw-hint' }, t('backup.hint')),
+                backups.length
+                  ? h(
+                      'div',
+                      { className: 'sw-backup-list' },
+                      ...backups.map((item) =>
+                        h(
+                          'div',
+                          { className: 'sw-backup-row', key: item.name },
+                          h('span', { className: 'sw-backup-at' }, new Date(item.at).toLocaleString()),
+                          h('span', { className: 'sw-backup-reason' }, t(`backup.reason.${item.reason}`)),
+                          h('span', { className: 'sw-backup-size' }, `${Math.max(1, Math.round(item.size / 1024))} KB`),
+                          h(
+                            'button',
+                            {
+                              className: 'sw-btn sw-btn-sm',
+                              type: 'button',
+                              disabled: backupBusy,
+                              onClick: () => restoreFrom(item.name),
+                            },
+                            t('backup.restore'),
+                          ),
+                        ),
+                      ),
+                    )
+                  : h('div', { className: 'sw-hint' }, t('backup.empty')),
+                backupMsg
+                  ? h('div', { className: 'sw-hint', style: { marginTop: 6 } }, backupMsg)
+                  : null,
               ),
             ),
           )
@@ -7585,6 +7736,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   'span',
                   { className: 'sw-row-num-inline' },
                   h('span', { className: 'sw-row-price' }, fmt(quote.price)),
+                  quoteIsLate(stock) ? h('span', { className: 'sw-late-badge' }, t('detail.lateQuote')) : null,
                   h('span', { className: `sw-row-pct ${toneOf(quote.changePct)}` }, pct(quote.changePct)),
                 ),
               ),
@@ -7844,6 +7996,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                             onTest: testSource,
                             onSavePush: savePush,
                             onTestPush: testPushNow,
+                            onRestored: load,
                           }),
                 ),
           )

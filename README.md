@@ -37,6 +37,12 @@ plugin_manager install_bundle target=E:\harnessWorkSpace\default\stock-watch
 npm run ci
 ```
 
+测试分三层，全部由 `npm test` 驱动：
+
+- `test/*.test.mjs`：单元测试与端到端冒烟。`fixture-smoke.test.mjs` 用夹具状态启动插件，依次请求 `/health`、`/state`、`/tasks`、`/report/stats`、`/backup/list|create|restore`，校验接口契约。
+- `test/scripts/*.mjs`：从开发期 `.tmp` 迁入的场景脚本（规则集评估、编排、预测、报告、数据源、任务等），由 `legacy-scripts.test.mjs` 逐个执行并要求零失败。
+- `channels.mjs`、`account-live.mjs` 需要本机运行中的插件或真实东财 Cookie，CI 中跳过。
+
 - **CI（`.github/workflows/ci.yml`）**：每次推送到 `main` 或发起 PR 时，在 Ubuntu（Node 20/22）和 Windows（Node 22）上运行 `npm run verify:pack` 与 `npm test`，并上传预览 `.tgz` 产物。
 - **Release（`.github/workflows/release.yml`）**：同步更新 `package.json` 的 `version` 后推送 `v<version>` 标签（例如 `git tag v1.2.0 && git push origin v1.2.0`），自动校验版本一致性并发布 GitHub Release（附 `dsh-stock-watch-<version>.tgz`、`dsh-stock-watch-<version>.zip` 与 `SHA256SUMS.txt`）。若后续切换为公开 npm 包名并移除 `private: true`，可在仓库 Variables 中设置 `ENABLE_NPM_PUBLISH=true` 并配置 `NPM_TOKEN` 开启自动发布。
 
@@ -50,8 +56,16 @@ npm run ci
 | `reports/` | 任务输出的 Markdown 与 HTML（各保留最近 50 个） |
 | `uploads/` | 图片导入的截图副本（保留最近 50 个） |
 | `picks/` | 选股批次：`index.json` 摘要 + 每个批次一个 `<batchId>.json`（保留最近 200 个） |
+| `backups/` | 状态快照 `state-<时间>-<原因>.json`，最多保留 14 份 |
 
 `state.json` 内各列表有上限：历史 800、告警 100、任务运行 200、任务报告 30、推送记录 30。
+
+## 状态备份与恢复
+
+- **自动备份**：每天第一份（`daily`）、每 10 分钟最多一份（`batch`），都发生在写盘之前，磁盘上最多 14 份，旧文件自动清理。
+- **恢复**：设置页「备份与恢复」卡片列出所有快照（时间、原因、大小），点击「恢复」需要连续两次确认；恢复前会先把当前状态再存一份 `before-restore`。
+- **接口**：`GET /backup/list`、`POST /backup/create {}`、`POST /backup/restore {name}`；恢复成功后插件会重新归一化状态、清空缓存并立即落盘。
+- 快照与 `state.json` 体积相近（含快照与历史），单份约 2 MB。
 
 ## 使用
 
@@ -183,6 +197,13 @@ npm run ci
 
 每次运行都会落一条运行记录（`taskRuns`，保留最近 200 条）：状态 `ok` / `quiet` / `error`、触发原因、耗时、摘要与完整输出文本；对应接口 `GET /stock-watch/api/tasks/runs?taskId=&limit=`、`GET /stock-watch/api/tasks/run?id=`。
 
+### 失败重试与告警
+
+- 网络类错误（`fetch failed`、`other side closed`、`ECONNRESET`、`ETIMEDOUT`、`UND_ERR_*`、5xx、超时等）会**立即重试一次**；仍失败则安排一次 2 分钟后的退避重试。
+- 非网络错误（参数、模板缺失、模型未返回等）不自动重试，直接记为失败。
+- 连续失败 3 次时推送一条「任务连续失败」（复用已启用的通知通道），同一次连续失败只告警一次，成功后计数与告警标记清零。
+- `/health` 的 `tasksHealth` 暴露每个任务的 `lastStatus`、`lastError`、`lastRunAt`、`failStreak`，便于外部监控。
+
 ### 扩展任务类型
 
 其他插件可以注册新类型，面板会自动读取参数定义并渲染：
@@ -239,6 +260,21 @@ export function apply(ctx) {
 - K 线与板块缓存 20 分钟，资讯缓存 60 分钟，避免同一轮重复取数。
 - 东财连续 3 次失败后冷却 10 分钟再试探，期间由腾讯兜底；不会对失败主机反复重试。
 - 按默认配置估算，日常上游请求约 900–1100 次/天，峰值控制在 30 次/分钟以内。
+
+### 数据源健康与降级
+
+`GET /sources`（以及 `/health` 的 `sources.health`）为每个数据源返回：
+
+| 字段 | 说明 |
+|---|---|
+| `attempts` / `successes` / `failures` | 累计请求与成败 |
+| `successRate` | 成功率（0–1） |
+| `avgLatencyMs` / `lastLatencyMs` | 平均与最近一次延迟 |
+| `lastError` / `lastFailAt` | 最近错误与时间 |
+| `switchedTo` / `switchReason` / `switchedAt` | 失败后自动切到的数据源及原因 |
+
+- 报价（快照）超过 5 分钟未更新、且处于工作日 09:15–16:10 时，详情页与列表价格旁显示「延时」角标。
+- 快照 `source` 为 `tencent` 时，详情页脚注注明「主数据源不可用，当前为腾讯兜底行情」。
 
 ## 异动规则
 

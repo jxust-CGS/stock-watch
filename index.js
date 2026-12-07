@@ -50,7 +50,8 @@ import { analyzeRun, summarizeReports } from './lib/report.js'
 import { buildProposal } from './lib/audit.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
-import { createSaver, dataDir, loadState, loadStateFailure } from './lib/store.js'
+import { createSaver, dataDir, loadState, loadStateFailure, normalizeState } from './lib/store.js'
+import { backupsDir, createBackup, listBackups, restoreBackup } from './lib/store.js'
 import { fetchEastmoneyAccount } from './lib/eastmoney-account.js'
 import { createEastmoneyBrowser } from './lib/eastmoney-browser.js'
 import { isLoopback, readBody, sendJSON } from './lib/http.js'
@@ -753,13 +754,42 @@ export function apply(ctx) {
     return state.stocks.find((stock) => stock.code === code)
   }
 
+  /** Health rows the Client can render: rate, latency, last error, failover. */
+  function healthySources(raw) {
+    const out = {}
+    for (const [name, value] of Object.entries(raw || {})) {
+      const health = value && typeof value === 'object' ? value : {}
+      const attempts = Number(health.attempts) || 0
+      const successes = Number(health.successes) || 0
+      const samples = Number(health.latencySamples) || 0
+      const total = Number(health.latencyTotal) || 0
+      out[name] = {
+        attempts,
+        successes,
+        failures: Math.max(0, attempts - successes),
+        successRate: attempts > 0 ? Math.round((successes / attempts) * 1000) / 1000 : null,
+        avgLatencyMs: samples > 0 ? Math.round(total / samples) : health.latencyMs || null,
+        lastLatencyMs: Number(health.latencyMs) || null,
+        consecutiveFailures: Number(health.consecutiveFailures) || 0,
+        recent: Array.isArray(health.recent) ? health.recent : [],
+        lastOkAt: health.lastOkAt || null,
+        lastFailAt: health.lastFailAt || null,
+        lastError: health.lastError || null,
+        switchedTo: health.switchedTo || null,
+        switchReason: health.switchReason || null,
+        switchedAt: health.switchedAt || null,
+      }
+    }
+    return out
+  }
+
   function sourceStatus() {
     return {
       primary: state.settings.sources.primary,
       fallback: state.settings.sources.fallback,
       enabled: state.settings.sources.enabled,
       labels: SOURCE_LABELS,
-      health: state.sourceHealth,
+      health: healthySources(state.sourceHealth),
     }
   }
 
@@ -1285,6 +1315,7 @@ export function apply(ctx) {
         kind: stock.kind,
         addedAt: stock.addedAt,
         scannedAt: snapshot.scannedAt || null,
+        quoteAt: snapshot.quoteAt || snapshot.scannedAt || null,
         error: snapshot.error || null,
         quote: snapshot.quote || null,
         trend: snapshot.trend || null,
@@ -1382,6 +1413,7 @@ export function apply(ctx) {
         snapshot.quote = normalizeQuote(raw, stock.kind)
         if (raw.name) snapshot.name = raw.name
         snapshot.source = raw.source || snapshot.source
+        snapshot.quoteAt = Date.now()
         recomputeAdvice(stock)
         touched = true
       }
@@ -1516,6 +1548,7 @@ export function apply(ctx) {
           secid: stock.secid,
           kind: stock.kind,
           scannedAt: Date.now(),
+          quoteAt: quote ? Date.now() : previous.quoteAt || null,
           error: quote ? null : '未获取到行情',
           quote,
           trend,
@@ -2333,6 +2366,16 @@ export function apply(ctx) {
             stateVersion: state.version,
             stocks: state.stocks.length,
             tasks: (state.tasks || []).length,
+            tasksHealth: (state.tasks || []).map((task) => ({
+              id: task.id,
+              name: task.name,
+              type: task.type,
+              enabled: task.enabled !== false,
+              lastStatus: task.lastStatus || null,
+              lastError: task.lastError || null,
+              lastRunAt: task.lastRunAt || null,
+              failStreak: Number(task.failStreak) || 0,
+            })),
             alerts: (state.alerts || []).length,
             history: (state.history || []).length,
             lastScanAt: state.lastScanAt,
@@ -2340,12 +2383,38 @@ export function apply(ctx) {
             sources: {
               primary: state.settings.sources.primary,
               enabled: state.settings.sources.enabled,
-              health: state.sourceHealth,
+              health: healthySources(state.sourceHealth),
             },
             vision: { available: hasVisionBridge(ctx.get('tools')) },
             dataDir: dataDir(),
             uptimeSec: Math.round(process.uptime()),
           },
+        })
+        return
+      }
+      if (route === '/backup/list' && request.method === 'GET') {
+        const backups = await listBackups()
+        sendJSON(response, 200, { ok: true, data: { dir: backupsDir(), keep: 14, backups } })
+        return
+      }
+      if (route === '/backup/create' && request.method === 'POST') {
+        const backup = await createBackup({ state, reason: 'manual' })
+        sendJSON(response, 200, { ok: true, data: { backup, backups: await listBackups() } })
+        return
+      }
+      if (route === '/backup/restore' && request.method === 'POST') {
+        const body = await readBody(request)
+        const name = String(body?.name || '').trim()
+        const { state: restored } = await restoreBackup(name)
+        const next = normalizeState(restored)
+        for (const key of Object.keys(state)) delete state[key]
+        Object.assign(state, next)
+        cache.clear()
+        saver.schedule()
+        await saver.flush()
+        sendJSON(response, 200, {
+          ok: true,
+          data: { restored: name, stocks: state.stocks.length, tasks: (state.tasks || []).length },
         })
         return
       }
