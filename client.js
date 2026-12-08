@@ -107,6 +107,8 @@ window.__ModuleLoader__.load({
       'trash.cleared': '回收站已清空',
       'trash.deletedAt': '删除于',
       'notice.toTrash': '已移入回收站',
+  'notice.removed': '已移除 {name}',
+  'notice.undone': '已恢复到自选列表',
       'notice.restored': '已恢复',
       'push.title': '推送',
       'push.enabled': '启用推送',
@@ -572,6 +574,7 @@ window.__ModuleLoader__.load({
       'app.save': '保存',
       'app.saving': '保存中…',
       'app.remove': '移除',
+  'app.undo': '撤销',
       'app.confirmRemove': '确认移除',
       'app.disclaimer': '数据来自东方财富公开行情，规则模型仅供研究参考，不构成投资建议。',
       'market.title': '大盘',
@@ -892,6 +895,8 @@ window.__ModuleLoader__.load({
       'trash.cleared': 'Trash emptied',
       'trash.deletedAt': 'Deleted',
       'notice.toTrash': 'Moved to trash',
+  'notice.removed': 'Removed {name}',
+  'notice.undone': 'Restored to watchlist',
       'notice.restored': 'Restored',
       'push.title': 'Push',
       'push.enabled': 'Enable push',
@@ -1357,6 +1362,7 @@ window.__ModuleLoader__.load({
       'app.save': 'Save',
       'app.saving': 'Saving…',
       'app.remove': 'Remove',
+  'app.undo': 'Undo',
       'app.confirmRemove': 'Confirm',
       'app.disclaimer': 'Quotes come from public Eastmoney endpoints. Rule-based hints are for research only, not investment advice.',
       'market.title': 'Market',
@@ -1628,6 +1634,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-mkt-label{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .sw-mkt-value{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw-mkt-note{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.sw-toast-undo{display:flex;align-items:center;gap:12px;pointer-events:auto;padding-right:8px}
+.sw-toast-text{overflow:hidden;text-overflow:ellipsis}
+.sw-toast-action{height:22px;padding:0 10px;border-radius:999px;border:1px solid var(--dsw-alias-brand-primary);background:transparent;color:var(--dsw-alias-brand-primary);font-size:11px}
+.sw-toast-action:hover{background:var(--dsw-alias-brand-primary);color:#fff}
 .sw-toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:80%;padding:7px 14px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:12px;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .sw-body{display:grid;grid-template-columns:312px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
 .sw-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -1674,11 +1684,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-pct{font-size:11px}
 .sw-row-remove{position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .15s}
 .sw-row{padding-right:16px}
-.sw-row-hover{display:flex;align-items:center;gap:4px;flex:none;opacity:0;transition:opacity .15s}
-.sw-row:hover .sw-row-hover,.sw-row[data-active='true'] .sw-row-hover,.sw-row:focus-within .sw-row-hover{opacity:1}
-.sw-row-hover .sw-row-icon{width:22px;height:22px;padding:0;font-size:11px;line-height:1;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary)}
-.sw-row-hover .sw-row-icon:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
-.sw-row-hover .sw-row-icon-danger{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}
+.sw-row-hover{display:flex;align-items:center;gap:8px;flex:none;opacity:0;pointer-events:none;transition:opacity .1s}
+.sw-row:hover .sw-row-hover,.sw-row[data-active='true'] .sw-row-hover,.sw-row:focus-within .sw-row-hover{opacity:1;pointer-events:auto;transition-delay:.25s}
+.sw-row:focus-within .sw-row-hover{transition-delay:0s}
+.sw-row-hover .sw-row-icon{width:24px;height:24px;padding:0;font-size:12px;line-height:1;border-radius:7px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary)}
+.sw-row-hover .sw-row-icon:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
+.sw-row-hover .sw-row-icon.sw-row-icon-danger{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);opacity:.75}
+.sw-row-hover .sw-row-icon.sw-row-icon-danger:hover{opacity:1;color:#fff;background:var(--dsw-alias-state-error-primary)}
 .sw-row-holding span{margin-left:8px}
 .sw-section-pnl-wrap{display:flex;align-items:center;gap:8px;margin-left:auto}
 .sw-section-pnl-wrap .sw-section-risk{margin-left:0}
@@ -8494,7 +8506,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [demoting, setDemoting] = useState(null)
           const [busy, setBusy] = useState(false)
           const [notice, setNotice] = useState('')
-          const [confirmCode, setConfirmCode] = useState(null)
+          const [undo, setUndo] = useState(null)
+          const undoTimer = useRef(null)
           const scanningRef = useRef(false)
           const aliveRef = useRef(true)
 
@@ -8609,11 +8622,27 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
 
           const removeStock = async (code) => {
-            setConfirmCode(null)
+            const target = stocks.find((stock) => stock.code === code)
             try {
               const next = await api('/remove', { code })
               applyData(next)
-              setNotice(t('notice.toTrash'))
+              setUndo({ code, name: (target && displayName(target.name)) || code })
+              if (undoTimer.current) clearTimeout(undoTimer.current)
+              undoTimer.current = setTimeout(() => setUndo(null), 5000)
+              setNotice('')
+            } catch (error) {
+              setNotice(error && error.message ? error.message : String(error))
+            }
+          }
+
+          const undoRemove = async () => {
+            if (!undo) return
+            try {
+              const next = await api('/trash/restore', { codes: [undo.code] })
+              applyData(next)
+              setUndo(null)
+              if (undoTimer.current) clearTimeout(undoTimer.current)
+              setNotice(t('notice.undone'))
             } catch (error) {
               setNotice(error && error.message ? error.message : String(error))
             }
@@ -8735,18 +8764,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                         h(
                           'button',
                           {
-                            className: 'sw-btn sw-btn-sm sw-row-icon' + (confirmCode === stock.code ? ' sw-row-icon-danger' : ''),
+                            className: 'sw-btn sw-btn-sm sw-row-icon sw-row-icon-danger',
                             key: 'remove',
                             type: 'button',
-                            title: confirmCode === stock.code ? t('app.confirmRemove') : t('app.remove'),
+                            title: t('app.remove'),
                             'aria-label': t('app.remove'),
                             onClick: (event) => {
                               event.stopPropagation()
-                              if (confirmCode === stock.code) removeStock(stock.code)
-                              else {
-                                setConfirmCode(stock.code)
-                                setTimeout(() => setConfirmCode((value) => (value === stock.code ? null : value)), 3000)
-                              }
+                              removeStock(stock.code)
                             },
                           },
                           '✕',
@@ -8889,7 +8914,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             'div',
             { className: 'sw-root' },
             h('style', {}, CSS),
-            notice ? h('div', { className: 'sw-toast', role: 'status' }, notice) : null,
+            undo
+              ? h(
+                  'div',
+                  { className: 'sw-toast sw-toast-undo', role: 'status' },
+                  h('span', { className: 'sw-toast-text' }, t('notice.removed').replace('{name}', undo.name)),
+                  h('button', { className: 'sw-btn sw-btn-sm sw-toast-action', type: 'button', onClick: undoRemove }, t('app.undo')),
+                )
+              : notice
+                ? h('div', { className: 'sw-toast', role: 'status' }, notice)
+                : null,
             h(
               'div',
               { className: 'sw-head' },
