@@ -1762,7 +1762,21 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-preview-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);font-size:12px}
 .sw-preview-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-preview-code{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
-.sw-import-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-import-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.sw-import-title{font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap}
+.sw-import-tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sw-import-stack{display:flex;flex-direction:column;gap:8px;min-height:0}
+.sw-import-list{display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
+.sw-import-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;font-size:12px;cursor:pointer;min-width:0}
+.sw-import-row+.sw-import-row{border-top:1px solid var(--dsw-alias-border-l1)}
+.sw-import-row:hover{background:var(--dsw-alias-bg-layer-2)}
+.sw-import-row .sw-preview-name{flex:1;min-width:0}
+.sw-import-row .sw-preview-code{flex:none}
+.sw-import-row .sw-pill{flex:none}
+.sw-import-time{flex-basis:100%;margin-left:26px;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-note{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
+.sw-note[data-tone='error']{color:var(--dsw-alias-state-error-primary)}
+.sw-note[data-tone='warn']{color:var(--dsw-alias-state-warn-primary)}
 .sw-task{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:12px 14px;flex-wrap:wrap}
 .sw-task-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .sw-task-name{font-size:13px;font-weight:600}
@@ -8238,7 +8252,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             h(
               'div',
               { className: 'sw-import-head' },
-              h('span', { style: { fontSize: 15, fontWeight: 600 } }, t('import.title')),
+              h('span', { className: 'sw-import-title' }, t('import.title')),
               h(
                 'div',
                     { className: 'sw-tabs' },
@@ -8260,19 +8274,22 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 ),
               ),
               h(
-                'button',
-                {
-                  className: 'sw-btn sw-btn-sm',
-                  type: 'button',
-                  style: { marginLeft: 'auto' },
-                  disabled: exporting,
-                  onClick: exportJson,
-                },
-                t('import.export'),
-              ),
-              props.onClose
+                'div',
+                { className: 'sw-import-tools' },
+                h(
+                  'button',
+                  {
+                    className: 'sw-btn sw-btn-sm',
+                    type: 'button',
+                    disabled: exporting,
+                    onClick: exportJson,
+                  },
+                  t('import.export'),
+                ),
+                props.onClose
                   ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose }, '✕')
                   : null,
+              ),
             ),
             mode === 'text'
               ? h(
@@ -8321,8 +8338,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   h(
                     'span',
                     {
-                      className: 'sw-hint',
-                      style: props.vision && props.vision.available ? undefined : { color: 'var(--dsw-alias-state-warn-primary)' },
+                      className: 'sw-note',
+                      'data-tone': props.vision && props.vision.available ? 'muted' : 'warn',
                     },
                     props.vision && props.vision.available ? t('import.visionOk') : t('import.visionMissing'),
                   ),
@@ -8331,7 +8348,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             mode === 'json'
               ? h(
                   'div',
-                  { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+                  { className: 'sw-import-stack' },
                   h(
                     'div',
                     { className: 'sw-import-foot' },
@@ -8363,13 +8380,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             mode === 'trash'
               ? h(
                   'div',
-                  { className: 'sw-preview' },
+                  { className: 'sw-import-list' },
                   (props.trash || []).length === 0
-                    ? h('div', { className: 'sw-hint' }, t('trash.empty'))
+                    ? h('div', { className: 'sw-empty' }, t('trash.empty'))
                     : (props.trash || []).map((item) =>
                         h(
                           'label',
-                          { className: 'sw-preview-row', key: item.code },
+                          { className: 'sw-import-row', key: item.code },
                           h('input', {
                             type: 'checkbox',
                             checked: selectedTrash[item.code] === true,
@@ -8380,7 +8397,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           item.kind ? h('span', { className: 'sw-chip-tag' }, kindLabel(item.kind, t)) : null,
                           h(
                             'span',
-                            { className: 'sw-hint' },
+                            { className: 'sw-import-time' },
                             `${t('trash.deletedAt')} ${new Date(item.deletedAt).toLocaleString()}`,
                           ),
                         ),
@@ -8393,24 +8410,22 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   { className: 'sw-import-foot' },
                   h(
                     'button',
-                    { className: 'sw-btn sw-btn-primary', type: 'button', disabled: busy, onClick: parse },
+                    { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy, onClick: parse },
                     busy ? t('import.parsing') : t('import.parse'),
                   ),
-                  preview ? h('span', { className: 'sw-hint' }, summary) : null,
-                  error
-                    ? h('span', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error)
-                    : null,
+                  preview ? h('span', { className: 'sw-note' }, summary) : null,
+                  error ? h('span', { className: 'sw-note', 'data-tone': 'error' }, error) : null,
                 ),
             mode !== 'trash' && preview
               ? h(
                   'div',
-                  { className: 'sw-preview' },
+                  { className: 'sw-import-list' },
                   preview.items.length === 0
-                    ? h('div', { className: 'sw-hint' }, t('import.empty'))
+                    ? h('div', { className: 'sw-empty' }, t('import.empty'))
                     : preview.items.map((item) =>
                         h(
                           'label',
-                          { className: 'sw-preview-row', key: `${item.code || item.raw}-${item.status}` },
+                          { className: 'sw-import-row', key: `${item.code || item.raw}-${item.status}` },
                           item.status === 'new'
                             ? h('input', {
                                 type: 'checkbox',
@@ -8443,10 +8458,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   { className: 'sw-import-foot' },
                   h(
                     'button',
-                    { className: 'sw-btn sw-btn-primary', type: 'button', disabled: busy || selectedCount === 0, onClick: apply },
+                    { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy || selectedCount === 0, onClick: apply },
                     busy ? t('import.applying') : `${t('import.apply')} (${selectedCount})`,
                   ),
-                  h('button', { className: 'sw-btn', type: 'button', onClick: props.onClose }, t('app.cancel')),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, t('app.cancel')),
                 )
               : null,
             mode === 'trash'
@@ -8456,7 +8471,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   h(
                     'button',
                     {
-                      className: 'sw-btn sw-btn-primary',
+                      className: 'sw-btn sw-btn-sm sw-btn-primary',
                       type: 'button',
                       disabled: busy || Object.keys(selectedTrash).length === 0,
                       onClick: restoreTrash,
@@ -8468,13 +8483,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   (props.trash || []).length > 0
                     ? h(
                         'button',
-                        { className: 'sw-btn', type: 'button', onClick: clearTrash },
+                        { className: 'sw-btn sw-btn-sm', type: 'button', onClick: clearTrash },
                         clearConfirm ? t('trash.clearConfirm') : t('trash.clear'),
                       )
                     : null,
-                  error
-                    ? h('span', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error)
-                    : null,
+                  error ? h('span', { className: 'sw-note', 'data-tone': 'error' }, error) : null,
                 )
               : null,
           )
