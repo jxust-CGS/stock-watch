@@ -1685,7 +1685,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-remove{position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .15s}
 .sw-row{padding-right:16px}
 .sw-row-hover{display:flex;align-items:center;gap:8px;flex:none;opacity:0;pointer-events:none;transition:opacity .1s}
-.sw-row:hover .sw-row-hover{opacity:1;pointer-events:auto;transition-delay:.5s}
+.sw-row[data-active='true']:hover .sw-row-hover{opacity:1;pointer-events:auto;transition-delay:.5s}
 .sw-row:focus-visible .sw-row-hover{opacity:1;pointer-events:auto;transition-delay:0s}
 .sw-row-hover .sw-row-icon{width:24px;height:24px;padding:0;font-size:12px;line-height:1;border-radius:7px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary)}
 .sw-row-hover .sw-row-icon:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
