@@ -611,6 +611,11 @@ window.__ModuleLoader__.load({
       'add.adding': '添加中…',
       'add.notFound': '未找到匹配的 A 股',
       'list.title': '自选列表',
+  'list.sort': '排序',
+  'list.sort.default': '添加顺序',
+  'list.sort.score': '评分',
+  'list.sort.change': '涨跌幅',
+  'list.sort.price': '股价',
   'hold.title': '持仓',
   'hold.watchSection': '自选',
   'hold.section': '持有',
@@ -1390,6 +1395,11 @@ window.__ModuleLoader__.load({
       'add.adding': 'Adding…',
       'add.notFound': 'No matching A-share found',
       'list.title': 'Watchlist',
+  'list.sort': 'Sort',
+  'list.sort.default': 'Added',
+  'list.sort.score': 'Score',
+  'list.sort.change': 'Change',
+  'list.sort.price': 'Price',
   'hold.title': 'Holding',
   'hold.watchSection': 'Watchlist',
   'hold.section': 'Positions',
@@ -1623,13 +1633,18 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-col-left{border-right:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base)}
 .sw-col-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .sw-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 6px}
+.sw-list-title-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.sw-sort{height:22px;padding:0 4px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);font-size:11px;cursor:pointer}
+.sw-sort:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
 .sw-list-actions{display:flex;align-items:center;gap:6px;flex:none}
 .sw-list-actions .sw-icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);padding:0}
 .sw-list-actions .sw-icon-btn:hover{background:transparent;color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
 .sw-list-actions .sw-icon-btn:disabled{opacity:.45;color:var(--dsw-alias-label-secondary)}
 .sw-list-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px;border-top:1px solid var(--dsw-alias-border-l1);font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-list-foot-time{font-variant-numeric:tabular-nums}
-.sw-list-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary)}
+.sw-list-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-list-head{flex-wrap:wrap;row-gap:6px}
+.sw-list-actions{margin-left:auto}
 .sw-addbox{padding:0 12px 10px;position:relative}
 .sw-field{display:flex;gap:6px}
 .sw-input{flex:1;min-width:0;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;outline:none;transition:border-color .15s}
@@ -8447,6 +8462,18 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [importOpen, setImportOpen] = useState(false)
           const [watchOpen, setWatchOpen] = useState(true)
           const [holdOpen, setHoldOpen] = useState(true)
+          const [sortMode, setSortMode] = useState(() => {
+            try {
+              const saved = window.localStorage.getItem('sw.sortMode')
+              if (saved === 'score' || saved === 'change' || saved === 'price') return saved
+            } catch (error) {}
+            return 'default'
+          })
+          useEffect(() => {
+            try {
+              window.localStorage.setItem('sw.sortMode', sortMode)
+            } catch (error) {}
+          }, [sortMode])
           const [riskOpen, setRiskOpen] = useState(false)
           const [upgrade, setUpgrade] = useState(null)
           const [demoting, setDemoting] = useState(null)
@@ -8749,8 +8776,30 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             )
           }
 
-          const heldStocks = stocks.filter((stock) => stock.holding)
-          const watchStocks = stocks.filter((stock) => !stock.holding)
+          const sortStocks = (list) => {
+            const value = (stock) => {
+              if (sortMode === 'score') {
+                const score = stock.advice && Number.isFinite(Number(stock.advice.score)) ? Number(stock.advice.score) : -Infinity
+                return score
+              }
+              if (sortMode === 'change') {
+                const change = stock.quote && Number.isFinite(Number(stock.quote.changePct)) ? Number(stock.quote.changePct) : -Infinity
+                return change
+              }
+              if (sortMode === 'price') {
+                const price = stock.quote && Number.isFinite(Number(stock.quote.price)) ? Number(stock.quote.price) : -Infinity
+                return price
+              }
+              return 0
+            }
+            if (sortMode === 'default') return list
+            return list
+              .map((stock, index) => ({ stock, index, value: value(stock) }))
+              .sort((a, b) => (b.value - a.value) || (a.index - b.index))
+              .map((item) => item.stock)
+          }
+          const heldStocks = sortStocks(stocks.filter((stock) => stock.holding))
+          const watchStocks = sortStocks(stocks.filter((stock) => !stock.holding))
           const heldSummary = (data && data.portfolio && data.portfolio.summary) || {}
           const riskButton = h(
             'button',
@@ -8874,7 +8923,24 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 h(
                   'div',
                   { className: 'sw-list-head' },
-                  h('span', { className: 'sw-list-title' }, `${t('list.title')} · ${stocks.length}`),
+                  h(
+                    'div',
+                    { className: 'sw-list-title-wrap' },
+                    h('span', { className: 'sw-list-title' }, `${t('list.title')} · ${stocks.length}`),
+                    h(
+                      'select',
+                      {
+                        className: 'sw-sort',
+                        title: t('list.sort'),
+                        'aria-label': t('list.sort'),
+                        value: sortMode,
+                        onChange: (event) => setSortMode(event.target.value),
+                      },
+                      ['default', 'score', 'change', 'price'].map((id) =>
+                        h('option', { key: id, value: id }, t('list.sort.' + id)),
+                      ),
+                    ),
+                  ),
                   h(
                     'div',
                     { className: 'sw-list-actions' },
