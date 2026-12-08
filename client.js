@@ -525,6 +525,33 @@ window.__ModuleLoader__.load({
       'anomaly.cleared': '记录已清空',
       'anomaly.rulesHint':
         '涨停/跌停按封板状态提示：持续封板只提示一次，开板与回封各提示一次；放量、20 日新高/新低每天各提示一次；急涨急跌与大盘异动按冷却时间提示。',
+  'anomaly.condTitle': '条件告警',
+  'anomaly.condNew': '新建条件',
+  'anomaly.condEmpty': '还没有条件规则。条件规则可以组合多个指标（涨跌幅、量比、RSI、跳空、板块涨幅等），满足时按冷却与每日上限提醒。',
+  'anomaly.condName': '名称',
+  'anomaly.condScope': '监控范围',
+  'anomaly.condScope.stock': '自选个股',
+  'anomaly.condScope.market': '大盘',
+  'anomaly.condValid': '有效期',
+  'anomaly.condFrom': '起',
+  'anomaly.condTo': '止',
+  'anomaly.condDaily': '每日上限',
+  'anomaly.condCooldown': '冷却（分钟）',
+  'anomaly.condChannel': '推送通道',
+  'anomaly.condChannelFollow': '跟随全局',
+  'anomaly.condTree': '条件树',
+  'anomaly.condAdd': '加条件',
+  'anomaly.condAddGroup': '加分组',
+  'anomaly.condRemove': '移除',
+  'anomaly.condTest': '试算',
+  'anomaly.condTestResult': '命中',
+  'anomaly.condTestEmpty': '当前快照下没有命中',
+  'anomaly.condHint': '「且」要求全部满足，「或」满足一条即可；分组可嵌套两层。',
+  'anomaly.condDeleteConfirm': '确定删除该条件规则？',
+  'anomaly.condSaved': '条件规则已保存',
+  'anomaly.condDeleted': '条件规则已删除',
+  'app.edit': '编辑',
+  'app.delete': '删除',
       'review.title': '复盘',
       'review.days': '回看',
       'review.judged': '样本',
@@ -1266,6 +1293,33 @@ window.__ModuleLoader__.load({
       'anomaly.cleared': 'Alerts cleared',
       'anomaly.rulesHint':
         'Limit up/down alerts follow the seal state: one alert while it stays sealed, one when it opens and one more when it re-seals. Volume and 20-day high/low alert once per day. Jumps and market moves keep the cooldown.',
+  'anomaly.condTitle': 'Conditional alerts',
+  'anomaly.condNew': 'New rule',
+  'anomaly.condEmpty': 'No conditional rules yet. Combine indicators (change %, volume ratio, RSI, gap, sector move...) and get alerts with cooldown and a daily cap.',
+  'anomaly.condName': 'Name',
+  'anomaly.condScope': 'Scope',
+  'anomaly.condScope.stock': 'Watchlist',
+  'anomaly.condScope.market': 'Index',
+  'anomaly.condValid': 'Valid window',
+  'anomaly.condFrom': 'from',
+  'anomaly.condTo': 'to',
+  'anomaly.condDaily': 'Daily cap',
+  'anomaly.condCooldown': 'Cooldown (min)',
+  'anomaly.condChannel': 'Channel',
+  'anomaly.condChannelFollow': 'Follow global',
+  'anomaly.condTree': 'Condition tree',
+  'anomaly.condAdd': 'Add condition',
+  'anomaly.condAddGroup': 'Add group',
+  'anomaly.condRemove': 'Remove',
+  'anomaly.condTest': 'Test',
+  'anomaly.condTestResult': 'Matched',
+  'anomaly.condTestEmpty': 'Nothing matches the current snapshot',
+  'anomaly.condHint': 'AND needs every item; OR needs one. Groups can nest two levels.',
+  'anomaly.condDeleteConfirm': 'Delete this conditional rule?',
+  'anomaly.condSaved': 'Conditional rule saved',
+  'anomaly.condDeleted': 'Conditional rule deleted',
+  'app.edit': 'Edit',
+  'app.delete': 'Delete',
       'review.title': 'Review',
       'review.days': 'Lookback',
       'review.judged': 'Samples',
@@ -2158,6 +2212,21 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 @keyframes sw-pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .sw-spin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sw-rot .8s linear infinite;display:inline-block}
 @keyframes sw-rot{to{transform:rotate(360deg)}}
+.sw-cond-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--dsw-alias-border-l1)}
+.sw-cond-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sw-cond-name{display:flex;gap:8px;align-items:center;font-weight:600}
+.sw-cond-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw-cond-form{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.sw-cond-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.sw-cond-inline .sw-input{width:auto;min-width:120px}
+.sw-cond-group{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+.sw-cond-group-nested{margin-left:14px;background:var(--dsw-alias-bg-layer-1)}
+.sw-cond-group-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw-cond-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:3px 0}
+.sw-cond-ind{min-width:150px}
+.sw-cond-cmp{width:70px}
+.sw-cond-value{width:96px}
+.sw-cond-test{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-1);display:flex;flex-direction:column;gap:3px}
 @media (max-width:900px){.sw-body{grid-template-columns:1fr}.sw-col-left{border-right:none;border-bottom:1px solid var(--dsw-alias-border-l1);max-height:42vh}.sw-cards{grid-template-columns:1fr}.sw-hero{flex-direction:column;gap:12px}.sw-hero-side{align-items:flex-start;min-width:0}}
 `
 
@@ -4343,6 +4412,320 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
+        function ConditionAlerts(props) {
+          const [rules, setRules] = useState([])
+          const [indicators, setIndicators] = useState([])
+          const [comparators, setComparators] = useState(['>', '>=', '<', '<=', '=='])
+          const [draft, setDraft] = useState(null)
+          const [busy, setBusy] = useState(false)
+          const [error, setError] = useState('')
+          const [message, setMessage] = useState('')
+          const [tested, setTested] = useState(null)
+
+          const load = async () => {
+            try {
+              const next = await api('/conditions')
+              setRules(next.rules || [])
+              setIndicators(next.indicators || [])
+              setComparators(next.comparators || ['>', '>=', '<', '<=', '=='])
+            } catch (err) {
+              setError(err.message)
+            }
+          }
+
+          useEffect(() => {
+            load()
+          }, [])
+
+          const blank = () => ({
+            name: '',
+            enabled: true,
+            scope: 'stock',
+            validFrom: '',
+            validTo: '',
+            dailyLimit: 20,
+            cooldownMin: 30,
+            channel: '',
+            tree: { op: 'and', items: [{ indicator: 'changePct', comparator: '>=', value: 2 }] },
+          })
+
+          const openNew = () => {
+            setError('')
+            setMessage('')
+            setTested(null)
+            setDraft(blank())
+          }
+          const openEdit = (rule) => {
+            setError('')
+            setMessage('')
+            setTested(null)
+            setDraft(JSON.parse(JSON.stringify(rule)))
+          }
+          const close = () => {
+            setDraft(null)
+            setTested(null)
+          }
+          const field = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }))
+
+          const cloneTree = () => JSON.parse(JSON.stringify(draft.tree))
+          const patchItem = (path, patch) => {
+            setDraft((prev) => {
+              const tree = JSON.parse(JSON.stringify(prev.tree))
+              const target = path.length === 1 ? tree.items[path[0]] : tree.items[path[0]].items[path[1]]
+              if (target) Object.assign(target, patch)
+              return { ...prev, tree }
+            })
+          }
+          const removeItem = (path) =>
+            setDraft((prev) => {
+              const tree = JSON.parse(JSON.stringify(prev.tree))
+              if (path.length === 1) tree.items.splice(path[0], 1)
+              else {
+                tree.items[path[0]].items.splice(path[1], 1)
+                if (tree.items[path[0]].items.length === 0) tree.items.splice(path[0], 1)
+              }
+              return { ...prev, tree }
+            })
+          const addCondition = (group) =>
+            setDraft((prev) => {
+              const tree = cloneTree()
+              const item = { indicator: prev.scope === 'market' ? 'indexChangePct' : 'changePct', comparator: '>=', value: 2 }
+              if (group === null) tree.items.push(item)
+              else tree.items[group].items.push(item)
+              return { ...prev, tree }
+            })
+          const addGroup = () =>
+            setDraft((prev) => {
+              const tree = cloneTree()
+              tree.items.push({ op: 'or', items: [{ indicator: 'volumeRatio', comparator: '>=', value: 1.5 }] })
+              return { ...prev, tree }
+            })
+
+          const save = async () => {
+            setBusy(true)
+            setError('')
+            try {
+              const next = await api('/conditions/save', { rule: draft })
+              setRules(next.rules || [])
+              setDraft(null)
+              setMessage(t('anomaly.condSaved'))
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setBusy(false)
+            }
+          }
+          const remove = async (rule) => {
+            if (!window.confirm(t('anomaly.condDeleteConfirm'))) return
+            try {
+              const next = await api('/conditions/delete', { id: rule.id })
+              setRules(next.rules || [])
+              setMessage(t('anomaly.condDeleted'))
+            } catch (err) {
+              setError(err.message)
+            }
+          }
+          const toggle = async (rule, enabled) => {
+            try {
+              const next = await api('/conditions/toggle', { id: rule.id, enabled })
+              setRules(next.rules || [])
+            } catch (err) {
+              setError(err.message)
+            }
+          }
+          const test = async () => {
+            setBusy(true)
+            setError('')
+            try {
+              setTested(await api('/conditions/test', { rule: draft }))
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setBusy(false)
+            }
+          }
+
+          const unitOf = (id) => (indicators.find((item) => item.id === id)?.unit) || ''
+          const labelOf = (id) => indicators.find((item) => item.id === id)?.label || id
+          const treeText = (node) => {
+            if (!node || !Array.isArray(node.items) || node.items.length === 0) return '—'
+            const joiner = node.op === 'or' ? ' 或 ' : ' 且 '
+            return node.items
+              .map((item) =>
+                Array.isArray(item.items) ? '(' + treeText(item) + ')' : item.indicator + ' ' + item.comparator + ' ' + item.value + unitOf(item.indicator),
+              )
+              .join(joiner)
+          }
+
+          const options = (scope) =>
+            indicators
+              .filter((item) => (scope === 'market' ? item.scope === 'market' : item.scope === 'stock'))
+              .map((item) => h('option', { value: item.id, key: item.id }, item.label + (item.unit ? ' (' + item.unit + ')' : '')))
+
+          const conditionRow = (item, path) =>
+            h(
+              'div',
+              { className: 'sw-cond-row', key: 'c' + path.join('-') },
+              h('select', { className: 'sw-select sw-cond-ind', value: item.indicator, onChange: (event) => patchItem(path, { indicator: event.target.value }) }, options(draft.scope)),
+              h(
+                'select',
+                { className: 'sw-select sw-cond-cmp', value: item.comparator, onChange: (event) => patchItem(path, { comparator: event.target.value }) },
+                comparators.map((cmp) => h('option', { value: cmp, key: cmp }, cmp)),
+              ),
+              h('input', {
+                className: 'sw-input sw-cond-value',
+                type: 'number',
+                value: item.value,
+                onChange: (event) => patchItem(path, { value: Number(event.target.value) }),
+              }),
+              h('span', { className: 'sw-hint' }, unitOf(item.indicator)),
+              h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => removeItem(path) }, t('anomaly.condRemove')),
+            )
+
+          const groupBox = (group, index) => {
+            const isRoot = index === null
+            return h(
+              'div',
+              { className: isRoot ? 'sw-cond-group' : 'sw-cond-group sw-cond-group-nested', key: isRoot ? 'root' : 'g' + index },
+              h(
+                'div',
+                { className: 'sw-cond-group-head' },
+                h(
+                  'div',
+                  { className: 'sw-seg' },
+                  ['and', 'or'].map((op) =>
+                    h(
+                      'button',
+                      {
+                        className: 'sw-seg-btn',
+                        type: 'button',
+                        key: op,
+                        'data-active': group.op === op,
+                        onClick: () =>
+                          setDraft((prev) => {
+                            const tree = cloneTree()
+                            if (isRoot) tree.op = op
+                            else tree.items[index].op = op
+                            return { ...prev, tree }
+                          }),
+                      },
+                      op === 'and' ? '且' : '或',
+                    ),
+                  ),
+                ),
+                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => addCondition(isRoot ? null : index) }, t('anomaly.condAdd')),
+                !isRoot ? h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => removeItem([index]) }, t('anomaly.condRemove')) : null,
+              ),
+              group.items.map((item, at) => (Array.isArray(item.items) ? groupBox(item, at) : conditionRow(item, isRoot ? [at] : [index, at]))),
+            )
+          }
+
+          return h(
+            'div',
+            { className: 'sw-card' },
+            h(
+              'div',
+              { className: 'sw-card-title' },
+              t('anomaly.condTitle'),
+              h('button', { className: 'sw-btn sw-btn-sm', type: 'button', style: { marginLeft: 'auto' }, onClick: openNew }, t('anomaly.condNew')),
+            ),
+            error ? h('div', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error) : null,
+            message ? h('div', { className: 'sw-hint' }, message) : null,
+            rules.length === 0
+              ? h('div', { className: 'sw-hint', style: { lineHeight: 1.6 } }, t('anomaly.condEmpty'))
+              : rules.map((rule) =>
+                  h(
+                    'div',
+                    { className: 'sw-cond-item', key: rule.id },
+                    h(
+                      'div',
+                      { className: 'sw-cond-main' },
+                      h('div', { className: 'sw-cond-name' }, h('span', {}, rule.name), h('span', { className: 'sw-pill' }, rule.scope === 'market' ? t('anomaly.condScope.market') : t('anomaly.condScope.stock'))),
+                      h('div', { className: 'sw-hint' }, treeText(rule.tree)),
+                      h(
+                        'div',
+                        { className: 'sw-hint' },
+                        (rule.validFrom || rule.validTo ? t('anomaly.condValid') + ' ' + (rule.validFrom || '…') + ' → ' + (rule.validTo || '…') + ' · ' : '') +
+                          t('anomaly.condDaily') + ' ' + rule.dailyLimit + ' · ' + t('anomaly.condCooldown') + ' ' + rule.cooldownMin + ' · ' +
+                          (rule.channel ? t('push.channel.' + rule.channel) : t('anomaly.condChannelFollow')),
+                      ),
+                    ),
+                    h(
+                      'div',
+                      { className: 'sw-cond-actions' },
+                      h('label', { className: 'sw-check' }, h('input', { type: 'checkbox', checked: rule.enabled !== false, onChange: (event) => toggle(rule, event.target.checked) }), h('span', {}, '')),
+                      h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => openEdit(rule) }, t('app.edit')),
+                      h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => remove(rule) }, t('app.delete')),
+                    ),
+                  ),
+                ),
+            draft
+              ? h(
+                  ModalShell,
+                  { title: draft.id ? t('app.edit') : t('anomaly.condNew'), onClose: close },
+                  h('div', { className: 'sw-cond-form' }, h('label', { className: 'sw-settings-label' }, t('anomaly.condName')), h('input', { className: 'sw-input', value: draft.name, onChange: (event) => field('name', event.target.value) })),
+                  h(
+                    'div',
+                    { className: 'sw-cond-form' },
+                    h('label', { className: 'sw-settings-label' }, t('anomaly.condScope')),
+                    h(
+                      'select',
+                      { className: 'sw-select', value: draft.scope, onChange: (event) => field('scope', event.target.value) },
+                      h('option', { value: 'stock' }, t('anomaly.condScope.stock')),
+                      h('option', { value: 'market' }, t('anomaly.condScope.market')),
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-cond-inline' },
+                    h('label', { className: 'sw-settings-label' }, t('anomaly.condValid')),
+                    h('input', { className: 'sw-input', type: 'date', value: draft.validFrom, onChange: (event) => field('validFrom', event.target.value) }),
+                    h('input', { className: 'sw-input', type: 'date', value: draft.validTo, onChange: (event) => field('validTo', event.target.value) }),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-cond-inline' },
+                    h('label', { className: 'sw-settings-label' }, t('anomaly.condDaily')),
+                    h('input', { className: 'sw-input sw-cond-value', type: 'number', min: 1, max: 500, value: draft.dailyLimit, onChange: (event) => field('dailyLimit', Number(event.target.value)) }),
+                    h('label', { className: 'sw-settings-label' }, t('anomaly.condCooldown')),
+                    h('input', { className: 'sw-input sw-cond-value', type: 'number', min: 0, max: 1440, value: draft.cooldownMin, onChange: (event) => field('cooldownMin', Number(event.target.value)) }),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-cond-inline' },
+                    h('label', { className: 'sw-settings-label' }, t('anomaly.condChannel')),
+                    h(
+                      'select',
+                      { className: 'sw-select', value: draft.channel || '', onChange: (event) => field('channel', event.target.value) },
+                      h('option', { value: '' }, t('anomaly.condChannelFollow')),
+                      ['dingtalk', 'wecom', 'feishu', 'bark', 'serverchan', 'pushplus', 'telegram', 'webhook'].map((id) => h('option', { value: id, key: id }, t('push.channel.' + id))),
+                    ),
+                  ),
+                  h('div', { className: 'sw-settings-label' }, t('anomaly.condTree')),
+                  groupBox(draft.tree, null),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: addGroup }, t('anomaly.condAddGroup')),
+                  h('div', { className: 'sw-hint' }, t('anomaly.condHint')),
+                  tested
+                    ? h(
+                        'div',
+                        { className: 'sw-cond-test' },
+                        h('strong', {}, t('anomaly.condTestResult') + ' ' + tested.matched.length + '/' + tested.total),
+                        tested.matched.length === 0
+                          ? h('div', { className: 'sw-hint' }, t('anomaly.condTestEmpty'))
+                          : tested.matched.map((row) => h('div', { className: 'sw-hint', key: row.code || row.name }, (row.name || row.code) + '：' + row.hits.join('；'))),
+                      )
+                    : null,
+                  h(
+                    'div',
+                    { className: 'sw-import-foot' },
+                    h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: busy, onClick: test }, t('anomaly.condTest')),
+                    h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy, onClick: save }, busy ? t('app.saving') : t('app.save')),
+                  ),
+                )
+              : null,
+          )
+        }
+
         function AnomalyPanel(props) {
           const cfg = props.settings || {}
           const alerts = props.alerts || []
@@ -4493,6 +4876,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: busy, onClick: save }, t('app.save')),
               ),
             ),
+            h(ConditionAlerts),
             h(
               'div',
               { className: 'sw-card' },
@@ -4511,7 +4895,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           'div',
                           {},
                           `${alert.name} ${alert.code} `,
-                          h('span', { className: 'sw-pill sw-pill-warn' }, alert.label),
+                          h('span', { className: 'sw-pill sw-pill-warn' }, alert.ruleName || alert.label),
                         ),
                         h(
                           'span',
@@ -4960,6 +5344,18 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   ),
                 ),
               ),
+              data.execution
+                ? h(
+                    'div',
+                    { className: 'sw-sub-title', style: { display: 'flex', gap: 12, alignItems: 'baseline' } },
+                    h('span', null, t('hold.tradeStats')),
+                    h(
+                      'span',
+                      { className: 'sw-hint' },
+                      `${data.execution.count} ${t('report.runs')} · ${t('hold.avgDeviation')} ${Number(data.execution.avgDeviation ?? 0).toFixed(2)}%`,
+                    ),
+                  )
+                : null,
               h('h4', { className: 'sw-sub-title' }, t('report.suggestions')),
               (data.suggestions || []).length
                 ? data.suggestions.map((item, index) =>

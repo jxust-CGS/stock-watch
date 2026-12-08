@@ -48,6 +48,14 @@ import { runScreen } from './lib/screen.js'
 import { BENCHMARKS, batchId, computeScorecard, createPickStore } from './lib/picks.js'
 import { analyzeRun, summarizeReports } from './lib/report.js'
 import { decorateStocks, planFor, computeRisk, applyTrade, tradeStats, normalizePortfolio } from './lib/portfolio.js'
+import {
+  INDICATORS,
+  COMPARATORS,
+  evaluateTree,
+  conditionTreeText,
+  normalizeConditionRule,
+  normalizeConditionRules,
+} from './lib/conditions.js'
 import { buildProposal } from './lib/audit.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
@@ -662,6 +670,7 @@ export function apply(ctx) {
       analyzed: analyses.length,
       skipped,
       days: windowDays,
+      execution: tradeStats(state.portfolio),
       analyzedAt: Date.now(),
     }
   }
@@ -1336,6 +1345,131 @@ export function apply(ctx) {
     return { plan: stock.plan, holding: stock.holding, summary: payload.portfolio.summary }
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Conditional alerts                                                */
+  /* ---------------------------------------------------------------- */
+
+  const pad2 = (value) => String(value).padStart(2, '0')
+  const conditionDayKey = (now) => {
+    const date = new Date(now)
+    return `${date.getFullYear()}${pad2(date.getMonth() + 1)}${pad2(date.getDate())}`
+  }
+  const conditionDateKey = (now) => {
+    const date = new Date(now)
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
+  }
+
+  function conditionBook() {
+    return { rules: normalizeConditionRules(state.conditionRules), indicators: INDICATORS, comparators: COMPARATORS }
+  }
+
+  function saveConditionRule(body) {
+    const rule = normalizeConditionRule(body?.rule || body)
+    const list = normalizeConditionRules(state.conditionRules)
+    const at = list.findIndex((item) => item.id === rule.id)
+    if (at >= 0) list[at] = rule
+    else list.unshift(rule)
+    state.conditionRules = list.slice(0, 50)
+    persist()
+    return conditionBook()
+  }
+
+  function deleteConditionRule(id) {
+    const key = String(id || '').trim()
+    if (!key) throw new Error('请选择要删除的条件规则')
+    state.conditionRules = normalizeConditionRules(state.conditionRules).filter((rule) => rule.id !== key)
+    persist()
+    return conditionBook()
+  }
+
+  function toggleConditionRule(body) {
+    const key = String(body?.id || '').trim()
+    const enabled = body?.enabled !== false
+    if (!key) throw new Error('请选择条件规则')
+    state.conditionRules = normalizeConditionRules(state.conditionRules).map((rule) => (rule.id === key ? { ...rule, enabled } : rule))
+    persist()
+    return conditionBook()
+  }
+
+  function testConditionRule(body) {
+    const rule = normalizeConditionRule(body?.rule || body)
+    const payload = publicPayload()
+    const targets = rule.scope === 'market' ? [{ code: '', name: '大盘', kind: 'market' }] : payload.stocks
+    const matched = []
+    for (const stock of targets) {
+      const result = evaluateTree(rule.tree, { stock: rule.scope === 'market' ? null : stock, market: state.market })
+      if (result.matched) matched.push({ code: stock.code, name: stock.name, hits: result.hits })
+    }
+    return { rule, matched, total: targets.length, text: conditionTreeText(rule.tree) }
+  }
+
+  let lastConditionAt = 0
+
+  function evaluateConditionRules(now = Date.now()) {
+    const rules = normalizeConditionRules(state.conditionRules).filter((rule) => rule.enabled)
+    if (!rules.length) return []
+    if (now - lastConditionAt < 60_000) return []
+    lastConditionAt = now
+    const day = conditionDayKey(now)
+    const today = conditionDateKey(now)
+    const bucket = state.conditionHits && state.conditionHits.day === day ? state.conditionHits : { day, counts: {} }
+    const cooldowns = state.anomalyCooldowns && typeof state.anomalyCooldowns === 'object' ? state.anomalyCooldowns : {}
+    const payload = publicPayload()
+    const fired = []
+    for (const rule of rules) {
+      if (rule.validFrom && today < rule.validFrom) continue
+      if (rule.validTo && today > rule.validTo) continue
+      if ((bucket.counts[rule.id] || 0) >= rule.dailyLimit) continue
+      const targets = rule.scope === 'market' ? [{ code: '', name: '大盘', kind: 'market' }] : payload.stocks
+      for (const stock of targets) {
+        const cooldownKey = `cond:${rule.id}:${stock.code || '*'}`
+        if ((cooldowns[cooldownKey] || 0) > now) continue
+        const result = evaluateTree(rule.tree, { stock: rule.scope === 'market' ? null : stock, market: state.market })
+        if (!result.matched) continue
+        const alert = {
+          id: `alert-${now}-${Math.random().toString(36).slice(2, 7)}`,
+          at: now,
+          code: stock.code || '',
+          name: stock.name || '',
+          kind: stock.kind || 'market',
+          rule: 'condition',
+          ruleId: rule.id,
+          ruleName: rule.name,
+          title: rule.name,
+          detail: result.hits.join('；') || conditionTreeText(rule.tree),
+          channel: rule.channel || '',
+          fresh: true,
+        }
+        fired.push(alert)
+        cooldowns[cooldownKey] = now + rule.cooldownMin * 60_000
+        bucket.counts[rule.id] = (bucket.counts[rule.id] || 0) + 1
+        if (bucket.counts[rule.id] >= rule.dailyLimit) break
+      }
+    }
+    if (!fired.length) return []
+    state.anomalyCooldowns = cooldowns
+    state.conditionHits = bucket
+    state.alerts = [...fired, ...(Array.isArray(state.alerts) ? state.alerts : [])].slice(0, 100)
+    persist()
+    if (state.settings.push?.enabled) {
+      const groups = new Map()
+      for (const alert of fired) {
+        const channel = alert.channel || ''
+        if (!groups.has(channel)) groups.set(channel, [])
+        groups.get(channel).push(alert)
+      }
+      for (const [channel, list] of groups) {
+        const text = `**条件告警 · ${list.length} 条**\n\n${list
+          .map((alert) => `· **${alert.name || '大盘'}**：${alert.detail}`)
+          .join('\n')}`
+        Promise.resolve()
+          .then(() => deliver({ title: `条件告警 · ${list.length} 条`, text, channel }))
+          .catch(() => {})
+      }
+    }
+    return fired
+  }
+
   async function portfolioRisk(force = false) {
     const payload = publicPayload()
     const held = payload.stocks.filter((stock) => stock.holding)
@@ -1473,6 +1607,9 @@ export function apply(ctx) {
         stats: tradeStats(state.portfolio),
         trades: (state.portfolio.trades || []).slice(0, 20),
       },
+      conditionRules: state.conditionRules || [],
+      conditionIndicators: INDICATORS,
+      conditionComparators: COMPARATORS,
     }
   }
 
@@ -2524,6 +2661,30 @@ export function apply(ctx) {
         sendJSON(response, 200, { ok: true, data })
         return
       }
+      if (route === '/conditions' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: conditionBook() })
+        return
+      }
+      if (route === '/conditions/save' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: saveConditionRule(body) })
+        return
+      }
+      if (route === '/conditions/delete' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: deleteConditionRule(body?.id) })
+        return
+      }
+      if (route === '/conditions/toggle' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: toggleConditionRule(body) })
+        return
+      }
+      if (route === '/conditions/test' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: testConditionRule(body) })
+        return
+      }
       if (route === '/backup/list' && request.method === 'GET') {
         const backups = await listBackups()
         sendJSON(response, 200, { ok: true, data: { dir: backupsDir(), keep: 14, backups } })
@@ -3301,14 +3462,33 @@ export function apply(ctx) {
     const keyMinutes = [580, 630, 790, 870, 940] // 09:40 10:30 13:10 14:30 15:40
     const timer = setInterval(() => {
       const cfg = state.settings.anomaly
-      if (!cfg || cfg.enabled === false) return
+      if (!cfg || cfg.enabled === false) {
+        try {
+          evaluateConditionRules()
+        } catch {
+          // Conditional alerts run even when the built-in anomaly monitor is off.
+        }
+        return
+      }
       const now = new Date()
       const minutes = now.getHours() * 60 + now.getMinutes()
       const nearKey = keyMinutes.some((mark) => Math.abs(minutes - mark) <= 10)
       // Poll faster around the key slots, slower (>= 120s) for the rest of the session.
       const interval = (nearKey ? 60 : Math.max(120, cfg.intervalSec || 90)) * 1000
-      if (Date.now() - anomalyMonitor.lastCheckAt() < interval) return
+      if (Date.now() - anomalyMonitor.lastCheckAt() < interval) {
+        try {
+          evaluateConditionRules()
+        } catch {
+          // A single broken rule must not stop the anomaly scheduler.
+        }
+        return
+      }
       anomalyMonitor.check().catch(() => {})
+      try {
+        evaluateConditionRules()
+      } catch {
+        // A single broken rule must not stop the anomaly scheduler.
+      }
     }, 15_000)
     return () => clearInterval(timer)
   }, 'stock-watch: anomaly')
