@@ -614,6 +614,17 @@ window.__ModuleLoader__.load({
   'hold.title': '持仓',
   'hold.watchSection': '自选',
   'hold.section': '持有',
+  'hold.upgrade': '升级为持仓',
+  'hold.upgradeHint': '录入数量与成本后进入持有列表',
+  'hold.upgradeTitle': '升级为持仓',
+  'hold.upgraded': '已升级为持仓',
+  'hold.demote': '退回自选',
+  'hold.demoteHint': '仅退出持有列表，自选保留',
+  'hold.demoteConfirm': '退回自选？持仓会被清空，股票仍留在自选列表。',
+  'hold.demoteShort': '确认退回',
+  'app.invalid': '无效',
+  'hold.demoted': '已退回自选',
+  'hold.lockedHint': '持仓中的股票不能删除，请先退回自选',
   'hold.qty': '持仓数量',
   'hold.qtyShort': '持仓',
   'hold.cost': '成本价',
@@ -1382,6 +1393,17 @@ window.__ModuleLoader__.load({
   'hold.title': 'Holding',
   'hold.watchSection': 'Watchlist',
   'hold.section': 'Positions',
+  'hold.upgrade': 'Move to holdings',
+  'hold.upgradeHint': 'Enter quantity and cost to move it into the holdings list',
+  'hold.upgradeTitle': 'Move to holdings',
+  'hold.upgraded': 'Moved to holdings',
+  'hold.demote': 'Back to watchlist',
+  'hold.demoteHint': 'Leaves the holdings list, stays in the watchlist',
+  'hold.demoteConfirm': 'Move back to the watchlist? The position will be cleared, the stock stays watched.',
+  'hold.demoteShort': 'Confirm',
+  'app.invalid': 'Invalid',
+  'hold.demoted': 'Moved back to watchlist',
+  'hold.lockedHint': 'A held stock cannot be removed; move it back to the watchlist first',
   'hold.qty': 'Quantity',
   'hold.qtyShort': 'Qty',
   'hold.cost': 'Cost',
@@ -1634,6 +1656,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-price{font-size:13px;font-weight:600}
 .sw-row-pct{font-size:11px}
 .sw-row-remove{position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .15s}
+.sw-row{padding-right:78px}
+.sw-row-actions{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;gap:4px;align-items:center;opacity:0;transition:opacity .15s}
+.sw-row:hover .sw-row-actions,.sw-row[data-active='true'] .sw-row-actions{opacity:1}
+.sw-row-actions .sw-row-remove{position:static;right:auto;top:auto;transform:none;opacity:1}
+.sw-row-actions .sw-btn{white-space:nowrap}
+.sw-row-holding span{margin-left:8px}
+.sw-section-pnl-wrap{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sw-section-pnl-wrap .sw-section-risk{margin-left:0}
 .sw-row:hover .sw-row-remove{opacity:1}
 .sw-pill{display:inline-flex;align-items:center;justify-content:center;padding:0 7px;height:18px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
 .sw-pill-up{color:var(--sw-up);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
@@ -3449,6 +3479,66 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h('span', { style: { flex: 1 } }),
               h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, t('hold.cancel')),
               h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy, onClick: save }, t('hold.save')),
+            ),
+          )
+        }
+
+        function UpgradeDialog(props) {
+          const stock = props.stock || {}
+          const quote = stock.quote || {}
+          const [qty, setQty] = useState('100')
+          const [cost, setCost] = useState(quote.price ? String(quote.price) : '')
+          const [note, setNote] = useState('')
+          const [busy, setBusy] = useState(false)
+          const [error, setError] = useState('')
+
+          const save = async () => {
+            const amount = Math.round(Number(qty))
+            const price = Number(cost)
+            if (!Number.isFinite(amount) || amount <= 0) return setError(t('hold.qty') + ' ' + t('app.invalid'))
+            if (!Number.isFinite(price) || price <= 0) return setError(t('hold.cost') + ' ' + t('app.invalid'))
+            setBusy(true)
+            setError('')
+            try {
+              const next = await api('/portfolio/position', { code: stock.code, qty: amount, cost: price, note })
+              if (props.onChanged) props.onChanged(next)
+              if (props.onDone) props.onDone(t('hold.upgraded'))
+              props.onClose()
+            } catch (err) {
+              setError(err.message)
+            } finally {
+              setBusy(false)
+            }
+          }
+
+          return h(
+            ModalShell,
+            { title: t('hold.upgradeTitle') + ' · ' + (displayName(stock.name) || stock.code), onClose: props.onClose },
+            error ? h('div', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error) : null,
+            h(
+              'div',
+              { className: 'sw-field' },
+              h('label', {}, t('hold.qty')),
+              h('input', { className: 'sw-input', type: 'number', min: 1, step: 100, value: qty, onChange: (event) => setQty(event.target.value) }),
+            ),
+            h(
+              'div',
+              { className: 'sw-field' },
+              h('label', {}, t('hold.cost')),
+              h('input', { className: 'sw-input', type: 'number', step: '0.001', value: cost, onChange: (event) => setCost(event.target.value) }),
+            ),
+            h(
+              'div',
+              { className: 'sw-field' },
+              h('label', {}, t('hold.note')),
+              h('input', { className: 'sw-input', value: note, onChange: (event) => setNote(event.target.value) }),
+            ),
+            h('div', { className: 'sw-hint' }, t('hold.upgradeHint')),
+            h(
+              'div',
+              { className: 'sw-import-foot' },
+              h('button', { className: 'sw-btn sw-btn-primary', type: 'button', disabled: busy, onClick: save }, busy ? t('app.saving') : t('app.save')),
+              h('button', { className: 'sw-btn', type: 'button', onClick: props.onClose }, t('app.cancel')),
             ),
           )
         }
@@ -8358,6 +8448,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [watchOpen, setWatchOpen] = useState(true)
           const [holdOpen, setHoldOpen] = useState(true)
           const [riskOpen, setRiskOpen] = useState(false)
+          const [upgrade, setUpgrade] = useState(null)
+          const [demoting, setDemoting] = useState(null)
           const [busy, setBusy] = useState(false)
           const [notice, setNotice] = useState('')
           const [confirmCode, setConfirmCode] = useState(null)
@@ -8523,6 +8615,23 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               : t('market.autoEvery').replace('{min}', String(Number(settings.autoQuoteMin) || 10))
           const quoteTitle = `${t('market.refreshQuotes')} · ${t('market.auto')} · ${autoLabel}`
 
+          const demoteStock = async (stock) => {
+            if (!stock || !stock.holding) return
+            if (demoting !== stock.code) {
+              setDemoting(stock.code)
+              setTimeout(() => setDemoting((value) => (value === stock.code ? null : value)), 3000)
+              return
+            }
+            setDemoting(null)
+            try {
+              const next = await api('/portfolio/position/remove', { code: stock.code })
+              applyData(next)
+              setNotice(t('hold.demoted'))
+            } catch (err) {
+              setNotice(err.message)
+            }
+          }
+
           const renderRow = (stock) => {
             const quote = stock.quote || {}
             const advice = stock.advice
@@ -8577,23 +8686,65 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     )
                   : h('span', { className: 'sw-row-advice-text' }, '—'),
               ),
+              stock.holding
+                ? h(
+                    'div',
+                    { className: 'sw-row-holding' },
+                    `${t('hold.qty')} ${stock.holding.qty}`,
+                    h('span', { className: toneOf(stock.holding.pnlPct) }, `${money(stock.holding.pnl)} (${pct(stock.holding.pnlPct)})`),
+                  )
+                : null,
               h(
-                'button',
-                {
-                  className: 'sw-btn sw-btn-sm sw-row-remove',
-                  type: 'button',
-                  title: t('app.remove'),
-                  'aria-label': `${t('app.remove')} ${displayName(stock.name) || stock.code}`,
-                  onClick: (event) => {
-                    event.stopPropagation()
-                    if (confirmCode === stock.code) removeStock(stock.code)
-                    else {
-                      setConfirmCode(stock.code)
-                      setTimeout(() => setConfirmCode((value) => (value === stock.code ? null : value)), 3000)
-                    }
-                  },
-                },
-                confirmCode === stock.code ? t('app.confirmRemove') : '✕',
+                'div',
+                { className: 'sw-row-actions' },
+                stock.holding
+                  ? h(
+                      'button',
+                      {
+                        className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                        type: 'button',
+                        title: t('hold.demoteHint'),
+                        onClick: (event) => {
+                          event.stopPropagation()
+                          demoteStock(stock)
+                        },
+                      },
+                      demoting === stock.code ? t('hold.demoteShort') : t('hold.demote'),
+                    )
+                  : h(
+                      'button',
+                      {
+                        className: 'sw-btn sw-btn-sm sw-btn-ghost sw-row-upgrade',
+                        type: 'button',
+                        title: t('hold.upgradeHint'),
+                        'aria-label': `${t('hold.upgrade')} ${displayName(stock.name) || stock.code}`,
+                        onClick: (event) => {
+                          event.stopPropagation()
+                          setUpgrade(stock)
+                        },
+                      },
+                      '↑',
+                    ),
+                stock.holding
+                  ? null
+                  : h(
+                      'button',
+                      {
+                        className: 'sw-btn sw-btn-sm sw-row-remove',
+                        type: 'button',
+                        title: t('app.remove'),
+                        'aria-label': `${t('app.remove')} ${displayName(stock.name) || stock.code}`,
+                        onClick: (event) => {
+                          event.stopPropagation()
+                          if (confirmCode === stock.code) removeStock(stock.code)
+                          else {
+                            setConfirmCode(stock.code)
+                            setTimeout(() => setConfirmCode((value) => (value === stock.code ? null : value)), 3000)
+                          }
+                        },
+                      },
+                      confirmCode === stock.code ? t('app.confirmRemove') : '✕',
+                    ),
               ),
             )
           }
@@ -8601,57 +8752,62 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const heldStocks = stocks.filter((stock) => stock.holding)
           const watchStocks = stocks.filter((stock) => !stock.holding)
           const heldSummary = (data && data.portfolio && data.portfolio.summary) || {}
+          const riskButton = h(
+            'button',
+            {
+              className: 'sw-btn sw-btn-sm sw-btn-ghost sw-section-risk',
+              type: 'button',
+              onClick: (event) => {
+                event.stopPropagation()
+                setRiskOpen(true)
+              },
+              title: t('hold.riskTitle'),
+            },
+            t('hold.risk'),
+          )
+          const sectionHead = (options) =>
+            h(
+              'div',
+              {
+                className: 'sw-section-head' + (options.hold ? ' sw-section-hold' : ''),
+                role: 'button',
+                tabIndex: 0,
+                onClick: options.toggle,
+                onKeyDown: (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') options.toggle()
+                },
+              },
+              h('span', { className: 'sw-section-caret', 'data-open': options.open ? 'true' : 'false' }, '▸'),
+              h('span', { className: 'sw-section-title' }, options.label),
+              h('span', { className: 'sw-section-count' }, String(options.count)),
+              options.extra || null,
+            )
           const sections = h(
             'div',
             { className: 'sw-sections' },
-            h(
-              'div',
-              {
-                className: 'sw-section-head',
-                role: 'button',
-                tabIndex: 0,
-                onClick: () => setWatchOpen((value) => !value),
-                onKeyDown: (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') setWatchOpen((value) => !value)
-                },
-              },
-              h('span', { className: 'sw-section-caret', 'data-open': watchOpen ? 'true' : 'false' }, '▸'),
-              h('span', { className: 'sw-section-title' }, t('hold.watchSection')),
-              h('span', { className: 'sw-section-count' }, String(watchStocks.length)),
-            ),
-            watchOpen ? watchStocks.map((stock) => renderRow(stock)) : null,
-            h(
-              'div',
-              {
-                className: 'sw-section-head sw-section-hold',
-                role: 'button',
-                tabIndex: 0,
-                onClick: () => setHoldOpen((value) => !value),
-                onKeyDown: (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') setHoldOpen((value) => !value)
-                },
-              },
-              h('span', { className: 'sw-section-caret', 'data-open': holdOpen ? 'true' : 'false' }, '▸'),
-              h('span', { className: 'sw-section-title' }, t('hold.section')),
-              h('span', { className: 'sw-section-count' }, String(heldStocks.length)),
-              heldSummary.pnl !== undefined && heldStocks.length
-                ? h('span', { className: `sw-section-pnl ${toneOf(heldSummary.pnlPct)}` }, `${money(heldSummary.pnl)} (${pct(heldSummary.pnlPct)})`)
-                : null,
-              h(
-                'button',
-                {
-                  className: 'sw-btn sw-btn-sm sw-btn-ghost sw-section-risk',
-                  type: 'button',
-                  onClick: (event) => {
-                    event.stopPropagation()
-                    setRiskOpen(true)
-                  },
-                  title: t('hold.riskTitle'),
-                },
-                t('hold.risk'),
+            sectionHead({
+              hold: true,
+              label: t('hold.section'),
+              count: heldStocks.length,
+              open: holdOpen,
+              toggle: () => setHoldOpen((value) => !value),
+              extra: h(
+                'span',
+                { className: 'sw-section-pnl-wrap' },
+                heldSummary.pnl !== undefined && heldStocks.length
+                  ? h('span', { className: `sw-section-pnl ${toneOf(heldSummary.pnlPct)}` }, `${money(heldSummary.pnl)} (${pct(heldSummary.pnlPct)})`)
+                  : null,
+                riskButton,
               ),
-            ),
+            }),
             holdOpen ? heldStocks.map((stock) => renderRow(stock)) : null,
+            sectionHead({
+              label: t('hold.watchSection'),
+              count: watchStocks.length,
+              open: watchOpen,
+              toggle: () => setWatchOpen((value) => !value),
+            }),
+            watchOpen ? watchStocks.map((stock) => renderRow(stock)) : null,
           )
 
           const TABS = [
@@ -8793,6 +8949,19 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   h('span', { className: 'sw-list-foot-time' }, quoteTime),
                 ),
                 riskOpen ? h(RiskDialog, { onClose: () => setRiskOpen(false) }) : null,
+          upgrade
+            ? h(UpgradeDialog, {
+                stock: upgrade,
+                onClose: () => setUpgrade(null),
+                onChanged: (next) => {
+                  applyData(next)
+                  const code = upgrade.code
+                  setUpgrade(null)
+                  setSelected(code)
+                },
+                onDone: (message) => setNotice(message),
+              })
+            : null,
               ),
               h(
                 'div',

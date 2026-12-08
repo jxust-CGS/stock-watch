@@ -2023,6 +2023,8 @@ export function apply(ctx) {
     const target = String(code || '').trim()
     const index = state.stocks.findIndex((stock) => stock.code === target)
     if (index < 0) throw new Error('该股票不在自选列表中')
+    const held = state.portfolio && state.portfolio.positions ? state.portfolio.positions[target] : null
+    if (held && Number(held.qty) > 0) throw new Error('持仓中的股票不能删除，请先退回自选列表')
     const [stock] = state.stocks.splice(index, 1)
     const snapshot = state.snapshots[target]
     delete state.snapshots[target]
