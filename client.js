@@ -585,6 +585,7 @@ window.__ModuleLoader__.load({
       'market.regime.weak': '弱势',
       'market.sentiment': '市场情绪',
       'market.leaders': '领涨概念',
+  'market.leadersClosed': '收盘数据',
       'market.tipLead': '领涨个股',
       'market.tipEmpty': '暂无成分股数据',
       'market.above': '上证位于 20 日线上方',
@@ -1373,6 +1374,7 @@ window.__ModuleLoader__.load({
       'market.regime.weak': 'Weak',
       'market.sentiment': 'Sentiment',
       'market.leaders': 'Leading concepts',
+  'market.leadersClosed': 'Last close',
       'market.tipLead': 'Top movers',
       'market.tipEmpty': 'No constituents',
       'market.above': 'SSE above MA20',
@@ -1615,6 +1617,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-market-block{position:relative;flex:none;min-width:0}
 .sw-leaders{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);min-width:0}
 .sw-leaders-label{flex:none;font-size:10px;letter-spacing:.06em;color:var(--dsw-alias-label-tertiary);text-transform:uppercase}
+.sw-leaders-stale{flex:none;font-size:10px;color:var(--dsw-alias-label-tertiary);border:1px solid var(--dsw-alias-border-l1);border-radius:4px;padding:0 4px;line-height:14px}
 .sw-leaders-items{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 94%,transparent);mask-image:linear-gradient(to right,#000 94%,transparent)}
 .sw-leaders-items::-webkit-scrollbar{display:none}
 .sw-leader-chip{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:3px 8px;border-radius:999px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);font-size:11.5px;line-height:1.4;white-space:nowrap}
@@ -2628,6 +2631,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 'div',
                 { className: 'sw-leaders', key: 'leaders' },
                 h('span', { className: 'sw-leaders-label' }, t('market.leaders')),
+                market.topBoardsStale ? h('span', { className: 'sw-leaders-stale' }, t('market.leadersClosed')) : null,
                 h(
                   'div',
                   { className: 'sw-leaders-items' },

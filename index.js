@@ -561,13 +561,33 @@ export function apply(ctx) {
     deliver,
   })
 
+  function withBoards(previous, market) {
+    if (!market) return previous
+    const boards = Array.isArray(market.topBoards) ? market.topBoards : []
+    const prev = previous && Array.isArray(previous.topBoards) ? previous.topBoards : []
+    if (boards.length === 0 && prev.length > 0) {
+      return {
+        ...market,
+        topBoards: prev,
+        topBoardsStale: true,
+        topBoardsAt: (previous && previous.topBoardsAt) || (previous && previous.updatedAt) || Date.now(),
+      }
+    }
+    return {
+      ...market,
+      topBoardsStale: false,
+      topBoardsAt: boards.length ? Date.now() : (previous && previous.topBoardsAt) || null,
+    }
+  }
+
   async function refreshMarket() {
     const market = await loadMarket(sources).catch(() => null)
-    if (market) {
-      state.market = market
+    const merged = withBoards(state.market, market)
+    if (merged) {
+      state.market = merged
       persist()
     }
-    return market || state.market
+    return merged || state.market
   }
 
   function marketFor(kind) {
@@ -1708,10 +1728,13 @@ export function apply(ctx) {
     state.lastScanError = null
     const errors = []
     try {
-      const market = await loadMarket(sources).catch((error) => {
-        errors.push(`大盘数据：${error.message}`)
-        return state.market
-      })
+      const market = withBoards(
+        state.market,
+        await loadMarket(sources).catch((error) => {
+          errors.push(`大盘数据：${error.message}`)
+          return state.market
+        }),
+      )
       if (market) state.market = market
 
       const list = state.stocks.slice()
