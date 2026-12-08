@@ -584,6 +584,51 @@ window.__ModuleLoader__.load({
       'add.adding': '添加中…',
       'add.notFound': '未找到匹配的 A 股',
       'list.title': '自选列表',
+  'hold.title': '持仓',
+  'hold.watchSection': '自选',
+  'hold.section': '持有',
+  'hold.qty': '持仓数量',
+  'hold.qtyShort': '持仓',
+  'hold.cost': '成本价',
+  'hold.value': '市值',
+  'hold.pnl': '浮动盈亏',
+  'hold.pnlShort': '浮盈',
+  'hold.weight': '仓位占比',
+  'hold.note': '备注',
+  'hold.edit': '编辑持仓',
+  'hold.trade': '记录买卖',
+  'hold.save': '保存',
+  'hold.cancel': '取消',
+  'hold.remove': '清空持仓',
+  'hold.none': '还没有记录持仓，填写数量和成本后会显示浮盈与仓位建议。',
+  'hold.planAdd': '建议加 {n} 股',
+  'hold.planReduce': '建议减 {n} 股',
+  'hold.planHold': '维持当前仓位',
+  'hold.invalidation': '失效条件',
+  'hold.sellable': '可卖 {n} 股（T+1）',
+  'hold.buy': '买入',
+  'hold.sell': '卖出',
+  'hold.price': '成交价',
+  'hold.amount': '数量',
+  'hold.saveTrade': '记录成交',
+  'hold.tradeHint': '记录会并入持仓成本，并按当时建议动作统计执行偏差。',
+  'hold.risk': '组合风险',
+  'hold.riskTitle': '组合风险',
+  'hold.single': '单票集中度 HHI',
+  'hold.industry': '行业集中度 HHI',
+  'hold.correlation': '60 日相关性',
+  'hold.maxCorr': '最高 {n}',
+  'hold.effectiveN': '有效持仓 {n} 只',
+  'hold.drawdown': '最大回撤',
+  'hold.volatility': '年化波动',
+  'hold.tradeStats': '成交笔数',
+  'hold.avgDeviation': '平均偏差 {n}%',
+  'hold.top': '前五大持仓',
+  'hold.emptyRisk': '还没有持仓，补充持仓后才能计算组合风险。',
+  'hold.loading': '正在计算…',
+  'hold.trades': '最近成交',
+  'hold.removeTrade': '删除成交',
+  'hold.advice': '当时建议',
       'list.empty': '暂无自选股',
       'detail.none': '选择左侧个股查看操作建议',
       'forecast.title': '价格预测与关键点位',
@@ -1280,6 +1325,51 @@ window.__ModuleLoader__.load({
       'add.adding': 'Adding…',
       'add.notFound': 'No matching A-share found',
       'list.title': 'Watchlist',
+  'hold.title': 'Holding',
+  'hold.watchSection': 'Watchlist',
+  'hold.section': 'Positions',
+  'hold.qty': 'Quantity',
+  'hold.qtyShort': 'Qty',
+  'hold.cost': 'Cost',
+  'hold.value': 'Value',
+  'hold.pnl': 'P/L',
+  'hold.pnlShort': 'P/L',
+  'hold.weight': 'Weight',
+  'hold.note': 'Note',
+  'hold.edit': 'Edit holding',
+  'hold.trade': 'Record trade',
+  'hold.save': 'Save',
+  'hold.cancel': 'Cancel',
+  'hold.remove': 'Clear holding',
+  'hold.none': 'No holding yet. Enter quantity and cost to see P/L and position advice.',
+  'hold.planAdd': 'Add {n} shares',
+  'hold.planReduce': 'Cut {n} shares',
+  'hold.planHold': 'Keep current size',
+  'hold.invalidation': 'Invalidation',
+  'hold.sellable': '{n} sellable (T+1)',
+  'hold.buy': 'Buy',
+  'hold.sell': 'Sell',
+  'hold.price': 'Price',
+  'hold.amount': 'Quantity',
+  'hold.saveTrade': 'Save trade',
+  'hold.tradeHint': 'Trades fold into the average cost and are scored against the live advice.',
+  'hold.risk': 'Risk',
+  'hold.riskTitle': 'Portfolio risk',
+  'hold.single': 'Single-name HHI',
+  'hold.industry': 'Industry HHI',
+  'hold.correlation': '60d correlation',
+  'hold.maxCorr': 'max {n}',
+  'hold.effectiveN': '{n} effective names',
+  'hold.drawdown': 'Max drawdown',
+  'hold.volatility': 'Volatility (ann.)',
+  'hold.tradeStats': 'Trades',
+  'hold.avgDeviation': 'avg deviation {n}%',
+  'hold.top': 'Top holdings',
+  'hold.emptyRisk': 'No holdings yet — record a position to compute portfolio risk.',
+  'hold.loading': 'Calculating…',
+  'hold.trades': 'Recent trades',
+  'hold.removeTrade': 'Delete trade',
+  'hold.advice': 'Advice then',
       'list.empty': 'Watchlist is empty',
       'detail.none': 'Select a symbol to see the suggestion',
       'forecast.title': 'Forecast & key levels',
@@ -1576,6 +1666,52 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-run-title{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .sw-run-sub{font-size:12px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-run-pre{margin:0;padding:10px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+
+.sw-sections{display:flex;flex-direction:column}
+.sw-section-head{display:flex;align-items:center;gap:6px;padding:7px 14px 5px;cursor:pointer;user-select:none;color:var(--dsw-alias-label-secondary);font-size:11px;letter-spacing:.04em;text-transform:uppercase;position:sticky;top:0;background:var(--dsw-alias-bg-layer-1);z-index:2}
+.sw-section-head:hover{color:var(--dsw-alias-label-primary)}
+.sw-section-caret{transition:transform .15s ease;font-size:9px}
+.sw-section-caret[data-open='true']{transform:rotate(90deg)}
+.sw-section-title{font-weight:600}
+.sw-section-count{opacity:.65}
+.sw-section-pnl{margin-left:auto;font-weight:600;text-transform:none;letter-spacing:0}
+.sw-section-hold{margin-top:4px;border-top:1px solid var(--dsw-alias-border-l1)}
+.sw-section-risk{margin-left:auto;height:22px;padding:0 8px;font-size:11px;text-transform:none;letter-spacing:0}
+.sw-section-pnl + .sw-section-risk{margin-left:8px}
+.sw-row-holding{display:flex;align-items:center;gap:8px;padding:1px 0 0 0;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-row-pnl{margin-left:auto;font-weight:600}
+.sw-hold-card{margin:0}
+.sw-hold-actions{display:flex;gap:6px}
+.sw-hold-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;padding:10px 14px 4px}
+.sw-hold-cell{display:flex;flex-direction:column;gap:2px}
+.sw-hold-cell span{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-hold-cell strong{font-size:14px}
+.sw-hold-empty{padding:12px 14px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.sw-hold-plan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.sw-plan-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid transparent}
+.sw-pill-up{color:var(--sw-up);border-color:var(--sw-up)}
+.sw-pill-down{color:var(--sw-down);border-color:var(--sw-down)}
+.sw-pill-quiet{color:var(--dsw-alias-label-secondary);border-color:var(--dsw-alias-border-l1)}
+.sw-hold-invalidation{opacity:.85}
+.sw-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:oklch(0% 0 0 / .45);padding:20px}
+.sw-modal-card{width:min(520px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 18px 48px oklch(0% 0 0 / .35)}
+.sw-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.sw-modal-body{display:flex;flex-direction:column;gap:10px;padding:14px;overflow-y:auto}
+.sw-modal-foot{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--dsw-alias-border-l1)}
+.sw-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.sw-field .sw-input{width:100%}
+.sw-risk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.sw-risk-card{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px}
+.sw-risk-label{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-risk-card strong{font-size:16px}
+.sw-risk-detail{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-risk-weight{margin-left:auto;font-weight:600}
+.sw-trade-row{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:12px}
+.sw-trade-row:last-child{border-bottom:0}
+.sw-trade-row > span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-trade-dev{font-variant-numeric:tabular-nums}
+.sw-trade-del{border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:11px;padding:2px 4px;border-radius:4px}
+.sw-trade-del:hover{color:var(--sw-up)}
 .sw-run-detail{display:flex;flex-direction:column;gap:6px}
 .sw-sheet{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden}
 .sw-sheet-inline{position:static;inset:auto;z-index:auto;flex:1;min-height:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
@@ -3066,6 +3202,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
         function Detail(props) {
           const stock = props.stock
           const labels = props.labels || {}
+          const [dialog, setDialog] = useState(null)
           if (!stock) {
             return h(
               'div',
@@ -3078,6 +3215,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             { className: 'sw-detail' },
             h(AdviceHero, { stock }),
             h(ForecastPanel, { stock }),
+            h(HoldingCard, {
+              stock,
+              onEdit: () => setDialog('position'),
+              onTrade: () => setDialog('trade'),
+            }),
             h(ReasonsCard, { advice: stock.advice }),
             h(
               'div',
@@ -3093,6 +3235,280 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h('span', {}, t('app.disclaimer')),
               h('span', {}, `${stock.source ? `${labels[stock.source] || stock.source} · ` : ''}${t('footer.updated')} ${stock.scannedAt ? new Date(stock.scannedAt).toLocaleTimeString() : '—'}`),
               stock.source === 'tencent' ? h('span', { className: 'sw-fallback-note' }, t('detail.fallbackSource')) : null,
+            ),
+            dialog === 'position'
+              ? h(HoldingDialog, { stock, onChanged: props.onChanged, onClose: () => setDialog(null) })
+              : dialog === 'trade'
+                ? h(TradeDialog, { stock, onChanged: props.onChanged, onClose: () => setDialog(null) })
+                : null,
+          )
+        }
+
+        function money(value, digits = 2) {
+          if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—'
+          const n = Number(value)
+          return `${n > 0 ? '+' : ''}${n.toFixed(digits)}`
+        }
+
+        function HoldingCard(props) {
+          const stock = props.stock
+          const holding = stock && stock.holding
+          const plan = stock && stock.plan
+          const planText = (() => {
+            if (!plan) return ''
+            if (plan.side === 'add') return t('hold.planAdd').replace('{n}', String(plan.shares))
+            if (plan.side === 'reduce') return t('hold.planReduce').replace('{n}', String(plan.shares))
+            return t('hold.planHold')
+          })()
+          return h(
+            'section',
+            { className: 'sw-card sw-hold-card' },
+            h(
+              'div',
+              { className: 'sw-card-head' },
+              h('h3', {}, t('hold.title')),
+              h(
+                'div',
+                { className: 'sw-hold-actions' },
+                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onEdit }, t('hold.edit')),
+                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onTrade }, t('hold.trade')),
+              ),
+            ),
+            holding
+              ? h(
+                  'div',
+                  { className: 'sw-hold-grid' },
+                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.qty')), h('strong', {}, `${holding.qty}`)),
+                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.cost')), h('strong', {}, fmt(holding.cost, 3))),
+                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.value')), h('strong', {}, fmt(holding.value))),
+                  h(
+                    'div',
+                    { className: 'sw-hold-cell' },
+                    h('span', {}, t('hold.pnl')),
+                    h('strong', { className: toneOf(holding.pnlPct) }, `${money(holding.pnl)} (${pct(holding.pnlPct)})`),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-hold-cell' },
+                    h('span', {}, t('hold.weight')),
+                    h('strong', {}, holding.weight === null ? '—' : `${fmt(holding.weight, 1)}%`),
+                  ),
+                )
+              : h('div', { className: 'sw-hold-empty' }, t('hold.none')),
+            plan
+              ? h(
+                  'div',
+                  { className: 'sw-hold-plan' },
+                  h('span', { className: `sw-plan-pill ${plan.side === 'add' ? 'sw-pill-up' : plan.side === 'reduce' ? 'sw-pill-down' : 'sw-pill-quiet'}` }, planText),
+                  plan.invalidationText ? h('span', { className: 'sw-hold-invalidation' }, `${t('hold.invalidation')} · ${plan.invalidationText}`) : null,
+                  plan.sellable !== undefined && stock.kind !== 'hk' && stock.kind !== 'us'
+                    ? h('span', { className: 'sw-hold-sellable' }, t('hold.sellable').replace('{n}', String(plan.sellable)))
+                    : null,
+                )
+              : null,
+          )
+        }
+
+        function ModalShell(props) {
+          return h(
+            'div',
+            { className: 'sw-modal', role: 'dialog', 'aria-modal': 'true' },
+            h(
+              'div',
+              { className: 'sw-modal-card' },
+              h(
+                'div',
+                { className: 'sw-modal-head' },
+                h('strong', {}, props.title),
+                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, '✕'),
+              ),
+              props.children,
+            ),
+          )
+        }
+
+        function HoldingDialog(props) {
+          const stock = props.stock
+          const holding = stock && stock.holding
+          const [qty, setQty] = useState(holding ? String(holding.qty) : '')
+          const [cost, setCost] = useState(holding ? String(holding.cost) : '')
+          const [note, setNote] = useState(holding ? holding.note || '' : '')
+          const [busy, setBusy] = useState(false)
+          const [error, setError] = useState('')
+          const save = async () => {
+            if (busy) return
+            setBusy(true)
+            setError('')
+            try {
+              const next = await api('/portfolio/position', { code: stock.code, qty: Number(qty), cost: Number(cost), note })
+              if (props.onChanged) props.onChanged(next)
+              props.onClose()
+            } catch (err) {
+              setError(err?.message || String(err))
+            } finally {
+              setBusy(false)
+            }
+          }
+          const remove = async () => {
+            if (busy || !holding) return
+            setBusy(true)
+            try {
+              const next = await api('/portfolio/position/remove', { code: stock.code })
+              if (props.onChanged) props.onChanged(next)
+              props.onClose()
+            } catch (err) {
+              setError(err?.message || String(err))
+            } finally {
+              setBusy(false)
+            }
+          }
+          return h(
+            ModalShell,
+            { title: `${t('hold.title')} · ${displayName(stock.name) || stock.code}`, onClose: props.onClose },
+            h(
+              'div',
+              { className: 'sw-modal-body' },
+              h('label', { className: 'sw-field' }, h('span', {}, t('hold.qty')), h('input', { className: 'sw-input', type: 'number', min: 0, step: 100, value: qty, onInput: (event) => setQty(event.target.value) })),
+              h('label', { className: 'sw-field' }, h('span', {}, t('hold.cost')), h('input', { className: 'sw-input', type: 'number', min: 0, step: 0.01, value: cost, onInput: (event) => setCost(event.target.value) })),
+              h('label', { className: 'sw-field' }, h('span', {}, t('hold.note')), h('input', { className: 'sw-input', type: 'text', value: note, onInput: (event) => setNote(event.target.value) })),
+              error ? h('div', { className: 'sw-error' }, error) : null,
+            ),
+            h(
+              'div',
+              { className: 'sw-modal-foot' },
+              holding ? h('button', { className: 'sw-btn sw-btn-sm sw-btn-danger', type: 'button', disabled: busy, onClick: remove }, t('hold.remove')) : null,
+              h('span', { style: { flex: 1 } }),
+              h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, t('hold.cancel')),
+              h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy, onClick: save }, t('hold.save')),
+            ),
+          )
+        }
+
+        function TradeDialog(props) {
+          const stock = props.stock
+          const plan = stock && stock.plan
+          const quote = (stock && stock.quote) || {}
+          const [side, setSide] = useState('buy')
+          const [price, setPrice] = useState(Number.isFinite(Number(quote.price)) ? String(quote.price) : '')
+          const [qty, setQty] = useState(plan && plan.shares ? String(plan.shares) : '100')
+          const [busy, setBusy] = useState(false)
+          const [error, setError] = useState('')
+          const submit = async () => {
+            if (busy) return
+            setBusy(true)
+            setError('')
+            try {
+              const next = await api('/portfolio/trade', { code: stock.code, side, price: Number(price), qty: Number(qty) })
+              if (props.onChanged) props.onChanged(next)
+              props.onClose()
+            } catch (err) {
+              setError(err?.message || String(err))
+            } finally {
+              setBusy(false)
+            }
+          }
+          return h(
+            ModalShell,
+            { title: `${t('hold.trade')} · ${displayName(stock.name) || stock.code}`, onClose: props.onClose },
+            h(
+              'div',
+              { className: 'sw-modal-body' },
+              h(
+                'div',
+                { className: 'sw-seg' },
+                h('button', { className: `sw-seg-btn`, 'data-active': side === 'buy' ? 'true' : 'false', type: 'button', onClick: () => setSide('buy') }, t('hold.buy')),
+                h('button', { className: `sw-seg-btn`, 'data-active': side === 'sell' ? 'true' : 'false', type: 'button', onClick: () => setSide('sell') }, t('hold.sell')),
+              ),
+              h('label', { className: 'sw-field' }, h('span', {}, t('hold.price')), h('input', { className: 'sw-input', type: 'number', step: 0.001, value: price, onInput: (event) => setPrice(event.target.value) })),
+              h('label', { className: 'sw-field' }, h('span', {}, t('hold.amount')), h('input', { className: 'sw-input', type: 'number', min: 1, step: 100, value: qty, onInput: (event) => setQty(event.target.value) })),
+              h('div', { className: 'sw-hint' }, t('hold.tradeHint')),
+              error ? h('div', { className: 'sw-error' }, error) : null,
+            ),
+            h(
+              'div',
+              { className: 'sw-modal-foot' },
+              h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, t('hold.cancel')),
+              h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy, onClick: submit }, t('hold.saveTrade')),
+            ),
+          )
+        }
+
+        function RiskDialog(props) {
+          const [risk, setRisk] = useState(null)
+          const [trades, setTrades] = useState([])
+          const [error, setError] = useState('')
+          useEffect(() => {
+            let alive = true
+            Promise.all([api('/portfolio/risk'), api('/portfolio/trades?limit=8')])
+              .then(([riskData, tradeData]) => {
+                if (!alive) return
+                setRisk(riskData)
+                setTrades((tradeData && tradeData.trades) || [])
+              })
+              .catch((err) => {
+                if (alive) setError(err?.message || String(err))
+              })
+            return () => {
+              alive = false
+            }
+          }, [])
+          const cell = (label, value, detail) =>
+            h('div', { className: 'sw-risk-card' }, h('span', { className: 'sw-risk-label' }, label), h('strong', {}, value), detail ? h('span', { className: 'sw-risk-detail' }, detail) : null)
+          return h(
+            ModalShell,
+            { title: t('hold.riskTitle'), onClose: props.onClose },
+            h(
+              'div',
+              { className: 'sw-modal-body' },
+              error ? h('div', { className: 'sw-error' }, error) : null,
+              !risk && !error ? h('div', { className: 'sw-hint' }, t('hold.loading')) : null,
+              risk && risk.empty ? h('div', { className: 'sw-hold-empty' }, t('hold.emptyRisk')) : null,
+              risk && !risk.empty
+                ? h(
+                    'div',
+                    { className: 'sw-risk-grid' },
+                    cell(t('hold.single'), risk.single.hhi === null ? '—' : risk.single.hhi.toFixed(3), t('hold.effectiveN').replace('{n}', String(risk.single.effectiveN ?? '—'))),
+                    cell(t('hold.industry'), risk.industry.hhi === null ? '—' : risk.industry.hhi.toFixed(3), (risk.industry.top || []).slice(0, 3).map((item) => `${item.name} ${item.weight}%`).join(' · ')),
+                    cell(t('hold.correlation'), risk.correlation.avg === null ? '—' : risk.correlation.avg.toFixed(3), t('hold.maxCorr').replace('{n}', String(risk.correlation.max ?? '—'))),
+                    cell(t('hold.drawdown'), risk.drawdown === null ? '—' : `${risk.drawdown}%`, ''),
+                    cell(t('hold.volatility'), risk.volatility === null ? '—' : `${risk.volatility}%`, ''),
+                    cell(t('hold.tradeStats'), String(risk.stats?.count || 0), t('hold.avgDeviation').replace('{n}', String(risk.stats?.avgDeviation ?? '—'))),
+                  )
+                : null,
+              risk && !risk.empty ? h('div', { className: 'sw-sub-title' }, t('hold.top')) : null,
+              risk && !risk.empty
+                ? risk.single.top.map((item) =>
+                    h('div', { className: 'sw-trade-row', key: item.code }, h('span', {}, item.name || item.code), h('span', { className: 'sw-risk-weight' }, `${item.weight}%`)),
+                  )
+                : null,
+              trades.length ? h('div', { className: 'sw-sub-title' }, t('hold.trades')) : null,
+              trades.map((trade) =>
+                h(
+                  'div',
+                  { className: 'sw-trade-row', key: trade.id },
+                  h('span', { className: trade.side === 'buy' ? 'sw-up' : 'sw-down' }, t(trade.side === 'buy' ? 'hold.buy' : 'hold.sell')),
+                  h('span', {}, `${trade.name || trade.code} ${fmt(trade.price, 3)} × ${trade.qty}`),
+                  h(
+                    'span',
+                    { className: 'sw-trade-dev', title: trade.adviceAction ? `${t('hold.advice')} ${t(`action.${trade.adviceAction}`)} @ ${fmt(trade.advicePrice, 3)}` : undefined },
+                    trade.deviationPct === null ? '—' : `${trade.deviationPct > 0 ? '+' : ''}${trade.deviationPct}%`,
+                  ),
+                  h('button', {
+                    className: 'sw-trade-del',
+                    type: 'button',
+                    title: t('hold.removeTrade'),
+                    onClick: async () => {
+                      try {
+                        await api('/portfolio/trade/remove', { id: trade.id })
+                        setTrades((list) => list.filter((item) => item.id !== trade.id))
+                        setRisk(await api('/portfolio/risk'))
+                      } catch (err) {
+                        setError(err?.message || String(err))
+                      }
+                    },
+                  }, '✕'),
+                ),
+              ),
             ),
           )
         }
@@ -7543,6 +7959,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [selected, setSelected] = useState(null)
           const [tab, setTab] = useState('watchlist')
           const [importOpen, setImportOpen] = useState(false)
+          const [watchOpen, setWatchOpen] = useState(true)
+          const [holdOpen, setHoldOpen] = useState(true)
+          const [riskOpen, setRiskOpen] = useState(false)
           const [busy, setBusy] = useState(false)
           const [notice, setNotice] = useState('')
           const [confirmCode, setConfirmCode] = useState(null)
@@ -7708,7 +8127,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               : t('market.autoEvery').replace('{min}', String(Number(settings.autoQuoteMin) || 10))
           const quoteTitle = `${t('market.refreshQuotes')} · ${t('market.auto')} · ${autoLabel}`
 
-          const rows = stocks.map((stock) => {
+          const renderRow = (stock) => {
             const quote = stock.quote || {}
             const advice = stock.advice
             const active = stock.code === selected
@@ -7781,7 +8200,63 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 confirmCode === stock.code ? t('app.confirmRemove') : '✕',
               ),
             )
-          })
+          }
+
+          const heldStocks = stocks.filter((stock) => stock.holding)
+          const watchStocks = stocks.filter((stock) => !stock.holding)
+          const heldSummary = (data && data.portfolio && data.portfolio.summary) || {}
+          const sections = h(
+            'div',
+            { className: 'sw-sections' },
+            h(
+              'div',
+              {
+                className: 'sw-section-head',
+                role: 'button',
+                tabIndex: 0,
+                onClick: () => setWatchOpen((value) => !value),
+                onKeyDown: (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') setWatchOpen((value) => !value)
+                },
+              },
+              h('span', { className: 'sw-section-caret', 'data-open': watchOpen ? 'true' : 'false' }, '▸'),
+              h('span', { className: 'sw-section-title' }, t('hold.watchSection')),
+              h('span', { className: 'sw-section-count' }, String(watchStocks.length)),
+            ),
+            watchOpen ? watchStocks.map((stock) => renderRow(stock)) : null,
+            h(
+              'div',
+              {
+                className: 'sw-section-head sw-section-hold',
+                role: 'button',
+                tabIndex: 0,
+                onClick: () => setHoldOpen((value) => !value),
+                onKeyDown: (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') setHoldOpen((value) => !value)
+                },
+              },
+              h('span', { className: 'sw-section-caret', 'data-open': holdOpen ? 'true' : 'false' }, '▸'),
+              h('span', { className: 'sw-section-title' }, t('hold.section')),
+              h('span', { className: 'sw-section-count' }, String(heldStocks.length)),
+              heldSummary.pnl !== undefined && heldStocks.length
+                ? h('span', { className: `sw-section-pnl ${toneOf(heldSummary.pnlPct)}` }, `${money(heldSummary.pnl)} (${pct(heldSummary.pnlPct)})`)
+                : null,
+              h(
+                'button',
+                {
+                  className: 'sw-btn sw-btn-sm sw-btn-ghost sw-section-risk',
+                  type: 'button',
+                  onClick: (event) => {
+                    event.stopPropagation()
+                    setRiskOpen(true)
+                  },
+                  title: t('hold.riskTitle'),
+                },
+                t('hold.risk'),
+              ),
+            ),
+            holdOpen ? heldStocks.map((stock) => renderRow(stock)) : null,
+          )
 
           const TABS = [
             { id: 'watchlist', label: 'tab.watchlist' },
@@ -7913,7 +8388,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           h('span', {}, t('empty.desc')),
                           h('button', { className: 'sw-btn', type: 'button', onClick: () => setImportOpen(true) }, t('import.title')),
                         )
-                    : rows,
+                    : sections,
                 ),
                 h(
                   'div',
@@ -7921,6 +8396,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   h('span', {}, t('market.lastRefresh')),
                   h('span', { className: 'sw-list-foot-time' }, quoteTime),
                 ),
+                riskOpen ? h(RiskDialog, { onClose: () => setRiskOpen(false) }) : null,
               ),
               h(
                 'div',
@@ -7953,6 +8429,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       labels: data?.sources?.labels,
                       newsBusy,
                       onRefreshNews: () => refreshNews(selected),
+                      onChanged: applyData,
                     }),
               ),
             ),

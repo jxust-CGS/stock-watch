@@ -47,6 +47,7 @@ import {
 import { runScreen } from './lib/screen.js'
 import { BENCHMARKS, batchId, computeScorecard, createPickStore } from './lib/picks.js'
 import { analyzeRun, summarizeReports } from './lib/report.js'
+import { decorateStocks, planFor, computeRisk, applyTrade, tradeStats, normalizePortfolio } from './lib/portfolio.js'
 import { buildProposal } from './lib/audit.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
@@ -1275,6 +1276,85 @@ export function apply(ctx) {
     }
   }
 
+  function savePortfolioPosition(body) {
+    const code = String(body?.code || '').trim().toUpperCase()
+    const stock = state.stocks.find((item) => item.code === code)
+    if (!stock) throw new Error('请先把该股票加入自选，再维护持仓')
+    const qty = Math.round(Number(body?.qty))
+    const cost = Number(body?.cost)
+    if (!Number.isFinite(qty) || qty < 0) throw new Error('持仓数量无效')
+    if (qty > 0 && (!Number.isFinite(cost) || cost <= 0)) throw new Error('持仓成本无效')
+    const portfolio = normalizePortfolio(state.portfolio)
+    if (qty === 0) delete portfolio.positions[code]
+    else {
+      portfolio.positions[code] = {
+        code,
+        qty,
+        cost: Math.round(cost * 1000) / 1000,
+        note: String(body?.note || '').slice(0, 200),
+        updatedAt: Date.now(),
+      }
+    }
+    portfolio.updatedAt = Date.now()
+    state.portfolio = portfolio
+    persist()
+    return publicPayload()
+  }
+
+  function removePortfolioPosition(code) {
+    const key = String(code || '').trim().toUpperCase()
+    if (!key) throw new Error('请选择要移除的持仓')
+    const portfolio = normalizePortfolio(state.portfolio)
+    delete portfolio.positions[key]
+    portfolio.updatedAt = Date.now()
+    state.portfolio = portfolio
+    persist()
+    return publicPayload()
+  }
+
+  function recordPortfolioTrade(body) {
+    const { trade } = applyTrade(state, body)
+    persist()
+    return { trade, ...publicPayload() }
+  }
+
+  function removePortfolioTrade(id) {
+    const key = String(id || '').trim()
+    if (!key) throw new Error('请选择要删除的成交记录')
+    const portfolio = normalizePortfolio(state.portfolio)
+    portfolio.trades = portfolio.trades.filter((trade) => trade.id !== key)
+    portfolio.updatedAt = Date.now()
+    state.portfolio = portfolio
+    persist()
+    return publicPayload()
+  }
+
+  async function portfolioPlan(code) {
+    const payload = publicPayload()
+    const stock = payload.stocks.find((item) => item.code === String(code || '').trim().toUpperCase())
+    if (!stock) throw new Error('未找到该股票')
+    return { plan: stock.plan, holding: stock.holding, summary: payload.portfolio.summary }
+  }
+
+  async function portfolioRisk(force = false) {
+    const payload = publicPayload()
+    const held = payload.stocks.filter((stock) => stock.holding)
+    const barsByCode = {}
+    await Promise.all(
+      held.map(async (stock) => {
+        const key = `risk:${stock.secid}`
+        if (force) cache.delete(key)
+        const bars = await cached(key, KLINE_TTL, async () => {
+          const result = await sources.klineSecid(stock.secid, 70).catch(() => ({ bars: [] }))
+          return Array.isArray(result?.bars) ? result.bars : []
+        }).catch(() => [])
+        barsByCode[stock.code] = Array.isArray(bars) ? bars : []
+      }),
+    )
+    const risk = computeRisk({ stocks: payload.stocks, portfolio: state.portfolio, barsByCode })
+    return { ...risk, stats: tradeStats(state.portfolio), summary: payload.portfolio.summary }
+  }
+
   function publicSettings() {
     const push = state.settings.push
     const channels = {}
@@ -1306,7 +1386,7 @@ export function apply(ctx) {
   }
 
   function publicPayload() {
-    const stocks = state.stocks.map((stock) => {
+    const rawStocks = state.stocks.map((stock) => {
       const snapshot = state.snapshots[stock.code] || {}
       return {
         code: stock.code,
@@ -1329,6 +1409,12 @@ export function apply(ctx) {
         source: snapshot.source || null,
       }
     })
+    const book = decorateStocks(rawStocks, state.portfolio)
+    const stocks = book.stocks.map((stock) => ({
+      ...stock,
+      holding: stock.holding || null,
+      plan: planFor(stock, state.portfolio, book.summary),
+    }))
     return {
       updatedAt: Date.now(),
       version: state.version,
@@ -1382,6 +1468,11 @@ export function apply(ctx) {
         }
       })(),
       stocks,
+      portfolio: {
+        summary: book.summary,
+        stats: tradeStats(state.portfolio),
+        trades: (state.portfolio.trades || []).slice(0, 20),
+      },
     }
   }
 
@@ -2390,6 +2481,47 @@ export function apply(ctx) {
             uptimeSec: Math.round(process.uptime()),
           },
         })
+        return
+      }
+      if (route === '/portfolio/position' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: savePortfolioPosition(body) })
+        return
+      }
+      if (route === '/portfolio/position/remove' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: removePortfolioPosition(body?.code) })
+        return
+      }
+      if (route === '/portfolio/trade' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: recordPortfolioTrade(body) })
+        return
+      }
+      if (route === '/portfolio/trade/remove' && request.method === 'POST') {
+        const body = await readBody(request)
+        sendJSON(response, 200, { ok: true, data: removePortfolioTrade(body?.id) })
+        return
+      }
+      if (route === '/portfolio/trades' && request.method === 'GET') {
+        const url = new URL(request.url || '/', 'http://loopback')
+        const code = String(url.searchParams.get('code') || '').trim().toUpperCase()
+        const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 50, 1), 500)
+        const book = normalizePortfolio(state.portfolio)
+        const trades = (code ? book.trades.filter((trade) => trade.code === code) : book.trades).slice(0, limit)
+        sendJSON(response, 200, { ok: true, data: { trades, stats: tradeStats(book), totals: tradeStats(book).count } })
+        return
+      }
+      if (route === '/portfolio/plan' && request.method === 'GET') {
+        const url = new URL(request.url || '/', 'http://loopback')
+        const data = await portfolioPlan(url.searchParams.get('code'))
+        sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/portfolio/risk' && request.method === 'GET') {
+        const url = new URL(request.url || '/', 'http://loopback')
+        const data = await portfolioRisk(url.searchParams.get('force') === '1')
+        sendJSON(response, 200, { ok: true, data })
         return
       }
       if (route === '/backup/list' && request.method === 'GET') {
