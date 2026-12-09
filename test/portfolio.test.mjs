@@ -77,6 +77,28 @@ test('planFor rounds to board lots and respects T+1 sells', () => {
   assert.equal(hk.lot, lotSize('hk'))
 })
 
+test('planFor never flips the advice direction', () => {
+  // Held but underweight versus the trim target: still a sell, never a buy.
+  const book = normalizePortfolio({ positions: { '513890': { qty: 1000, cost: 1 } } })
+  const trim = planFor(
+    { code: '513890', kind: 'etf', quote: { price: 1 }, advice: { action: 'trim' }, forecast: { intraday: { stop: 0.9 } } },
+    book,
+    { marketValue: 100_000 },
+  )
+  assert.equal(trim.side, 'reduce')
+  assert.ok(trim.shares >= 100)
+  assert.ok(trim.deltaWeight < 0)
+
+  // Overweight versus the add target: the room is gone, so hold instead of adding.
+  const add = planFor(
+    { code: '513890', kind: 'etf', quote: { price: 1 }, advice: { action: 'add' }, forecast: { intraday: { stop: 0.9 } } },
+    normalizePortfolio({ positions: { '513890': { qty: 80_000, cost: 1 } } }),
+    { marketValue: 100_000 },
+  )
+  assert.equal(add.side, 'hold')
+  assert.equal(add.shares, 0)
+})
+
 test('applyTrade folds buys into the average cost and validates sells', () => {
   const state = { stocks: [stock()], snapshots: { '600519': { quote: { price: 101 }, advice: { action: 'add' }, scannedAt: 1 } } }
   const first = applyTrade(state, { code: '600519', side: 'buy', price: 90, qty: 100 })
