@@ -2591,6 +2591,11 @@ export function apply(ctx) {
       state.settings.autoQuoteMin = Math.min(120, Math.max(1, Math.round(patch.autoQuoteMin)))
     }
     if (typeof patch.newsEnabled === 'boolean') state.settings.newsEnabled = patch.newsEnabled
+  if (Array.isArray(patch.detailLayout)) {
+    state.settings.detailLayout = patch.detailLayout
+      .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
+      .slice(0, 20)
+  }
     persist()
     return { settings: publicSettings() }
   }

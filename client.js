@@ -856,6 +856,19 @@ window.__ModuleLoader__.load({
       'settings.title': '设置',
       'settings.subtitle': '通用 · 消息通道 · 数据通道',
       'settings.general': '通用',
+      'settings.detailLayout': '详情面板布局',
+      'settings.detailLayoutHint': '拖动左侧手柄调整首页详情面板的组件顺序；连续的技术面/概念/同类/资讯会并排显示。',
+      'layout.advice': '评分与建议',
+      'layout.forecast': '预测与关键点位',
+      'layout.holding': '持仓与仓位建议',
+      'layout.reasons': '决策理由',
+      'layout.technical': '技术面',
+      'layout.concepts': '相关概念',
+      'layout.peers': '同类个股',
+      'layout.news': '资讯',
+      'layout.reset': '恢复默认',
+      'layout.up': '上移',
+      'layout.down': '下移',
       'settings.vision': '视觉识别',
       'settings.visionOk': '视觉桥可用',
       'settings.visionMissing': '视觉桥不可用（未配置 modlens 引擎）',
@@ -1735,6 +1748,19 @@ window.__ModuleLoader__.load({
       'settings.title': 'Settings',
       'settings.subtitle': 'General · Push channels · Data sources',
       'settings.general': 'General',
+      'settings.detailLayout': 'Detail panel layout',
+      'settings.detailLayoutHint': 'Drag the handle to reorder the detail panel blocks; consecutive technical/concepts/peers/news cards stay side by side.',
+      'layout.advice': 'Rating & advice',
+      'layout.forecast': 'Forecast & levels',
+      'layout.holding': 'Holding & sizing',
+      'layout.reasons': 'Rationale',
+      'layout.technical': 'Technicals',
+      'layout.concepts': 'Concepts',
+      'layout.peers': 'Peers',
+      'layout.news': 'News',
+      'layout.reset': 'Reset',
+      'layout.up': 'Move up',
+      'layout.down': 'Move down',
       'settings.vision': 'Vision',
       'settings.visionOk': 'Vision bridge available',
       'settings.visionMissing': 'Vision bridge unavailable (modlens engine not configured)',
@@ -2462,6 +2488,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .sw-card{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:14px 16px;min-width:0}
 .sw-card-wide{grid-column:1 / -1}
+.sw-layout-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.sw-layout-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.sw-layout-row[data-dragging='true']{opacity:.55;border-style:dashed}
+.sw-layout-row:hover{border-color:var(--dsw-alias-brand-primary)}
+.sw-layout-handle{cursor:grab;color:var(--dsw-alias-label-tertiary);font-size:12px;letter-spacing:1px;user-select:none}
+.sw-layout-name{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-primary)}
+.sw-layout-actions{display:flex;gap:4px}
+.sw-layout-actions .sw-btn{min-width:24px;padding:0 6px}
 .sw-card-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:8px}
 .sw-card-title-row{display:flex;align-items:center;gap:8px}
 .sw-card-title-row .sw-card-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
@@ -3559,6 +3593,102 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
+        const DETAIL_BLOCKS = ['advice', 'forecast', 'holding', 'reasons', 'technical', 'concepts', 'peers', 'news']
+        const DETAIL_BLOCK_KEYS = {
+          advice: 'layout.advice',
+          forecast: 'layout.forecast',
+          holding: 'layout.holding',
+          reasons: 'layout.reasons',
+          technical: 'layout.technical',
+          concepts: 'layout.concepts',
+          peers: 'layout.peers',
+          news: 'layout.news',
+        }
+        const DETAIL_CARD_BLOCKS = ['technical', 'concepts', 'peers', 'news']
+
+        function normalizeDetailOrder(raw) {
+          const list = Array.isArray(raw) ? raw.filter((id) => DETAIL_BLOCKS.includes(id)) : []
+          const unique = list.filter((id, index) => list.indexOf(id) === index)
+          return [...unique, ...DETAIL_BLOCKS.filter((id) => !unique.includes(id))]
+        }
+
+        function loadDetailOrder() {
+          try {
+            const raw = window.localStorage.getItem('sw.detailLayout')
+            return normalizeDetailOrder(raw ? JSON.parse(raw) : null)
+          } catch (error) {
+            return DETAIL_BLOCKS.slice()
+          }
+        }
+
+        function DetailLayoutCard(props) {
+          const order = normalizeDetailOrder(props.order)
+          const [dragId, setDragId] = useState('')
+          const move = (from, to) => {
+            if (from < 0 || to < 0 || from === to || from >= order.length || to >= order.length) return
+            const next = order.slice()
+            const [item] = next.splice(from, 1)
+            next.splice(to, 0, item)
+            props.onChange(next)
+          }
+          return h(
+            'div',
+            { className: 'sw-card sw-card-wide' },
+            h(
+              'div',
+              { className: 'sw-card-title-row' },
+              h('span', { className: 'sw-card-title', style: { marginBottom: '0' } }, t('settings.detailLayout')),
+              h(
+                'span',
+                { className: 'sw-card-tools' },
+                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => props.onChange(DETAIL_BLOCKS.slice()) }, t('layout.reset')),
+              ),
+            ),
+            h('div', { className: 'sw-hint' }, t('settings.detailLayoutHint')),
+            h(
+              'div',
+              { className: 'sw-layout-list' },
+              ...order.map((id, index) =>
+                h(
+                  'div',
+                  {
+                    key: id,
+                    className: 'sw-layout-row',
+                    draggable: true,
+                    'data-dragging': dragId === id ? 'true' : 'false',
+                    onDragStart: (event) => {
+                      setDragId(id)
+                      event.dataTransfer.effectAllowed = 'move'
+                      event.dataTransfer.setData('text/plain', id)
+                    },
+                    onDragOver: (event) => {
+                      event.preventDefault()
+                      event.dataTransfer.dropEffect = 'move'
+                    },
+                    onDragEnter: () => {
+                      const from = order.indexOf(dragId)
+                      if (from >= 0 && from !== index) move(from, index)
+                    },
+                    onDrop: (event) => {
+                      event.preventDefault()
+                      setDragId('')
+                    },
+                    onDragEnd: () => setDragId(''),
+                  },
+                  h('span', { className: 'sw-layout-handle', 'aria-hidden': 'true' }, '⠿'),
+                  h('span', { className: 'sw-layout-name' }, t(DETAIL_BLOCK_KEYS[id])),
+                  h(
+                    'span',
+                    { className: 'sw-layout-actions' },
+                    h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === 0, title: t('layout.up'), onClick: () => move(index, index - 1) }, '↑'),
+                    h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === order.length - 1, title: t('layout.down'), onClick: () => move(index, index + 1) }, '↓'),
+                  ),
+                ),
+              ),
+            ),
+          )
+        }
+
         function Detail(props) {
           const stock = props.stock
           const labels = props.labels || {}
@@ -3570,25 +3700,33 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h('div', { className: 'sw-empty' }, h('span', {}, props.loading ? t('app.loading') : t('detail.none'))),
             )
           }
+          const order = normalizeDetailOrder(props.order)
+          const blocks = []
+          let cardBuffer = []
+          const flushCards = () => {
+            if (!cardBuffer.length) return
+            blocks.push(h('div', { className: 'sw-cards', key: `cards-${blocks.length}` }, ...cardBuffer))
+            cardBuffer = []
+          }
+          for (const id of order) {
+            if (DETAIL_CARD_BLOCKS.includes(id)) {
+              if (id === 'technical') cardBuffer.push(h(TechnicalCard, { stock, key: 'technical' }))
+              else if (id === 'concepts') cardBuffer.push(h(ConceptsCard, { stock, key: 'concepts' }))
+              else if (id === 'peers') cardBuffer.push(h(PeersCard, { stock, key: 'peers' }))
+              else cardBuffer.push(h(NewsCard, { stock, key: 'news', newsBusy: props.newsBusy, onRefreshNews: props.onRefreshNews }))
+              continue
+            }
+            flushCards()
+            if (id === 'advice') blocks.push(h(AdviceHero, { stock, key: 'advice' }))
+            else if (id === 'forecast') blocks.push(h(ForecastPanel, { stock, key: 'forecast' }))
+            else if (id === 'holding') blocks.push(h(HoldingCard, { stock, key: 'holding', onEdit: () => setDialog('position'), onTrade: () => setDialog('trade') }))
+            else if (id === 'reasons') blocks.push(h(ReasonsCard, { advice: stock.advice, key: 'reasons' }))
+          }
+          flushCards()
           return h(
             'div',
             { className: 'sw-detail' },
-            h(AdviceHero, { stock }),
-            h(ForecastPanel, { stock }),
-            h(HoldingCard, {
-              stock,
-              onEdit: () => setDialog('position'),
-              onTrade: () => setDialog('trade'),
-            }),
-            h(ReasonsCard, { advice: stock.advice }),
-            h(
-              'div',
-              { className: 'sw-cards' },
-              h(TechnicalCard, { stock }),
-              h(ConceptsCard, { stock }),
-              h(PeersCard, { stock }),
-              h(NewsCard, { stock, newsBusy: props.newsBusy, onRefreshNews: props.onRefreshNews }),
-            ),
+            ...blocks,
             h(
               'div',
               { className: 'sw-footer' },
@@ -4591,6 +4729,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   props.vision && props.vision.available ? t('settings.visionOk') : t('settings.visionMissing'),
                 ),
               ),
+              h(DetailLayoutCard, { order: props.detailOrder, onChange: props.onDetailOrder }),
               h(
                 'div',
                 { className: 'sw-card sw-card-wide' },
@@ -9327,6 +9466,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             } catch (error) {}
             return 'default'
           })
+          const [detailOrder, setDetailOrder] = useState(() => loadDetailOrder())
+          useEffect(() => {
+            try {
+              window.localStorage.setItem('sw.detailLayout', JSON.stringify(detailOrder))
+            } catch (error) {}
+          }, [detailOrder])
           useEffect(() => {
             try {
               window.localStorage.setItem('sw.sortMode', sortMode)
@@ -9389,6 +9534,31 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const alerts = (data && data.alerts) || []
           const market = data ? data.market : null
           const settings = (data && data.settings) || {}
+
+          // Server-side layout wins: localStorage dies when the GUI port changes.
+          useEffect(() => {
+            const saved = settings.detailLayout
+            if (!Array.isArray(saved) || saved.length === 0) return
+            const next = normalizeDetailOrder(saved)
+            setDetailOrder((current) =>
+              current.join('|') === next.join('|') ? current : next,
+            )
+          }, [settings.detailLayout])
+
+          const layoutSaved = useRef('')
+          useEffect(() => {
+            const key = detailOrder.join('|')
+            if (!layoutSaved.current) {
+              layoutSaved.current = key
+              return
+            }
+            if (layoutSaved.current === key) return
+            layoutSaved.current = key
+            const timer = setTimeout(() => {
+              api('/settings', { detailLayout: detailOrder }).then(applyData).catch(() => {})
+            }, 500)
+            return () => clearTimeout(timer)
+          }, [detailOrder])
 
           useEffect(() => {
             if (stocks.length === 0) {
@@ -9945,6 +10115,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       newsBusy,
                       onRefreshNews: () => refreshNews(selected),
                       onChanged: applyData,
+                      order: detailOrder,
                     }),
               ),
             ),
@@ -9992,6 +10163,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                             onSavePush: savePush,
                             onTestPush: testPushNow,
                             onRestored: load,
+                            detailOrder,
+                            onDetailOrder: setDetailOrder,
                           }),
                 ),
           )
