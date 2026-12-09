@@ -862,8 +862,8 @@ window.__ModuleLoader__.load({
       'settings.watchScan': '自选每',
       'settings.scanSplitHint': '持有个股与自选分别按各自间隔刷新；交易时段内生效，两者都到期时优先刷新持有。',
       'settings.newsEvery': '抓取间隔',
-      'settings.preMarket': '盘前自动刷新',
-      'settings.preMarketDesc': '交易日开盘前按设定时间自动全量扫描一次，用于盘前准备。',
+      'settings.preMarket': '盘前自动刷新资讯',
+      'settings.preMarketDesc': '交易日开盘前，按设定时间自动刷新自选与持有标的的资讯信息；不重算行情与建议。',
       'settings.preMarketAt': '刷新时间',
       'settings.quotesName': '自动刷新股价',
       'settings.quotesDesc': '交易时段按间隔批量更新价格与涨跌幅，不重新计算建议和预测。',
@@ -1783,8 +1783,8 @@ window.__ModuleLoader__.load({
       'settings.watchScan': 'Watchlist every',
       'settings.scanSplitHint': 'Holdings and watchlist refresh on their own intervals inside trading hours; holdings win when both are due.',
       'settings.newsEvery': 'Fetch interval',
-      'settings.preMarket': 'Pre-market refresh',
-      'settings.preMarketDesc': 'Runs one full scan at the configured time before the open on trading days.',
+      'settings.preMarket': 'Pre-market news refresh',
+      'settings.preMarketDesc': 'On trading days, refreshes news for holdings and watchlist stocks at the configured time before the open; quotes and advice are not recomputed.',
       'settings.preMarketAt': 'Refresh time',
       'settings.quotesName': 'Auto refresh prices',
       'settings.quotesDesc': 'Updates price and change on an interval during trading hours without recomputing advice or forecast.',
@@ -1980,6 +1980,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-setting-desc{font-size:11.5px;line-height:1.55;color:var(--dsw-alias-label-tertiary)}
 .sw-setting-field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sw-setting-field .sw-input{flex:1;min-width:0}
+.sw-setting-field .sw-input-sm{flex:none;width:88px;min-width:0}
+.sw-setting-field input[type='time'].sw-input-sm{width:118px}
 .sw-setting-key{flex:none;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
 .sw-switch{position:relative;display:inline-flex;width:34px;height:20px;flex:none;cursor:pointer;margin-top:1px}
 .sw-switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}

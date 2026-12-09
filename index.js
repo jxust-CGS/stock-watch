@@ -4071,7 +4071,9 @@ export function apply(ctx) {
           if (minutes >= target && minutes < 570) {
             state.preMarketDone = key
             persist()
-            scanAll('premarket')
+            // Pre-market pass: refresh news for every holding and watchlist stock,
+            // without recomputing quotes or advice before the open.
+            refreshNews()
             return
           }
           if (minutes >= 570) {
