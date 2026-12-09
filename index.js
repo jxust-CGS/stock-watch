@@ -2596,6 +2596,11 @@ export function apply(ctx) {
       .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
       .slice(0, 20)
   }
+  if (Array.isArray(patch.detailHidden)) {
+    state.settings.detailHidden = patch.detailHidden
+      .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
+      .slice(0, 20)
+  }
     persist()
     return { settings: publicSettings() }
   }

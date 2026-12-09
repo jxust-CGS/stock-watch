@@ -857,7 +857,7 @@ window.__ModuleLoader__.load({
       'settings.subtitle': '通用 · 消息通道 · 数据通道',
       'settings.general': '通用',
       'settings.detailLayout': '详情面板布局',
-      'settings.detailLayoutHint': '拖动左侧手柄调整首页详情面板的组件顺序；连续的技术面/概念/同类/资讯会并排显示。',
+      'settings.detailLayoutHint': '点击「编辑布局」在弹窗里拖拽排序、隐藏或加回首页详情组件；布局会保存到插件状态，换端口也不丢。',
       'layout.advice': '评分与建议',
       'layout.forecast': '预测与关键点位',
       'layout.holding': '持仓与仓位建议',
@@ -869,6 +869,17 @@ window.__ModuleLoader__.load({
       'layout.reset': '恢复默认',
       'layout.up': '上移',
       'layout.down': '下移',
+      'layout.edit': '编辑布局',
+      'layout.modalHint': '拖动调整顺序，点 × 收进待选区，待选区里点 ＋ 加回；标「半宽」的模块会两两并排显示。',
+      'layout.preview': '布局预览',
+      'layout.shown': '已显示',
+      'layout.hidden': '待选区',
+      'layout.half': '半宽',
+      'layout.full': '整宽',
+      'layout.remove': '移到待选区',
+      'layout.add': '加回详情',
+      'layout.hiddenEmpty': '暂无隐藏的模块',
+      'layout.close': '完成',
       'settings.vision': '视觉识别',
       'settings.visionOk': '视觉桥可用',
       'settings.visionMissing': '视觉桥不可用（未配置 modlens 引擎）',
@@ -1749,7 +1760,7 @@ window.__ModuleLoader__.load({
       'settings.subtitle': 'General · Push channels · Data sources',
       'settings.general': 'General',
       'settings.detailLayout': 'Detail panel layout',
-      'settings.detailLayoutHint': 'Drag the handle to reorder the detail panel blocks; consecutive technical/concepts/peers/news cards stay side by side.',
+      'settings.detailLayoutHint': 'Open "Edit layout" to drag, hide or restore detail blocks; the layout is stored in plugin state and survives port changes.',
       'layout.advice': 'Rating & advice',
       'layout.forecast': 'Forecast & levels',
       'layout.holding': 'Holding & sizing',
@@ -1761,6 +1772,17 @@ window.__ModuleLoader__.load({
       'layout.reset': 'Reset',
       'layout.up': 'Move up',
       'layout.down': 'Move down',
+      'layout.edit': 'Edit layout',
+      'layout.modalHint': 'Drag to reorder, click × to send a block to the unused tray, click ＋ to bring it back. Blocks marked "half" sit two per row.',
+      'layout.preview': 'Layout preview',
+      'layout.shown': 'Shown',
+      'layout.hidden': 'Unused',
+      'layout.half': 'Half',
+      'layout.full': 'Full',
+      'layout.remove': 'Move to unused',
+      'layout.add': 'Add to detail',
+      'layout.hiddenEmpty': 'No hidden blocks',
+      'layout.close': 'Done',
       'settings.vision': 'Vision',
       'settings.visionOk': 'Vision bridge available',
       'settings.visionMissing': 'Vision bridge unavailable (modlens engine not configured)',
@@ -2033,6 +2055,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:oklch(0% 0 0 / .45);padding:20px}
 .sw-modal-card{width:min(520px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 18px 48px oklch(0% 0 0 / .35)}
 .sw-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.sw-modal-title{font-size:13px;font-weight:650}
 .sw-modal-titles{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sw-modal-sub{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-modal-body{display:flex;flex-direction:column;gap:10px;padding:14px;overflow-y:auto}
@@ -2489,13 +2512,25 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-card{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:14px 16px;min-width:0}
 .sw-card-wide{grid-column:1 / -1}
 .sw-layout-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.sw-layout-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
-.sw-layout-row[data-dragging='true']{opacity:.55;border-style:dashed}
-.sw-layout-row:hover{border-color:var(--dsw-alias-brand-primary)}
+.sw-layout-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.sw-layout-item[data-dragging='true']{opacity:.55;border-style:dashed}
+.sw-layout-item:hover{border-color:var(--dsw-alias-brand-primary)}
+.sw-layout-item-muted{opacity:.72;border-style:dashed}
 .sw-layout-handle{cursor:grab;color:var(--dsw-alias-label-tertiary);font-size:12px;letter-spacing:1px;user-select:none}
-.sw-layout-name{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-primary)}
-.sw-layout-actions{display:flex;gap:4px}
+.sw-layout-name{flex:0 0 auto;max-width:22%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--dsw-alias-label-primary)}
+.sw-layout-badge{flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-tertiary)}
+.sw-layout-badge[data-half='true']{border-color:var(--dsw-alias-state-info-primary);color:var(--dsw-alias-state-info-primary)}
+.sw-layout-sample{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.sw-layout-actions{display:flex;gap:4px;margin-left:auto}
 .sw-layout-actions .sw-btn{min-width:24px;padding:0 6px}
+.sw-layout-modal{width:min(880px,96vw)}
+.sw-layout-body{max-height:calc(88vh - 120px);overflow-y:auto}
+.sw-layout-zone{margin-top:14px}
+.sw-layout-zone-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:6px}
+.sw-layout-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+.sw-layout-preview-cell{border:1px dashed var(--dsw-alias-border-l1);border-radius:6px;padding:8px;font-size:11px;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-bg-layer-1);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-layout-preview-cell[data-half='false']{grid-column:1 / -1}
+.sw-layout-empty{font-size:11px;color:var(--dsw-alias-label-tertiary);padding:8px;border:1px dashed var(--dsw-alias-border-l1);border-radius:8px;text-align:center}
 .sw-card-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:8px}
 .sw-card-title-row{display:flex;align-items:center;gap:8px}
 .sw-card-title-row .sw-card-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
@@ -3621,16 +3656,31 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
         }
 
-        function DetailLayoutCard(props) {
-          const order = normalizeDetailOrder(props.order)
-          const [dragId, setDragId] = useState('')
-          const move = (from, to) => {
-            if (from < 0 || to < 0 || from === to || from >= order.length || to >= order.length) return
-            const next = order.slice()
-            const [item] = next.splice(from, 1)
-            next.splice(to, 0, item)
-            props.onChange(next)
-          }
+        function normalizeDetailOrder(raw, hidden) {
+          const fixed = Array.isArray(hidden) ? hidden : []
+          const list = Array.isArray(raw) ? raw.filter((id) => DETAIL_BLOCKS.includes(id) && !fixed.includes(id)) : []
+          const unique = list.filter((id, index) => list.indexOf(id) === index)
+          const rest = DETAIL_BLOCKS.filter((id) => !fixed.includes(id) && !unique.includes(id))
+          return [...unique, ...rest]
+        }
+
+        function normalizeDetailHidden(raw) {
+          const list = Array.isArray(raw) ? raw.filter((id) => DETAIL_BLOCKS.includes(id)) : []
+          return list.filter((id, index) => list.indexOf(id) === index)
+        }
+
+        const DETAIL_SAMPLES = {
+          advice: '加仓 · 评分 62 · ¥1410.27 +0.57%',
+          forecast: '5 日 +3.2% · 30 日 +7.5% · 关键位 1388 / 1432',
+          holding: '1000 股 · 成本 1.230 · 浮盈 +8.4%',
+          reasons: '站上 20 日线、量比 1.6；留意板块回落风险',
+          technical: 'MA20 1.185 · RSI14 58 · 量比 1.6',
+          concepts: 'HBM · 存储芯片 · 先进封装',
+          peers: '中芯国际 +2.1% · 华虹公司 +1.4%',
+          news: '政策加码算力基建，板块午后持续走强',
+        }
+
+        function DetailLayoutButton(props) {
           return h(
             'div',
             { className: 'sw-card sw-card-wide' },
@@ -3641,49 +3691,184 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h(
                 'span',
                 { className: 'sw-card-tools' },
-                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => props.onChange(DETAIL_BLOCKS.slice()) }, t('layout.reset')),
+                h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', onClick: props.onOpen }, t('layout.edit')),
               ),
             ),
             h('div', { className: 'sw-hint' }, t('settings.detailLayoutHint')),
+          )
+        }
+
+        function DetailLayoutModal(props) {
+          const visible = normalizeDetailOrder(props.order, props.hidden)
+          const hidden = DETAIL_BLOCKS.filter((id) => normalizeDetailHidden(props.hidden).includes(id))
+          const [drag, setDrag] = useState(null)
+
+          const commit = (nextVisible, nextHidden) => {
+            props.onChange(nextVisible)
+            props.onHidden(nextHidden)
+          }
+          const moveWithin = (from, to) => {
+            if (from === to || from < 0 || to < 0 || from >= visible.length || to >= visible.length) return
+            const next = visible.slice()
+            const [item] = next.splice(from, 1)
+            next.splice(to, 0, item)
+            props.onChange(next)
+          }
+          const remove = (id) => {
+            if (visible.length <= 1) return
+            commit(visible.filter((item) => item !== id), [...hidden.filter((item) => item !== id), id])
+          }
+          const restore = (id, index) => {
+            const next = visible.filter((item) => item !== id)
+            const at = typeof index === 'number' ? Math.min(Math.max(index, 0), next.length) : next.length
+            next.splice(at, 0, id)
+            commit(next, hidden.filter((item) => item !== id))
+          }
+          const dropAt = (zone, index) => {
+            if (!drag) return
+            if (zone === 'shown') restore(drag.id, index)
+            else if (!hidden.includes(drag.id)) remove(drag.id)
+            setDrag(null)
+          }
+          const sample = (id) => h('span', { className: 'sw-layout-sample', title: DETAIL_SAMPLES[id] }, DETAIL_SAMPLES[id])
+          const badge = (id) =>
             h(
-              'div',
-              { className: 'sw-layout-list' },
-              ...order.map((id, index) =>
-                h(
-                  'div',
-                  {
-                    key: id,
-                    className: 'sw-layout-row',
-                    draggable: true,
-                    'data-dragging': dragId === id ? 'true' : 'false',
-                    onDragStart: (event) => {
-                      setDragId(id)
-                      event.dataTransfer.effectAllowed = 'move'
-                      event.dataTransfer.setData('text/plain', id)
-                    },
-                    onDragOver: (event) => {
-                      event.preventDefault()
-                      event.dataTransfer.dropEffect = 'move'
-                    },
-                    onDragEnter: () => {
-                      const from = order.indexOf(dragId)
-                      if (from >= 0 && from !== index) move(from, index)
-                    },
-                    onDrop: (event) => {
-                      event.preventDefault()
-                      setDragId('')
-                    },
-                    onDragEnd: () => setDragId(''),
+              'span',
+              { className: 'sw-layout-badge', 'data-half': DETAIL_CARD_BLOCKS.includes(id) ? 'true' : 'false' },
+              DETAIL_CARD_BLOCKS.includes(id) ? t('layout.half') : t('layout.full'),
+            )
+
+          const shownList = h(
+            'div',
+            {
+              className: 'sw-layout-list',
+              onDragOver: (event) => event.preventDefault(),
+              onDrop: (event) => {
+                event.preventDefault()
+                dropAt('shown', visible.length)
+              },
+            },
+            ...visible.map((id, index) =>
+              h(
+                'div',
+                {
+                  key: id,
+                  className: 'sw-layout-item',
+                  draggable: true,
+                  'data-dragging': drag && drag.id === id ? 'true' : 'false',
+                  onDragStart: (event) => {
+                    setDrag({ id, zone: 'shown' })
+                    event.dataTransfer.effectAllowed = 'move'
+                    event.dataTransfer.setData('text/plain', id)
                   },
-                  h('span', { className: 'sw-layout-handle', 'aria-hidden': 'true' }, '⠿'),
-                  h('span', { className: 'sw-layout-name' }, t(DETAIL_BLOCK_KEYS[id])),
+                  onDragOver: (event) => {
+                    event.preventDefault()
+                    event.dataTransfer.dropEffect = 'move'
+                  },
+                  onDrop: (event) => {
+                    event.preventDefault()
+                    dropAt('shown', index)
+                  },
+                  onDragEnd: () => setDrag(null),
+                },
+                h('span', { className: 'sw-layout-handle', 'aria-hidden': 'true' }, '⠿'),
+                h('span', { className: 'sw-layout-name' }, t(DETAIL_BLOCK_KEYS[id])),
+                badge(id),
+                sample(id),
+                h(
+                  'span',
+                  { className: 'sw-layout-actions' },
+                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === 0, title: t('layout.up'), onClick: () => moveWithin(index, index - 1) }, '↑'),
+                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === visible.length - 1, title: t('layout.down'), onClick: () => moveWithin(index, index + 1) }, '↓'),
+                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', title: t('layout.remove'), disabled: visible.length <= 1, onClick: () => remove(id) }, '×'),
+                ),
+              ),
+            ),
+          )
+
+          const hiddenList = hidden.length
+            ? h(
+                'div',
+                {
+                  className: 'sw-layout-list',
+                  onDragOver: (event) => event.preventDefault(),
+                  onDrop: (event) => {
+                    event.preventDefault()
+                    dropAt('hidden', hidden.length)
+                  },
+                },
+                ...hidden.map((id) =>
                   h(
-                    'span',
-                    { className: 'sw-layout-actions' },
-                    h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === 0, title: t('layout.up'), onClick: () => move(index, index - 1) }, '↑'),
-                    h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === order.length - 1, title: t('layout.down'), onClick: () => move(index, index + 1) }, '↓'),
+                    'div',
+                    {
+                      key: id,
+                      className: 'sw-layout-item sw-layout-item-muted',
+                      draggable: true,
+                      onDragStart: (event) => {
+                        setDrag({ id, zone: 'hidden' })
+                        event.dataTransfer.effectAllowed = 'move'
+                        event.dataTransfer.setData('text/plain', id)
+                      },
+                      onDragEnd: () => setDrag(null),
+                    },
+                    h('span', { className: 'sw-layout-handle', 'aria-hidden': 'true' }, '⠿'),
+                    h('span', { className: 'sw-layout-name' }, t(DETAIL_BLOCK_KEYS[id])),
+                    badge(id),
+                    sample(id),
+                    h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', title: t('layout.add'), onClick: () => restore(id) }, '＋'),
                   ),
                 ),
+              )
+            : h('div', { className: 'sw-layout-empty' }, t('layout.hiddenEmpty'))
+
+          return h(
+            'div',
+            {
+              className: 'sw-modal',
+              onClick: (event) => {
+                if (event.target === event.currentTarget) props.onClose()
+              },
+            },
+            h(
+              'div',
+              { className: 'sw-modal-card sw-layout-modal' },
+              h(
+                'div',
+                { className: 'sw-modal-head' },
+                h('div', { className: 'sw-modal-title' }, t('settings.detailLayout')),
+                h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose }, '✕'),
+              ),
+              h(
+                'div',
+                { className: 'sw-modal-body sw-layout-body' },
+                h('div', { className: 'sw-hint' }, t('layout.modalHint')),
+                h('div', { className: 'sw-layout-zone-title' }, t('layout.preview')),
+                h(
+                  'div',
+                  { className: 'sw-layout-preview' },
+                  ...visible.map((id) =>
+                    h('div', { key: id, className: 'sw-layout-preview-cell', 'data-half': DETAIL_CARD_BLOCKS.includes(id) ? 'true' : 'false' }, t(DETAIL_BLOCK_KEYS[id])),
+                  ),
+                ),
+                h('div', { className: 'sw-layout-zone' }, h('div', { className: 'sw-layout-zone-title' }, `${t('layout.shown')} (${visible.length})`), shownList),
+                h('div', { className: 'sw-layout-zone' }, h('div', { className: 'sw-layout-zone-title' }, `${t('layout.hidden')} (${hidden.length})`), hiddenList),
+              ),
+              h(
+                'div',
+                { className: 'sw-modal-foot' },
+                h(
+                  'button',
+                  {
+                    className: 'sw-btn sw-btn-sm',
+                    type: 'button',
+                    onClick: () => {
+                      props.onChange(DETAIL_BLOCKS.slice())
+                      props.onHidden([])
+                    },
+                  },
+                  t('layout.reset'),
+                ),
+                h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', onClick: props.onClose }, t('layout.close')),
               ),
             ),
           )
@@ -3700,7 +3885,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h('div', { className: 'sw-empty' }, h('span', {}, props.loading ? t('app.loading') : t('detail.none'))),
             )
           }
-          const order = normalizeDetailOrder(props.order)
+          const order = normalizeDetailOrder(props.order, props.hidden)
           const blocks = []
           let cardBuffer = []
           const flushCards = () => {
@@ -4300,6 +4485,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [pushBusy, setPushBusy] = useState(false)
           const [pushMessage, setPushMessage] = useState('')
           const [pushOk, setPushOk] = useState(true)
+          const [layoutOpen, setLayoutOpen] = useState(false)
 
           const CHANNEL_FIELDS = {
             dingtalk: [['webhook', 'push.webhook'], ['secret', 'push.secret']],
@@ -4729,7 +4915,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   props.vision && props.vision.available ? t('settings.visionOk') : t('settings.visionMissing'),
                 ),
               ),
-              h(DetailLayoutCard, { order: props.detailOrder, onChange: props.onDetailOrder }),
+              h(DetailLayoutButton, { onOpen: () => setLayoutOpen(true) }),
+              layoutOpen
+                ? h(DetailLayoutModal, {
+                    order: props.detailOrder,
+                    hidden: props.detailHidden,
+                    onChange: props.onDetailOrder,
+                    onHidden: props.onHiddenOrder,
+                    onClose: () => setLayoutOpen(false),
+                  })
+                : null,
               h(
                 'div',
                 { className: 'sw-card sw-card-wide' },
@@ -9467,6 +9662,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             return 'default'
           })
           const [detailOrder, setDetailOrder] = useState(() => loadDetailOrder())
+          const [detailHidden, setDetailHidden] = useState([])
           useEffect(() => {
             try {
               window.localStorage.setItem('sw.detailLayout', JSON.stringify(detailOrder))
@@ -9537,17 +9733,23 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
           // Server-side layout wins: localStorage dies when the GUI port changes.
           useEffect(() => {
-            const saved = settings.detailLayout
-            if (!Array.isArray(saved) || saved.length === 0) return
-            const next = normalizeDetailOrder(saved)
+            const savedHidden = normalizeDetailHidden(settings.detailHidden)
+            const savedOrder = settings.detailLayout
+            if (Array.isArray(savedHidden) && savedHidden.length >= 0) {
+              setDetailHidden((current) =>
+                current.join('|') === savedHidden.join('|') ? current : savedHidden,
+              )
+            }
+            if (!Array.isArray(savedOrder) || savedOrder.length === 0) return
+            const next = normalizeDetailOrder(savedOrder, savedHidden)
             setDetailOrder((current) =>
               current.join('|') === next.join('|') ? current : next,
             )
-          }, [settings.detailLayout])
+          }, [settings.detailLayout, settings.detailHidden])
 
           const layoutSaved = useRef('')
           useEffect(() => {
-            const key = detailOrder.join('|')
+            const key = `${detailOrder.join('|')}//${detailHidden.join('|')}`
             if (!layoutSaved.current) {
               layoutSaved.current = key
               return
@@ -9555,10 +9757,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             if (layoutSaved.current === key) return
             layoutSaved.current = key
             const timer = setTimeout(() => {
-              api('/settings', { detailLayout: detailOrder }).then(applyData).catch(() => {})
+              api('/settings', { detailLayout: detailOrder, detailHidden }).then(applyData).catch(() => {})
             }, 500)
             return () => clearTimeout(timer)
-          }, [detailOrder])
+          }, [detailOrder, detailHidden])
 
           useEffect(() => {
             if (stocks.length === 0) {
@@ -10116,6 +10318,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       onRefreshNews: () => refreshNews(selected),
                       onChanged: applyData,
                       order: detailOrder,
+                      hidden: detailHidden,
                     }),
               ),
             ),
@@ -10164,7 +10367,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                             onTestPush: testPushNow,
                             onRestored: load,
                             detailOrder,
+                            detailHidden,
                             onDetailOrder: setDetailOrder,
+                            onHiddenOrder: setDetailHidden,
                           }),
                 ),
           )
