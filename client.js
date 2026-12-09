@@ -21,6 +21,7 @@ window.__ModuleLoader__.load({
       'app.countSuffix': ' 只自选',
       'app.autoScan': '自动扫描',
       'app.every': '每',
+      'app.scanPairs': '持有 {hold} 分 · 自选 {watch} 分',
       'app.manualOnly': '手动扫描',
       'app.lastScan': '上次扫描',
       'app.never': '尚未扫描',
@@ -857,6 +858,13 @@ window.__ModuleLoader__.load({
       'settings.scanDesc': '按设定频率刷新全部自选，重新计算建议、预测与板块数据；关闭后只能手动扫描。',
       'settings.scanEvery': '扫描间隔',
       'settings.scanEveryHint': '交易时段（09:30–11:30、13:00–16:00）内按此间隔自动全量扫描；最小 5 分钟。',
+      'settings.holdScan': '持有每',
+      'settings.watchScan': '自选每',
+      'settings.scanSplitHint': '持有个股与自选分别按各自间隔刷新；交易时段内生效，两者都到期时优先刷新持有。',
+      'settings.newsEvery': '抓取间隔',
+      'settings.preMarket': '盘前自动刷新',
+      'settings.preMarketDesc': '交易日开盘前按设定时间自动全量扫描一次，用于盘前准备。',
+      'settings.preMarketAt': '刷新时间',
       'settings.quotesName': '自动刷新股价',
       'settings.quotesDesc': '交易时段按间隔批量更新价格与涨跌幅，不重新计算建议和预测。',
       'settings.quotesEvery': '刷新间隔',
@@ -934,6 +942,7 @@ window.__ModuleLoader__.load({
       'app.countSuffix': ' symbols',
       'app.autoScan': 'Auto scan',
       'app.every': 'every',
+      'app.scanPairs': 'holdings {hold}m · watchlist {watch}m',
       'app.manualOnly': 'Manual scan',
       'app.lastScan': 'Last scan',
       'app.never': 'Not scanned yet',
@@ -1770,6 +1779,13 @@ window.__ModuleLoader__.load({
       'settings.scanDesc': 'Refreshes every watchlist item on schedule and recomputes advice, forecast and boards; disable to scan manually.',
       'settings.scanEvery': 'Scan interval',
       'settings.scanEveryHint': 'Full scan repeats at this interval during trading hours (09:30–11:30, 13:00–16:00); minimum 5 minutes.',
+      'settings.holdScan': 'Holdings every',
+      'settings.watchScan': 'Watchlist every',
+      'settings.scanSplitHint': 'Holdings and watchlist refresh on their own intervals inside trading hours; holdings win when both are due.',
+      'settings.newsEvery': 'Fetch interval',
+      'settings.preMarket': 'Pre-market refresh',
+      'settings.preMarketDesc': 'Runs one full scan at the configured time before the open on trading days.',
+      'settings.preMarketAt': 'Refresh time',
       'settings.quotesName': 'Auto refresh prices',
       'settings.quotesDesc': 'Updates price and change on an interval during trading hours without recomputing advice or forecast.',
       'settings.quotesEvery': 'Interval',
@@ -4505,11 +4521,15 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
         function SettingsPage(props) {
           const settings = props.settings || {}
-          const [scanEveryMin, setScanEveryMin] = useState(Number(settings.scanEveryMin) || 30)
+          const [holdScanEveryMin, setHoldScanEveryMin] = useState(Number(settings.holdScanEveryMin) || 30)
+          const [watchScanEveryMin, setWatchScanEveryMin] = useState(Number(settings.watchScanEveryMin) || 60)
           const [autoScan, setAutoScan] = useState(settings.autoScan !== false)
           const [autoQuotes, setAutoQuotes] = useState(settings.autoQuotes !== false)
           const [autoQuoteMin, setAutoQuoteMin] = useState(Number(settings.autoQuoteMin) || 10)
           const [newsEnabled, setNewsEnabled] = useState(settings.newsEnabled !== false)
+          const [newsEveryMin, setNewsEveryMin] = useState(Number(settings.newsEveryMin) || 120)
+          const [preMarketScan, setPreMarketScan] = useState(settings.preMarketScan !== false)
+          const [preMarketAt, setPreMarketAt] = useState(settings.preMarketAt || '09:15')
           const [busy, setBusy] = useState(false)
           const [message, setMessage] = useState('')
           const [failed, setFailed] = useState(false)
@@ -4594,12 +4614,26 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
 
           useEffect(() => {
-            setScanEveryMin(Number(settings.scanEveryMin) || 30)
+            setHoldScanEveryMin(Number(settings.holdScanEveryMin) || 30)
+            setWatchScanEveryMin(Number(settings.watchScanEveryMin) || 60)
             setAutoScan(settings.autoScan !== false)
             setAutoQuotes(settings.autoQuotes !== false)
             setAutoQuoteMin(Number(settings.autoQuoteMin) || 10)
             setNewsEnabled(settings.newsEnabled !== false)
-          }, [settings.scanEveryMin, settings.autoScan, settings.autoQuotes, settings.autoQuoteMin, settings.newsEnabled])
+            setNewsEveryMin(Number(settings.newsEveryMin) || 120)
+            setPreMarketScan(settings.preMarketScan !== false)
+            setPreMarketAt(settings.preMarketAt || '09:15')
+          }, [
+            settings.holdScanEveryMin,
+            settings.watchScanEveryMin,
+            settings.autoScan,
+            settings.autoQuotes,
+            settings.autoQuoteMin,
+            settings.newsEnabled,
+            settings.newsEveryMin,
+            settings.preMarketScan,
+            settings.preMarketAt,
+          ])
 
           useEffect(() => {
             setPushEnabled(push.enabled === true)
@@ -4612,7 +4646,17 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             setMessage('')
             setFailed(false)
             try {
-              await props.onSave({ scanEveryMin, autoScan, autoQuotes, autoQuoteMin, newsEnabled })
+              await props.onSave({
+                holdScanEveryMin,
+                watchScanEveryMin,
+                autoScan,
+                autoQuotes,
+                autoQuoteMin,
+                newsEnabled,
+                newsEveryMin,
+                preMarketScan,
+                preMarketAt,
+              })
               setMessage(t('settings.saved'))
             } catch (error) {
               setFailed(true)
@@ -4760,20 +4804,37 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       ? h(
                           'div',
                           { className: 'sw-setting-field' },
-                          h('span', { className: 'sw-setting-key' }, t('settings.scanEvery')),
+                          h('span', { className: 'sw-setting-key' }, t('settings.holdScan')),
                           h('input', {
                             className: 'sw-input sw-input-sm',
                             type: 'number',
                             min: 5,
                             max: 240,
-                            value: scanEveryMin,
-                            'aria-label': t('settings.scanEvery'),
-                            onChange: (event) => setScanEveryMin(Number(event.target.value) || 30),
+                            value: holdScanEveryMin,
+                            'aria-label': t('settings.holdScan'),
+                            onChange: (event) => setHoldScanEveryMin(Number(event.target.value) || 30),
                           }),
                           h('span', { className: 'sw-hint' }, t('task.minutes')),
                         )
                       : null,
-                    autoScan ? h('div', { className: 'sw-setting-desc' }, t('settings.scanEveryHint')) : null,
+                    autoScan
+                      ? h(
+                          'div',
+                          { className: 'sw-setting-field' },
+                          h('span', { className: 'sw-setting-key' }, t('settings.watchScan')),
+                          h('input', {
+                            className: 'sw-input sw-input-sm',
+                            type: 'number',
+                            min: 5,
+                            max: 480,
+                            value: watchScanEveryMin,
+                            'aria-label': t('settings.watchScan'),
+                            onChange: (event) => setWatchScanEveryMin(Number(event.target.value) || 60),
+                          }),
+                          h('span', { className: 'sw-hint' }, t('task.minutes')),
+                        )
+                      : null,
+                    autoScan ? h('div', { className: 'sw-setting-desc' }, t('settings.scanSplitHint')) : null,
                   ),
                   h(
                     'div',
@@ -4839,6 +4900,61 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                         h('span', { className: 'sw-switch-track' }, h('span', { className: 'sw-switch-dot' })),
                       ),
                     ),
+                    newsEnabled
+                      ? h(
+                          'div',
+                          { className: 'sw-setting-field' },
+                          h('span', { className: 'sw-setting-key' }, t('settings.newsEvery')),
+                          h('input', {
+                            className: 'sw-input sw-input-sm',
+                            type: 'number',
+                            min: 10,
+                            max: 720,
+                            value: newsEveryMin,
+                            'aria-label': t('settings.newsEvery'),
+                            onChange: (event) => setNewsEveryMin(Number(event.target.value) || 120),
+                          }),
+                          h('span', { className: 'sw-hint' }, t('task.minutes')),
+                        )
+                      : null,
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-setting' },
+                    h(
+                      'div',
+                      { className: 'sw-setting-head' },
+                      h(
+                        'div',
+                        { className: 'sw-setting-title' },
+                        h('div', { className: 'sw-setting-name' }, t('settings.preMarket')),
+                        h('div', { className: 'sw-setting-desc' }, t('settings.preMarketDesc')),
+                      ),
+                      h(
+                        'label',
+                        { className: 'sw-switch' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: preMarketScan,
+                          onChange: (event) => setPreMarketScan(event.target.checked),
+                        }),
+                        h('span', { className: 'sw-switch-track' }, h('span', { className: 'sw-switch-dot' })),
+                      ),
+                    ),
+                    preMarketScan
+                      ? h(
+                          'div',
+                          { className: 'sw-setting-field' },
+                          h('span', { className: 'sw-setting-key' }, t('settings.preMarketAt')),
+                          h('input', {
+                            className: 'sw-input sw-input-sm',
+                            type: 'time',
+                            value: preMarketAt,
+                            'aria-label': t('settings.preMarketAt'),
+                            onChange: (event) => setPreMarketAt(event.target.value || '09:15'),
+                          }),
+                        )
+                      : null,
                   ),
                 h(
                   'div',
@@ -9976,7 +10092,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
 
           const loading = data === null && !loadError
-          const subtitle = `${stocks.length}${t('app.countSuffix')} · ${settings.autoScan === false ? t('app.manualOnly') : `${t('app.autoScan')} ${t('app.every')} ${settings.scanEveryMin || 30} ${t('task.minutes')}`}`
+          const subtitle = `${stocks.length}${t('app.countSuffix')} · ${
+            settings.autoScan === false
+              ? t('app.manualOnly')
+              : `${t('app.autoScan')} ${t('app.scanPairs')
+                  .replace('{hold}', String(settings.holdScanEveryMin || 30))
+                  .replace('{watch}', String(settings.watchScanEveryMin || 60))}`
+          }`
           const quoteStamp = data ? data.lastQuoteAt || data.lastScanAt : null
           const quoteTime = quoteStamp ? new Date(quoteStamp).toLocaleTimeString() : '—'
           const autoLabel =

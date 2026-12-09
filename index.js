@@ -2177,10 +2177,8 @@ export function apply(ctx) {
         errors.push(`${stock.code} ${error instanceof Error ? error.message : String(error)}`)
       }
     })
-    if (updated) {
-      state.lastNewsAt = Date.now()
-      persist()
-    }
+    state.lastNewsAt = Date.now()
+    if (updated) persist()
     return { ok: true, updated, targeted: targets.length, errors }
   }
 
@@ -2193,6 +2191,22 @@ export function apply(ctx) {
     if (day === 0 || day === 6) return false
     const minutes = now.getHours() * 60 + now.getMinutes()
     return (minutes >= 555 && minutes <= 695) || (minutes >= 775 && minutes <= 975)
+  }
+
+  /** Codes currently held (position quantity above zero). */
+  function heldStockCodes() {
+    const positions = (state.portfolio && state.portfolio.positions) || {}
+    return new Set(
+      Object.keys(positions).filter((code) => {
+        const position = positions[code]
+        return position && Number(position.qty) > 0
+      }),
+    )
+  }
+
+  function dayKey(now = new Date()) {
+    const pad = (value) => String(value).padStart(2, '0')
+    return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`
   }
 
   async function scanAll(reason = 'manual', options = {}) {
@@ -2211,9 +2225,12 @@ export function apply(ctx) {
       )
       if (market) state.market = market
 
-      const list = state.stocks.slice()
+      const scopeSet = Array.isArray(options.codes) ? new Set(options.codes) : null
+      const list = scopeSet ? state.stocks.filter((stock) => scopeSet.has(stock.code)) : state.stocks.slice()
       if (list.length === 0) {
         state.lastScanAt = Date.now()
+        if (options.scope === 'hold') state.lastHoldScanAt = state.lastScanAt
+        if (options.scope === 'watch') state.lastWatchScanAt = state.lastScanAt
         persist()
         return { ok: true, scannedAt: state.lastScanAt, count: 0, errors }
       }
@@ -2323,6 +2340,8 @@ export function apply(ctx) {
       })
 
       state.lastScanAt = Date.now()
+      if (options.scope === 'hold') state.lastHoldScanAt = state.lastScanAt
+      if (options.scope === 'watch') state.lastWatchScanAt = state.lastScanAt
       state.lastScanError = errors.length ? errors.join('；') : null
       persist()
       return { ok: true, scannedAt: state.lastScanAt, count: list.length, errors, reason }
@@ -2587,6 +2606,23 @@ export function apply(ctx) {
     if (typeof patch.autoScan === 'boolean') state.settings.autoScan = patch.autoScan
     if (Number.isFinite(patch.scanEveryMin)) {
       state.settings.scanEveryMin = Math.min(240, Math.max(5, Math.round(patch.scanEveryMin)))
+    }
+    if (Number.isFinite(patch.holdScanEveryMin)) {
+      state.settings.holdScanEveryMin = Math.min(240, Math.max(5, Math.round(patch.holdScanEveryMin)))
+    }
+    if (Number.isFinite(patch.watchScanEveryMin)) {
+      state.settings.watchScanEveryMin = Math.min(480, Math.max(5, Math.round(patch.watchScanEveryMin)))
+    }
+    if (Number.isFinite(patch.newsEveryMin)) {
+      state.settings.newsEveryMin = Math.min(720, Math.max(10, Math.round(patch.newsEveryMin)))
+    }
+    if (typeof patch.preMarketScan === 'boolean') state.settings.preMarketScan = patch.preMarketScan
+    if (typeof patch.preMarketAt === 'string') {
+      const match = /^(\d{1,2}):(\d{2})$/.exec(patch.preMarketAt.trim())
+      if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
+        throw new Error('盘前刷新时间无效，请使用 HH:MM，例如 09:15')
+      }
+      state.settings.preMarketAt = `${String(Number(match[1])).padStart(2, '0')}:${match[2]}`
     }
     if (typeof patch.autoQuotes === 'boolean') state.settings.autoQuotes = patch.autoQuotes
     if (Number.isFinite(patch.autoQuoteMin)) {
@@ -4022,12 +4058,49 @@ export function apply(ctx) {
 
   ctx.effect(() => {
     const tick = () => {
-      if (!state.settings.autoScan) return
       if (state.stocks.length === 0) return
-      if (!inQuoteWindow(new Date())) return
-      const intervalMin = Math.min(240, Math.max(5, Number(state.settings.scanEveryMin) || 30))
-      if (Date.now() - (state.lastScanAt || 0) < intervalMin * 60_000) return
-      scanAll('cron')
+      const now = new Date()
+      const open = inQuoteWindow(now)
+      const settings = state.settings
+      if (settings.autoScan) {
+        const held = heldStockCodes()
+        const holdCodes = state.stocks.filter((stock) => held.has(stock.code)).map((stock) => stock.code)
+        const watchCodes = state.stocks.filter((stock) => !held.has(stock.code)).map((stock) => stock.code)
+        const holdMin = Math.min(240, Math.max(5, Number(settings.holdScanEveryMin) || 30))
+        const watchMin = Math.min(480, Math.max(5, Number(settings.watchScanEveryMin) || 60))
+        if (open && holdCodes.length && Date.now() - (state.lastHoldScanAt || 0) >= holdMin * 60_000) {
+          scanAll('cron-hold', { scope: 'hold', codes: holdCodes })
+          return
+        }
+        if (open && watchCodes.length && Date.now() - (state.lastWatchScanAt || 0) >= watchMin * 60_000) {
+          scanAll('cron-watch', { scope: 'watch', codes: watchCodes })
+          return
+        }
+      }
+      if (settings.newsEnabled && open) {
+        const newsMin = Math.min(720, Math.max(10, Number(settings.newsEveryMin) || 120))
+        if (Date.now() - (state.lastNewsAt || 0) >= newsMin * 60_000) {
+          refreshNews()
+          return
+        }
+      }
+      if (settings.preMarketScan && isCnTradingDay(now)) {
+        const key = dayKey(now)
+        if (state.preMarketDone !== key) {
+          const match = /^(\d{1,2}):(\d{2})$/.exec(String(settings.preMarketAt || '09:15'))
+          const target = match ? Number(match[1]) * 60 + Number(match[2]) : 555
+          const minutes = now.getHours() * 60 + now.getMinutes()
+          if (minutes >= target && minutes < 570) {
+            state.preMarketDone = key
+            persist()
+            scanAll('premarket')
+          } else if (minutes >= 570) {
+            // The plugin started after the open; skip today's pre-market pass instead of scanning now.
+            state.preMarketDone = key
+            persist()
+          }
+        }
+      }
     }
     const timer = setInterval(tick, TICK_MS)
     const startup = setTimeout(() => {
