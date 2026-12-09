@@ -20,6 +20,7 @@ window.__ModuleLoader__.load({
       'app.title': '个股雷达',
       'app.countSuffix': ' 只自选',
       'app.autoScan': '自动扫描',
+      'app.every': '每',
       'app.manualOnly': '手动扫描',
       'app.lastScan': '上次扫描',
       'app.never': '尚未扫描',
@@ -854,8 +855,8 @@ window.__ModuleLoader__.load({
       'settings.autoQuotesHint': '交易时段按设定间隔批量更新股价与涨跌幅，不重新计算建议',
       'settings.scanName': '定时全量扫描',
       'settings.scanDesc': '按设定频率刷新全部自选，重新计算建议、预测与板块数据；关闭后只能手动扫描。',
-      'settings.scanFreq': '扫描频率',
-      'settings.scanFreqHint': 'cron 五段格式（分 时 日 月 周），按本机时区执行。例如 */30 9-11,13-14 * * 1-5 表示交易时段每 30 分钟。',
+      'settings.scanEvery': '扫描间隔',
+      'settings.scanEveryHint': '交易时段（09:30–11:30、13:00–16:00）内按此间隔自动全量扫描；最小 5 分钟。',
       'settings.quotesName': '自动刷新股价',
       'settings.quotesDesc': '交易时段按间隔批量更新价格与涨跌幅，不重新计算建议和预测。',
       'settings.quotesEvery': '刷新间隔',
@@ -932,6 +933,7 @@ window.__ModuleLoader__.load({
       'app.title': 'Stock Radar',
       'app.countSuffix': ' symbols',
       'app.autoScan': 'Auto scan',
+      'app.every': 'every',
       'app.manualOnly': 'Manual scan',
       'app.lastScan': 'Last scan',
       'app.never': 'Not scanned yet',
@@ -1766,8 +1768,8 @@ window.__ModuleLoader__.load({
       'settings.autoQuotesHint': 'Batch-updates prices during trading hours; does not recompute advice',
       'settings.scanName': 'Scheduled full scan',
       'settings.scanDesc': 'Refreshes every watchlist item on schedule and recomputes advice, forecast and boards; disable to scan manually.',
-      'settings.scanFreq': 'Frequency',
-      'settings.scanFreqHint': 'Five cron fields (minute hour day month weekday) in local time. Example: */30 9-11,13-14 * * 1-5 runs every 30 minutes during trading hours.',
+      'settings.scanEvery': 'Scan interval',
+      'settings.scanEveryHint': 'Full scan repeats at this interval during trading hours (09:30–11:30, 13:00–16:00); minimum 5 minutes.',
       'settings.quotesName': 'Auto refresh prices',
       'settings.quotesDesc': 'Updates price and change on an interval during trading hours without recomputing advice or forecast.',
       'settings.quotesEvery': 'Interval',
@@ -4503,7 +4505,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
         function SettingsPage(props) {
           const settings = props.settings || {}
-          const [cron, setCron] = useState(settings.cron || '')
+          const [scanEveryMin, setScanEveryMin] = useState(Number(settings.scanEveryMin) || 30)
           const [autoScan, setAutoScan] = useState(settings.autoScan !== false)
           const [autoQuotes, setAutoQuotes] = useState(settings.autoQuotes !== false)
           const [autoQuoteMin, setAutoQuoteMin] = useState(Number(settings.autoQuoteMin) || 10)
@@ -4592,12 +4594,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
 
           useEffect(() => {
-            setCron(settings.cron || '')
+            setScanEveryMin(Number(settings.scanEveryMin) || 30)
             setAutoScan(settings.autoScan !== false)
             setAutoQuotes(settings.autoQuotes !== false)
             setAutoQuoteMin(Number(settings.autoQuoteMin) || 10)
             setNewsEnabled(settings.newsEnabled !== false)
-          }, [settings.cron, settings.autoScan, settings.autoQuotes, settings.autoQuoteMin, settings.newsEnabled])
+          }, [settings.scanEveryMin, settings.autoScan, settings.autoQuotes, settings.autoQuoteMin, settings.newsEnabled])
 
           useEffect(() => {
             setPushEnabled(push.enabled === true)
@@ -4610,7 +4612,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             setMessage('')
             setFailed(false)
             try {
-              await props.onSave({ cron, autoScan, autoQuotes, autoQuoteMin, newsEnabled })
+              await props.onSave({ scanEveryMin, autoScan, autoQuotes, autoQuoteMin, newsEnabled })
               setMessage(t('settings.saved'))
             } catch (error) {
               setFailed(true)
@@ -4758,17 +4760,20 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       ? h(
                           'div',
                           { className: 'sw-setting-field' },
-                          h('span', { className: 'sw-setting-key' }, t('settings.scanFreq')),
+                          h('span', { className: 'sw-setting-key' }, t('settings.scanEvery')),
                           h('input', {
-                            className: 'sw-input',
-                            value: cron,
-                            placeholder: '*/30 9-11,13-14 * * 1-5',
-                            'aria-label': t('settings.scanFreq'),
-                            onChange: (event) => setCron(event.target.value),
+                            className: 'sw-input sw-input-sm',
+                            type: 'number',
+                            min: 5,
+                            max: 240,
+                            value: scanEveryMin,
+                            'aria-label': t('settings.scanEvery'),
+                            onChange: (event) => setScanEveryMin(Number(event.target.value) || 30),
                           }),
+                          h('span', { className: 'sw-hint' }, t('task.minutes')),
                         )
                       : null,
-                    autoScan ? h('div', { className: 'sw-setting-desc' }, t('settings.scanFreqHint')) : null,
+                    autoScan ? h('div', { className: 'sw-setting-desc' }, t('settings.scanEveryHint')) : null,
                   ),
                   h(
                     'div',
@@ -9971,7 +9976,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
 
           const loading = data === null && !loadError
-          const subtitle = `${stocks.length}${t('app.countSuffix')} · ${settings.autoScan === false ? t('app.manualOnly') : `${t('app.autoScan')} ${settings.cron || ''}`}`
+          const subtitle = `${stocks.length}${t('app.countSuffix')} · ${settings.autoScan === false ? t('app.manualOnly') : `${t('app.autoScan')} ${t('app.every')} ${settings.scanEveryMin || 30} ${t('task.minutes')}`}`
           const quoteStamp = data ? data.lastQuoteAt || data.lastScanAt : null
           const quoteTime = quoteStamp ? new Date(quoteStamp).toLocaleTimeString() : '—'
           const autoLabel =

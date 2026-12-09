@@ -64,7 +64,7 @@ import { buildProposal } from './lib/audit.js'
 import { promptVersion } from './lib/versioning.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { boardMarketClosed, boardSessionStart } from './lib/marketwindow.js'
-import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
+import { parseCron } from './lib/cron.js'
 import { createSaver, dataDir, loadState, loadStateFailure, normalizeState } from './lib/store.js'
 import { backupsDir, createBackup, listBackups, restoreBackup } from './lib/store.js'
 import { fetchEastmoneyAccount } from './lib/eastmoney-account.js'
@@ -151,7 +151,6 @@ export function apply(ctx) {
   let scanning = false
   let lastQuoteFetch = 0
   let lastAutoQuoteAt = 0
-  let lastCronMinute = ''
   const cache = new Map()
   const pendingImports = new Map()
 
@@ -2586,6 +2585,9 @@ export function apply(ctx) {
       state.settings.cron = expression
     }
     if (typeof patch.autoScan === 'boolean') state.settings.autoScan = patch.autoScan
+    if (Number.isFinite(patch.scanEveryMin)) {
+      state.settings.scanEveryMin = Math.min(240, Math.max(5, Math.round(patch.scanEveryMin)))
+    }
     if (typeof patch.autoQuotes === 'boolean') state.settings.autoQuotes = patch.autoQuotes
     if (Number.isFinite(patch.autoQuoteMin)) {
       state.settings.autoQuoteMin = Math.min(120, Math.max(1, Math.round(patch.autoQuoteMin)))
@@ -4021,13 +4023,10 @@ export function apply(ctx) {
   ctx.effect(() => {
     const tick = () => {
       if (!state.settings.autoScan) return
-      const parsed = parseCron(state.settings.cron)
-      if (!parsed) return
-      const now = new Date()
-      if (!cronMatches(parsed, now)) return
-      const key = minuteKey(now)
-      if (key === lastCronMinute) return
-      lastCronMinute = key
+      if (state.stocks.length === 0) return
+      if (!inQuoteWindow(new Date())) return
+      const intervalMin = Math.min(240, Math.max(5, Number(state.settings.scanEveryMin) || 30))
+      if (Date.now() - (state.lastScanAt || 0) < intervalMin * 60_000) return
       scanAll('cron')
     }
     const timer = setInterval(tick, TICK_MS)
