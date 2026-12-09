@@ -220,9 +220,14 @@ window.__ModuleLoader__.load({
   'task.analyzeMode.multi': '多角色',
   'task.multiRoles': '参与角色',
   'task.multiRolesHint': '各角色并行分析后由汇总模型给出结构化结论。',
+          'task.multiPreset': '分析深度',
+          'task.multiPresetHint': '深度档位越高，角色输出上限与超时越宽；默认深度，准确优先。',
+          'task.multiPreset.fast': '快速',
+          'task.multiPreset.balanced': '均衡',
+          'task.multiPreset.deep': '深度',
   'task.multiBudget': '预算与超时',
-  'task.multiBudgetHint': '所有角色共享 token 预算，超时按角色截断。',
-  'task.multiHint': '规则模式不调用模型；多角色模式每次运行会调用 N+1 次模型（N 个角色 + 1 次汇总），受预算与超时约束。',
+  'task.multiBudgetHint': '预算按角色均分，单角色上限 3000 tokens；超时按角色计，截断或超时会自动放宽再试一次。',
+  'task.multiHint': '规则模式不调用模型；多角色模式每次运行调用 N+1 次模型（N 个角色 + 1 次汇总）。默认深度档：角色最多 3000 tokens、150 秒，输出被截断会自动放宽重试。',
   'task.tokens': 'tokens',
   'task.seconds': '秒',
       'task.analyzeHint': '智能体只对已采集的数据做推理，不自行取数。',
@@ -1096,9 +1101,14 @@ window.__ModuleLoader__.load({
   'task.analyzeMode.multi': 'Multi-role',
   'task.multiRoles': 'Roles',
   'task.multiRolesHint': 'Roles run in parallel, then a synthesis model returns one structured decision.',
+          'task.multiPreset': 'Depth',
+          'task.multiPresetHint': 'Higher depth gives each role more output tokens and time; Deep is the default (accuracy first).',
+          'task.multiPreset.fast': 'Fast',
+          'task.multiPreset.balanced': 'Balanced',
+          'task.multiPreset.deep': 'Deep',
   'task.multiBudget': 'Budget & timeout',
-  'task.multiBudgetHint': 'All roles share the token budget; each role is cut off at the timeout.',
-  'task.multiHint': 'Rule mode is free. Multi-role mode calls the model N+1 times per run (N roles + 1 synthesis), bounded by budget and timeout.',
+  'task.multiBudgetHint': 'Budget is split per role (max 3000 tokens each); a truncated or timed-out role is retried once with a wider limit.',
+  'task.multiHint': 'Rule mode is free. Multi-role mode calls the model N+1 times per run (N roles + 1 synthesis). Default depth: 3000 tokens and 150s per role, with one automatic retry on truncation.',
   'task.tokens': 'tokens',
   'task.seconds': 's',
       'task.analyzeHint': 'The agent only reasons over collected data; it never fetches its own.',
@@ -7155,6 +7165,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
 
           const COLLECT_DEFAULT = ['quotes', 'indices', 'breadth', 'market']
+        const MULTI_PRESETS = {
+          fast: { budgetTokens: 4000, timeoutMs: 45000 },
+          balanced: { budgetTokens: 8000, timeoutMs: 90000 },
+          deep: { budgetTokens: 16000, timeoutMs: 150000 },
+        }
           const pipelineOf = (task) => {
             const raw = task && task.pipeline && typeof task.pipeline === 'object' ? task.pipeline : {}
             const analyze = raw.analyze || {}
@@ -7168,8 +7183,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 agentId: analyze.agentId || 'agent-trader',
                 multi: {
                   roles: Array.isArray(analyze.multi?.roles) && analyze.multi.roles.length ? analyze.multi.roles.slice() : ['technical', 'fundamental', 'sentiment', 'risk'],
-                  budgetTokens: Number(analyze.multi?.budgetTokens) || 6000,
-                  timeoutMs: Number(analyze.multi?.timeoutMs) || 45000,
+                  budgetTokens: Number(analyze.multi?.budgetTokens) || 16000,
+                  timeoutMs: Number(analyze.multi?.timeoutMs) || 150000,
                 },
               },
               output: {
@@ -7694,6 +7709,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     'div',
                     { className: 'sw-multi-box' },
                     h('div', { className: 'sw-settings-row' },
+                      lbl(t('task.multiPreset'), t('task.multiPresetHint')),
+                      seg(
+                        ['fast', 'balanced', 'deep'],
+                        Object.entries(MULTI_PRESETS).find(([, preset]) =>
+                          preset.budgetTokens === pipeline.analyze.multi.budgetTokens && preset.timeoutMs === pipeline.analyze.multi.timeoutMs)?.[0] || 'custom',
+                        (id) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, ...MULTI_PRESETS[id] } }),
+                        (id) => t(`task.multiPreset.${id}`),
+                      ),
+                    ),
+                    h('div', { className: 'sw-settings-row' },
                       lbl(t('task.multiRoles'), t('task.multiRolesHint')),
                       h('div', { className: 'sw-checks' },
                         ...(props.multiRoles || []).map((role) => h('label', { className: 'sw-check', key: role.id, title: role.description },
@@ -7712,11 +7737,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('div', { className: 'sw-inline' },
                         h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 800, max: 60000, step: 500,
                           value: pipeline.analyze.multi.budgetTokens,
-                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, budgetTokens: Number(event.target.value) || 6000 } }) }),
+                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, budgetTokens: Number(event.target.value) || 16000 } }) }),
                         h('span', { className: 'sw-muted' }, t('task.tokens')),
-                        h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 8, max: 180, step: 5,
+                        h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 8, max: 300, step: 5,
                           value: Math.round(pipeline.analyze.multi.timeoutMs / 1000),
-                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, timeoutMs: (Number(event.target.value) || 45) * 1000 } }) }),
+                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, timeoutMs: (Number(event.target.value) || 150) * 1000 } }) }),
                         h('span', { className: 'sw-muted' }, t('task.seconds')),
                       ),
                     ),

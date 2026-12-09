@@ -2057,7 +2057,7 @@ export function apply(ctx) {
       outputTemplates: state.outputTemplates || [],
       ruleCatalog: ruleCatalog(),
       multiRoles: ROLE_CATALOG.map((role) => ({ id: role.id, label: role.label, description: role.description, data: role.data })),
-      multiDefaults: { roles: DEFAULT_ROLES, budgetTokens: 6000, timeoutMs: 45000 },
+      multiDefaults: { roles: DEFAULT_ROLES, budgetTokens: 16000, timeoutMs: 150000 },
       collectBlocks: COLLECT_BLOCKS,
       sectionCatalog: SECTION_CATALOG,
       promptVariables: PROMPT_VARIABLES,

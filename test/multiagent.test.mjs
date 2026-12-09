@@ -18,8 +18,8 @@ test('normalizeMulti clamps budget, timeout and roles', () => {
 
   const fallback = normalizeMulti(null)
   assert.deepEqual(fallback.roles, DEFAULT_ROLES)
-  assert.equal(fallback.budgetTokens, 6000)
-  assert.equal(fallback.timeoutMs, 45000)
+  assert.equal(fallback.budgetTokens, 16000)
+  assert.equal(fallback.timeoutMs, 150000)
 
   assert.deepEqual(normalizeRoles(['risk', 'sentiment']), ['risk', 'sentiment'])
 })
@@ -41,14 +41,43 @@ test('runRoles fans out in parallel, splits the budget and tolerates failures', 
     budgetTokens: 4000,
     timeoutMs: 9000,
   })
-  assert.equal(calls.length, 4)
-  assert.equal(new Set(calls.map((call) => call.maxTokens)).size, 1)
+  assert.equal(calls.length, 5)
+  assert.equal(new Set(calls.slice(0, 4).map((call) => call.maxTokens)).size, 1)
   assert.equal(calls[0].maxTokens, 1000)
   assert.equal(calls[0].timeoutMs, 9000)
+  const retry = calls.filter((call) => call.purpose.endsWith(':risk')).pop()
+  assert.equal(retry.maxTokens, 1500)
   assert.equal(result.roles.filter((role) => role.ok).length, 3)
   const risk = result.roles.find((role) => role.id === 'risk')
   assert.equal(risk.ok, false)
   assert.match(risk.error, /超时/)
+})
+
+test('runRoles retries a truncated role once with a wider cap', async () => {
+  const calls = []
+  const llm = {
+    async complete(options) {
+      calls.push(options)
+      if (calls.length === 1) {
+        const error = new Error('模型输出被截断（达到 maxTokens 上限）')
+        error.code = 'truncated'
+        throw error
+      }
+      return '重试后的完整分析'
+    },
+  }
+  const result = await runRoles({
+    llm,
+    provider: 'p',
+    model: 'm',
+    roles: ['technical'],
+    budgetTokens: 3000,
+    timeoutMs: 9000,
+  })
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].maxTokens, 3000)
+  assert.equal(calls[1].maxTokens, 4000)
+  assert.equal(result.roles[0].ok, true)
 })
 
 test('parseSynthesis accepts fenced JSON and normalizes unknown actions', () => {
