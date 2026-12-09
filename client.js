@@ -4091,15 +4091,22 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             }
           }
 
+          const latencyLabel = (value) => {
+            const ms = Number(value)
+            return Number.isFinite(ms) && ms > 0 ? `${Math.round(ms)}ms` : '—'
+          }
+
           const statusOf = (id) => {
             const tested = results[id]
             if (tested) {
               return tested.ok
-                ? `${t('sources.ok')} · ${tested.latencyMs}ms`
+                ? `${t('sources.ok')} · ${latencyLabel(tested.latencyMs)}`
                 : `${t('sources.fail')}：${tested.error || ''}`
             }
             const entry = health[id]
-            if (entry && entry.lastOkAt) return `${t('sources.ok')} · ${entry.latencyMs}ms`
+            if (entry && entry.lastOkAt) {
+              return `${t('sources.ok')} · ${latencyLabel(entry.lastLatencyMs ?? entry.avgLatencyMs)}`
+            }
             if (entry && entry.lastFailAt) return `${t('sources.fail')}：${entry.lastError || ''}`
             return t('sources.never')
           }
