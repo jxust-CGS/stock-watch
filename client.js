@@ -491,6 +491,9 @@ window.__ModuleLoader__.load({
       'pick.windowDays': '跟踪天数',
       'pick.latest': '最新批次',
       'task.title': '定时任务',
+          'task.editTitle': '编辑定时任务',
+          'task.newTitle': '新建定时任务',
+          'task.modalHint': '修改后点击保存生效，取消不写入',
       'task.new': '新建任务',
       'task.edit': '编辑',
       'task.delete': '删除',
@@ -1364,6 +1367,9 @@ window.__ModuleLoader__.load({
       'pick.windowDays': 'Track days',
       'pick.latest': 'Latest batch',
       'task.title': 'Scheduled tasks',
+          'task.editTitle': 'Edit task',
+          'task.newTitle': 'New task',
+          'task.modalHint': 'Changes apply after saving; cancel discards them',
       'task.new': 'New task',
       'task.edit': 'Edit',
       'task.delete': 'Delete',
@@ -1998,6 +2004,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-modal-titles{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sw-modal-sub{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-modal-body{display:flex;flex-direction:column;gap:10px;padding:14px;overflow-y:auto}
+.sw-task-modal{width:min(760px,96vw);max-height:88vh}
+.sw-task-modal .sw-modal-body{flex:1;min-height:0;gap:12px;padding:14px 16px}
+.sw-task-modal .sw-import-foot{border-top:1px solid var(--dsw-alias-border-l1);padding:12px 16px;margin:0}
 .sw-modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 14px;border-top:1px solid var(--dsw-alias-border-l1)}
 .sw-modal-summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sw-modal-summary-price{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -8024,11 +8033,28 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             sub === 'list' && draft
               ? h(
                   'div',
-                  {},
+                  { className: 'sw-modal', role: 'dialog', 'aria-modal': 'true' },
                   h(
                     'div',
-                    { className: 'sw-card' },
-                    h('div', { className: 'sw-card-title' }, t('task.base')),
+                    { className: 'sw-modal-card sw-task-modal' },
+                    h(
+                      'div',
+                      { className: 'sw-modal-head' },
+                      h(
+                        'div',
+                        { className: 'sw-modal-titles' },
+                        h('strong', {}, draft.id ? t('task.editTitle') : t('task.newTitle')),
+                        h('span', { className: 'sw-modal-sub' }, t('task.modalHint')),
+                      ),
+                      h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: () => setDraft(null) }, '✕'),
+                    ),
+                    h(
+                      'div',
+                      { className: 'sw-modal-body sw-task-body' },
+                      h(
+                        'div',
+                        { className: 'sw-card' },
+                        h('div', { className: 'sw-card-title' }, t('task.base')),
                     h(
                       'div',
                       { className: 'sw-settings-row' },
@@ -8440,11 +8466,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                         })
                       : null,
                   ),
-                  h(
-                    'div',
-                    { className: 'sw-import-foot' },
-                    h('button', { className: 'sw-btn sw-btn-primary', type: 'button', disabled: busy, onClick: save }, t('app.save')),
-                    h('button', { className: 'sw-btn', type: 'button', onClick: () => setDraft(null) }, t('app.cancel')),
+                    ),
+                    h(
+                      'div',
+                      { className: 'sw-import-foot' },
+                      h('button', { className: 'sw-btn sw-btn-primary', type: 'button', disabled: busy, onClick: save }, t('app.save')),
+                      h('button', { className: 'sw-btn', type: 'button', onClick: () => setDraft(null) }, t('app.cancel')),
+                    ),
                   ),
                 )
               : sub !== 'list'
