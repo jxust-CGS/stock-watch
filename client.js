@@ -1982,8 +1982,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-setting:first-of-type{border-top:0;padding-top:2px}
 .sw-setting-head{display:flex;align-items:flex-start;gap:12px}
 .sw-setting-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sw-setting-name{font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-primary)}
-.sw-setting-desc{font-size:11.5px;line-height:1.55;color:var(--dsw-alias-label-tertiary)}
+.sw-setting-name{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-primary)}
 .sw-setting-field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sw-setting-field .sw-input{flex:1;min-width:0}
 .sw-setting-field .sw-input-sm{flex:none;width:88px;min-width:0}
@@ -2488,8 +2487,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-scope-seg{margin-left:6px}
 .sw-scope-seg[data-disabled='true']{opacity:.5}
 .sw-scope-seg .sw-seg-btn:disabled{cursor:not-allowed}
-.sw-setting-note{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-tertiary);padding:0 2px}
-.sw-setting-note-inline{font-size:11px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
 .sw-sched-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sw-input-sm{width:auto;min-width:78px;flex:none}
 .sw-multi-depth-control{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -2610,7 +2607,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-layout-preview-del{flex:0 0 auto;min-width:22px;opacity:.55}
 .sw-layout-preview-cell:hover .sw-layout-preview-del{opacity:1}
 .sw-layout-empty{font-size:11px;color:var(--dsw-alias-label-tertiary);padding:8px;border:1px dashed var(--dsw-alias-border-l1);border-radius:8px;text-align:center}
-.sw-card-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:8px}
+.sw-card-title{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:8px}
 .sw-card-title-row{display:flex;align-items:center;gap:8px}
 .sw-card-title-row .sw-card-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
 .sw-news-time{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dsw-alias-label-secondary);white-space:nowrap}
@@ -3766,14 +3763,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             h(
               'div',
               { className: 'sw-card-title-row' },
-              h('span', { className: 'sw-card-title', style: { marginBottom: '0' } }, t('settings.detailLayout')),
+              h('span', { className: 'sw-card-title', style: { marginBottom: '0' } }, t('settings.detailLayout'), hintDot(t('settings.detailLayoutHint'))),
               h(
                 'span',
                 { className: 'sw-card-tools' },
                 h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', onClick: props.onOpen }, t('layout.edit')),
               ),
             ),
-            h('div', { className: 'sw-hint' }, t('settings.detailLayoutHint')),
           )
         }
 
@@ -4538,6 +4534,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
+        function hintDot(text) {
+          return h('span', { className: 'sw-title-info', title: text, 'aria-label': text, tabIndex: 0 }, '!')
+        }
+
         function SettingsPage(props) {
           const settings = props.settings || {}
           const [holdScanEveryMin, setHoldScanEveryMin] = useState(Number(settings.holdScanEveryMin) || 60)
@@ -4846,8 +4846,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h(
                         'div',
                         { className: 'sw-setting-title' },
-                        h('div', { className: 'sw-setting-name' }, t('settings.scanName')),
-                        h('div', { className: 'sw-setting-desc' }, t('settings.scanDesc')),
+                        h('div', { className: 'sw-setting-name' }, t('settings.scanName'), hintDot(t('settings.scanDesc'))),
                       ),
                       h(
                         'label',
@@ -4864,7 +4863,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       ? h(
                           'div',
                           { className: 'sw-setting-field' },
-                          h('span', { className: 'sw-setting-key' }, t('settings.holdScan')),
+                          h('span', { className: 'sw-setting-key' }, t('settings.holdScan'), hintDot(t('settings.scanSplitHint'))),
                           h('input', {
                             className: 'sw-input sw-input-sm',
                             type: 'number',
@@ -4894,7 +4893,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           h('span', { className: 'sw-hint' }, t('task.minutes')),
                         )
                       : null,
-                    autoScan ? h('div', { className: 'sw-setting-desc' }, t('settings.scanSplitHint')) : null,
                   ),
                   h(
                     'div',
@@ -4905,8 +4903,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h(
                         'div',
                         { className: 'sw-setting-title' },
-                        h('div', { className: 'sw-setting-name' }, t('settings.quotesName')),
-                        h('div', { className: 'sw-setting-desc' }, t('settings.quotesDesc')),
+                        h('div', { className: 'sw-setting-name' }, t('settings.quotesName'), hintDot(t('settings.quotesDesc'))),
                       ),
                       h(
                         'label',
@@ -4943,8 +4940,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     h(
                       'div',
                       { className: 'sw-setting-title' },
-                      h('div', { className: 'sw-setting-name' }, t('settings.newsTitle')),
-                      h('div', { className: 'sw-setting-desc' }, t('settings.newsDesc')),
+                      h('div', { className: 'sw-setting-name' }, t('settings.newsTitle'), hintDot(t('settings.newsDesc')), hintDot(t('settings.newsManualAlways'))),
                     ),
                     h(
                       'div',
@@ -4981,12 +4977,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           checked: newsOnSchedule,
                           onChange: (event) => setNewsOnSchedule(event.target.checked),
                         }),
-                        h('span', { className: 'sw-setting-key' }, t('settings.newsOnSchedule')),
+                        h('span', { className: 'sw-setting-key' }, t('settings.newsOnSchedule'), hintDot(t('settings.newsScheduleHint'))),
                       ),
-                      h('span', { className: 'sw-setting-note-inline' }, t('settings.newsScheduleHint')),
                       scopeSeg(newsScheduleScope, !newsOnSchedule, setNewsScheduleScope),
                     ),
-                    h('div', { className: 'sw-setting-note' }, t('settings.newsManualAlways')),
                   ),
                 h(
                   'div',
@@ -5002,7 +4996,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 h(
                   'div',
                   { className: 'sw-card sw-card-sources' },
-                  h('div', { className: 'sw-card-title', title: t('sources.hint') }, t('sources.title'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
+                  h('div', { className: 'sw-card-title' }, t('sources.title'), hintDot(t('sources.hint'))),
                 h(SourcesPanel, {
                   sources: props.sources,
                   onSave: props.onSaveSources,
@@ -5013,7 +5007,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h(
                 'div',
                 { className: 'sw-card sw-card-vision' },
-                h('div', { className: 'sw-card-title', title: t('settings.visionHint') }, t('settings.vision'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
+                h('div', { className: 'sw-card-title' }, t('settings.vision'), hintDot(t('settings.visionHint'))),
                 h(
                   'span',
                   {
@@ -5070,7 +5064,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   h(
                     'div',
                     { className: 'sw-status-line' },
-                    h('span', { className: 'sw-settings-label' }, t('push.statusTitle')),
+                    h('span', { className: 'sw-settings-label' }, t('push.statusTitle'), hintDot(t('push.needTest'))),
                     h(
                       'span',
                       {
@@ -5095,7 +5089,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     { className: 'sw-hint' },
                     `${t('push.savedList')}: ${savedNames.length ? savedNames.join(', ') : '—'}`,
                   ),
-                  h('div', { className: 'sw-hint' }, t('push.needTest')),
                 ),
                 ...CHANNEL_FIELDS[pushChannel].map((field) => {
                   const [name, labelKey] = field
@@ -5165,7 +5158,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 h(
                   'div',
                   { className: 'sw-card-title-row' },
-                  h('div', { className: 'sw-card-title', title: t('backup.hint') }, t('backup.title'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
+                  h('div', { className: 'sw-card-title' }, t('backup.title'), hintDot(t('backup.hint'))),
                   h(
                     'div',
                     { className: 'sw-card-tools' },
@@ -5173,7 +5166,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: backupBusy, onClick: loadBackups }, t('backup.refresh')),
                   ),
                 ),
-                h('div', { className: 'sw-hint' }, t('backup.hint')),
                 backups.length
                   ? h(
                       'div',
