@@ -4812,16 +4812,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 'span',
                 { style: { fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 } },
                 t('settings.title'),
-                h(
-                  'span',
-                  {
-                    className: 'sw-title-info',
-                    title: t('settings.subtitle'),
-                    'aria-label': t('settings.subtitle'),
-                    tabIndex: 0,
-                  },
-                  '!',
-                ),
               ),
               props.onClose
                   ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', style: { marginLeft: 'auto' }, onClick: props.onClose }, '✕')
