@@ -861,15 +861,21 @@ window.__ModuleLoader__.load({
       'settings.holdScan': '持有每',
       'settings.watchScan': '自选每',
       'settings.scanSplitHint': '持有个股与自选分别按各自间隔刷新；交易时段内生效，两者都到期时优先刷新持有。',
-      'settings.newsEvery': '抓取间隔',
-      'settings.preMarket': '盘前自动刷新资讯',
-      'settings.preMarketDesc': '交易日开盘前，按设定时间自动刷新自选与持有标的的资讯信息；不重算行情与建议。',
       'settings.preMarketAt': '刷新时间',
       'settings.quotesName': '自动刷新股价',
       'settings.quotesDesc': '交易时段按间隔批量更新价格与涨跌幅，不重新计算建议和预测。',
       'settings.quotesEvery': '刷新间隔',
-      'settings.newsName': '扫描时抓取新闻',
-      'settings.newsDesc': '为每只自选附带最近资讯，供资讯规则与 AI 分析使用；关闭后报告不含新闻。',
+      'settings.newsTitle': '资讯抓取',
+      'settings.newsDesc': '拉取个股最近资讯，供详情页、资讯规则、AI 分析与报告使用；三个场景各自开关。',
+      'settings.newsOnScan': '手动扫描时抓取',
+      'settings.newsOnSchedule': '定时刷新',
+      'settings.newsScheduleHint': '与全量扫描同频',
+      'settings.newsScheduleScope': '定时刷新范围',
+      'settings.newsOnPreMarket': '盘前刷新',
+      'settings.newsPreMarketScope': '盘前刷新范围',
+      'settings.newsScope.all': '全部标的',
+      'settings.newsScope.hold': '仅持有',
+      'settings.newsScope.watch': '仅自选',
       'settings.saved': '设置已保存',
       'settings.title': '设置',
       'settings.subtitle': '通用 · 消息通道 · 数据通道',
@@ -1782,15 +1788,21 @@ window.__ModuleLoader__.load({
       'settings.holdScan': 'Holdings every',
       'settings.watchScan': 'Watchlist every',
       'settings.scanSplitHint': 'Holdings and watchlist refresh on their own intervals inside trading hours; holdings win when both are due.',
-      'settings.newsEvery': 'Fetch interval',
-      'settings.preMarket': 'Pre-market news refresh',
-      'settings.preMarketDesc': 'On trading days, refreshes news for holdings and watchlist stocks at the configured time before the open; quotes and advice are not recomputed.',
+      'settings.newsTitle': 'News fetching',
+      'settings.newsDesc': 'Fetches recent news per stock for the detail page, news rules, AI analysis and reports; each trigger has its own switch.',
+      'settings.newsOnScan': 'Fetch on manual scan',
+      'settings.newsOnSchedule': 'Scheduled refresh',
+      'settings.newsScheduleHint': 'same cadence as full scans',
+      'settings.newsScheduleScope': 'Scheduled refresh scope',
+      'settings.newsOnPreMarket': 'Pre-market refresh',
+      'settings.newsPreMarketScope': 'Pre-market scope',
+      'settings.newsScope.all': 'All stocks',
+      'settings.newsScope.hold': 'Holdings only',
+      'settings.newsScope.watch': 'Watchlist only',
       'settings.preMarketAt': 'Refresh time',
       'settings.quotesName': 'Auto refresh prices',
       'settings.quotesDesc': 'Updates price and change on an interval during trading hours without recomputing advice or forecast.',
       'settings.quotesEvery': 'Interval',
-      'settings.newsName': 'Fetch news during scans',
-      'settings.newsDesc': 'Attaches recent news to each stock for news rules and AI analysis; reports omit news when disabled.',
       'settings.saved': 'Settings saved',
       'settings.title': 'Settings',
       'settings.subtitle': 'General · Push channels · Data sources',
@@ -1919,8 +1931,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-list-actions .sw-icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);padding:0}
 .sw-list-actions .sw-icon-btn:hover{background:transparent;color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
 .sw-list-actions .sw-icon-btn:disabled{opacity:.45;color:var(--dsw-alias-label-secondary)}
-.sw-list-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px;border-top:1px solid var(--dsw-alias-border-l1);font-size:11px;color:var(--dsw-alias-label-secondary)}
-.sw-list-foot-time{font-variant-numeric:tabular-nums}
 .sw-list-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-list-head{flex-wrap:wrap;row-gap:6px}
 .sw-list-actions{margin-left:auto}
@@ -1982,6 +1992,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-setting-field .sw-input{flex:1;min-width:0}
 .sw-setting-field .sw-input-sm{flex:none;width:88px;min-width:0}
 .sw-setting-field input[type='time'].sw-input-sm{width:118px}
+.sw-setting-field .sw-select.sw-input-sm{width:auto;min-width:104px}
+.sw-setting-check{display:inline-flex;align-items:center;gap:6px;font-weight:400;cursor:pointer}
+.sw-setting-check input{accent-color:var(--dsw-alias-brand-primary)}
 .sw-setting-key{flex:none;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
 .sw-switch{position:relative;display:inline-flex;width:34px;height:20px;flex:none;cursor:pointer;margin-top:1px}
 .sw-switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -2520,8 +2533,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-review-row:last-child{border-bottom:none}
 .sw-review-name{min-width:120px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-review-ex{font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:6px}
-.sw-scan-col{display:flex;flex-direction:column;align-items:stretch;gap:2px}
-.sw-scan-time{font-size:10px;line-height:1.2;color:var(--dsw-alias-label-secondary);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw-mkt-updated{font-size:11px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw-quick{display:flex;flex-direction:column;gap:8px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-1)}
 .sw-quick .sw-addbox{padding:0}
 .sw-quick .sw-suggest{left:0;right:0}
@@ -4523,14 +4535,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
         function SettingsPage(props) {
           const settings = props.settings || {}
-          const [holdScanEveryMin, setHoldScanEveryMin] = useState(Number(settings.holdScanEveryMin) || 30)
-          const [watchScanEveryMin, setWatchScanEveryMin] = useState(Number(settings.watchScanEveryMin) || 60)
+          const [holdScanEveryMin, setHoldScanEveryMin] = useState(Number(settings.holdScanEveryMin) || 60)
+          const [watchScanEveryMin, setWatchScanEveryMin] = useState(Number(settings.watchScanEveryMin) || 240)
           const [autoScan, setAutoScan] = useState(settings.autoScan !== false)
           const [autoQuotes, setAutoQuotes] = useState(settings.autoQuotes !== false)
           const [autoQuoteMin, setAutoQuoteMin] = useState(Number(settings.autoQuoteMin) || 10)
-          const [newsEnabled, setNewsEnabled] = useState(settings.newsEnabled !== false)
-          const [newsEveryMin, setNewsEveryMin] = useState(Number(settings.newsEveryMin) || 120)
-          const [preMarketScan, setPreMarketScan] = useState(settings.preMarketScan !== false)
+          const [newsOnScan, setNewsOnScan] = useState((settings.news || {}).onScan !== false)
+          const [newsOnSchedule, setNewsOnSchedule] = useState((settings.news || {}).onSchedule !== false)
+          const [newsScheduleScope, setNewsScheduleScope] = useState((settings.news || {}).scheduleScope || 'all')
+          const [newsOnPreMarket, setNewsOnPreMarket] = useState((settings.news || {}).onPreMarket !== false)
+          const [newsPreMarketScope, setNewsPreMarketScope] = useState((settings.news || {}).preMarketScope || 'all')
           const [preMarketAt, setPreMarketAt] = useState(settings.preMarketAt || '09:15')
           const [busy, setBusy] = useState(false)
           const [message, setMessage] = useState('')
@@ -4616,14 +4630,17 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
 
           useEffect(() => {
-            setHoldScanEveryMin(Number(settings.holdScanEveryMin) || 30)
-            setWatchScanEveryMin(Number(settings.watchScanEveryMin) || 60)
+            const news = settings.news || {}
+            setHoldScanEveryMin(Number(settings.holdScanEveryMin) || 60)
+            setWatchScanEveryMin(Number(settings.watchScanEveryMin) || 240)
             setAutoScan(settings.autoScan !== false)
             setAutoQuotes(settings.autoQuotes !== false)
             setAutoQuoteMin(Number(settings.autoQuoteMin) || 10)
-            setNewsEnabled(settings.newsEnabled !== false)
-            setNewsEveryMin(Number(settings.newsEveryMin) || 120)
-            setPreMarketScan(settings.preMarketScan !== false)
+            setNewsOnScan(news.onScan !== false)
+            setNewsOnSchedule(news.onSchedule !== false)
+            setNewsScheduleScope(news.scheduleScope || 'all')
+            setNewsOnPreMarket(news.onPreMarket !== false)
+            setNewsPreMarketScope(news.preMarketScope || 'all')
             setPreMarketAt(settings.preMarketAt || '09:15')
           }, [
             settings.holdScanEveryMin,
@@ -4631,9 +4648,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             settings.autoScan,
             settings.autoQuotes,
             settings.autoQuoteMin,
-            settings.newsEnabled,
-            settings.newsEveryMin,
-            settings.preMarketScan,
+            settings.news,
             settings.preMarketAt,
           ])
 
@@ -4654,9 +4669,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 autoScan,
                 autoQuotes,
                 autoQuoteMin,
-                newsEnabled,
-                newsEveryMin,
-                preMarketScan,
+                news: {
+                  onScan: newsOnScan,
+                  onSchedule: newsOnSchedule,
+                  scheduleScope: newsScheduleScope,
+                  onPreMarket: newsOnPreMarket,
+                  preMarketScope: newsPreMarketScope,
+                },
                 preMarketAt,
               })
               setMessage(t('settings.saved'))
@@ -4814,7 +4833,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                             max: 240,
                             value: holdScanEveryMin,
                             'aria-label': t('settings.holdScan'),
-                            onChange: (event) => setHoldScanEveryMin(Number(event.target.value) || 30),
+                            onChange: (event) => setHoldScanEveryMin(Number(event.target.value) || 60),
                           }),
                           h('span', { className: 'sw-hint' }, t('task.minutes')),
                         )
@@ -4831,7 +4850,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                             max: 480,
                             value: watchScanEveryMin,
                             'aria-label': t('settings.watchScan'),
-                            onChange: (event) => setWatchScanEveryMin(Number(event.target.value) || 60),
+                            onChange: (event) => setWatchScanEveryMin(Number(event.target.value) || 240),
                           }),
                           h('span', { className: 'sw-hint' }, t('task.minutes')),
                         )
@@ -4884,79 +4903,84 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     { className: 'sw-setting' },
                     h(
                       'div',
-                      { className: 'sw-setting-head' },
-                      h(
-                        'div',
-                        { className: 'sw-setting-title' },
-                        h('div', { className: 'sw-setting-name' }, t('settings.newsName')),
-                        h('div', { className: 'sw-setting-desc' }, t('settings.newsDesc')),
-                      ),
-                      h(
-                        'label',
-                        { className: 'sw-switch' },
-                        h('input', {
-                          type: 'checkbox',
-                          checked: newsEnabled,
-                          onChange: (event) => setNewsEnabled(event.target.checked),
-                        }),
-                        h('span', { className: 'sw-switch-track' }, h('span', { className: 'sw-switch-dot' })),
-                      ),
+                      { className: 'sw-setting-title' },
+                      h('div', { className: 'sw-setting-name' }, t('settings.newsTitle')),
+                      h('div', { className: 'sw-setting-desc' }, t('settings.newsDesc')),
                     ),
-                    newsEnabled
-                      ? h(
-                          'div',
-                          { className: 'sw-setting-field' },
-                          h('span', { className: 'sw-setting-key' }, t('settings.newsEvery')),
-                          h('input', {
-                            className: 'sw-input sw-input-sm',
-                            type: 'number',
-                            min: 10,
-                            max: 720,
-                            value: newsEveryMin,
-                            'aria-label': t('settings.newsEvery'),
-                            onChange: (event) => setNewsEveryMin(Number(event.target.value) || 120),
-                          }),
-                          h('span', { className: 'sw-hint' }, t('task.minutes')),
-                        )
-                      : null,
-                  ),
-                  h(
-                    'div',
-                    { className: 'sw-setting' },
+                    h(
+                      'label',
+                      { className: 'sw-setting-field sw-setting-check' },
+                      h('input', {
+                        type: 'checkbox',
+                        checked: newsOnScan,
+                        onChange: (event) => setNewsOnScan(event.target.checked),
+                      }),
+                      h('span', { className: 'sw-setting-key' }, t('settings.newsOnScan')),
+                    ),
                     h(
                       'div',
-                      { className: 'sw-setting-head' },
-                      h(
-                        'div',
-                        { className: 'sw-setting-title' },
-                        h('div', { className: 'sw-setting-name' }, t('settings.preMarket')),
-                        h('div', { className: 'sw-setting-desc' }, t('settings.preMarketDesc')),
-                      ),
+                      { className: 'sw-setting-field' },
                       h(
                         'label',
-                        { className: 'sw-switch' },
+                        { className: 'sw-setting-check' },
                         h('input', {
                           type: 'checkbox',
-                          checked: preMarketScan,
-                          onChange: (event) => setPreMarketScan(event.target.checked),
+                          checked: newsOnSchedule,
+                          onChange: (event) => setNewsOnSchedule(event.target.checked),
                         }),
-                        h('span', { className: 'sw-switch-track' }, h('span', { className: 'sw-switch-dot' })),
+                        h('span', { className: 'sw-setting-key' }, t('settings.newsOnSchedule')),
+                      ),
+                      h('span', { className: 'sw-hint' }, t('settings.newsScheduleHint')),
+                      h(
+                        'select',
+                        {
+                          className: 'sw-select sw-input-sm',
+                          value: newsScheduleScope,
+                          disabled: !newsOnSchedule,
+                          'aria-label': t('settings.newsScheduleScope'),
+                          onChange: (event) => setNewsScheduleScope(event.target.value),
+                        },
+                        h('option', { value: 'all' }, t('settings.newsScope.all')),
+                        h('option', { value: 'hold' }, t('settings.newsScope.hold')),
+                        h('option', { value: 'watch' }, t('settings.newsScope.watch')),
                       ),
                     ),
-                    preMarketScan
-                      ? h(
-                          'div',
-                          { className: 'sw-setting-field' },
-                          h('span', { className: 'sw-setting-key' }, t('settings.preMarketAt')),
-                          h('input', {
-                            className: 'sw-input sw-input-sm',
-                            type: 'time',
-                            value: preMarketAt,
-                            'aria-label': t('settings.preMarketAt'),
-                            onChange: (event) => setPreMarketAt(event.target.value || '09:15'),
-                          }),
-                        )
-                      : null,
+                    h(
+                      'div',
+                      { className: 'sw-setting-field' },
+                      h(
+                        'label',
+                        { className: 'sw-setting-check' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: newsOnPreMarket,
+                          onChange: (event) => setNewsOnPreMarket(event.target.checked),
+                        }),
+                        h('span', { className: 'sw-setting-key' }, t('settings.newsOnPreMarket')),
+                      ),
+                      h('span', { className: 'sw-setting-key' }, t('settings.preMarketAt')),
+                      h('input', {
+                        className: 'sw-input sw-input-sm',
+                        type: 'time',
+                        value: preMarketAt,
+                        disabled: !newsOnPreMarket,
+                        'aria-label': t('settings.preMarketAt'),
+                        onChange: (event) => setPreMarketAt(event.target.value || '09:15'),
+                      }),
+                      h(
+                        'select',
+                        {
+                          className: 'sw-select sw-input-sm',
+                          value: newsPreMarketScope,
+                          disabled: !newsOnPreMarket,
+                          'aria-label': t('settings.newsPreMarketScope'),
+                          onChange: (event) => setNewsPreMarketScope(event.target.value),
+                        },
+                        h('option', { value: 'all' }, t('settings.newsScope.all')),
+                        h('option', { value: 'hold' }, t('settings.newsScope.hold')),
+                        h('option', { value: 'watch' }, t('settings.newsScope.watch')),
+                      ),
+                    ),
                   ),
                 h(
                   'div',
@@ -6204,7 +6228,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   {
                     className: 'sw-input sw-input-sm sw-select',
                     value: String(days),
-                    onChange: (event) => setDays(Number(event.target.value) || 30),
+                    onChange: (event) => setDays(Number(event.target.value) || 240),
                   },
                   [7, 30, 90].map((value) => h('option', { value: String(value), key: value }, `${value} ${t('report.daysUnit')}`)),
                 ),
@@ -10022,7 +10046,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
           useEffect(() => {
             if (!current) return
-            if (settings.newsEnabled === false) return
             const at = current.newsAt || 0
             if (Date.now() - at < 3 * 3600_000) return
             const last = autoNewsRef.current[current.code] || 0
@@ -10098,8 +10121,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             settings.autoScan === false
               ? t('app.manualOnly')
               : `${t('app.autoScan')} ${t('app.scanPairs')
-                  .replace('{hold}', String(settings.holdScanEveryMin || 30))
-                  .replace('{watch}', String(settings.watchScanEveryMin || 60))}`
+                  .replace('{hold}', String(settings.holdScanEveryMin || 60))
+                  .replace('{watch}', String(settings.watchScanEveryMin || 240))}`
           }`
           const quoteStamp = data ? data.lastQuoteAt || data.lastScanAt : null
           const quoteTime = quoteStamp ? new Date(quoteStamp).toLocaleTimeString() : '—'
@@ -10107,7 +10130,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             settings.autoQuotes === false
               ? t('market.autoOff')
               : t('market.autoEvery').replace('{min}', String(Number(settings.autoQuoteMin) || 10))
-          const quoteTitle = `${t('market.refreshQuotes')} · ${t('market.auto')} · ${autoLabel}`
+          const quoteTitle = `${t('market.refreshQuotes')} · ${t('market.auto')} · ${autoLabel} · ${t('market.lastRefresh')} ${quoteTime}`
 
           const demoteStock = async (stock) => {
             if (!stock || !stock.holding) return
@@ -10483,12 +10506,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           h('button', { className: 'sw-btn', type: 'button', onClick: () => setImportOpen(true) }, t('import.title')),
                         )
                     : sections,
-                ),
-                h(
-                  'div',
-                  { className: 'sw-list-foot' },
-                  h('span', {}, t('market.lastRefresh')),
-                  h('span', { className: 'sw-list-foot-time' }, quoteTime),
                 ),
                 riskOpen ? h(RiskDialog, { onClose: () => setRiskOpen(false) }) : null,
           upgrade

@@ -2209,6 +2209,20 @@ export function apply(ctx) {
     return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`
   }
 
+  /** Codes in a news scope: all watchlist stocks, holdings only, or non-holding watchlist. */
+  function newsScopeCodes(scope = 'all') {
+    const codes = state.stocks.map((stock) => stock.code)
+    if (scope === 'hold') {
+      const held = heldStockCodes()
+      return codes.filter((code) => held.has(code))
+    }
+    if (scope === 'watch') {
+      const held = heldStockCodes()
+      return codes.filter((code) => !held.has(code))
+    }
+    return codes
+  }
+
   async function scanAll(reason = 'manual', options = {}) {
     if (scanning) return { ok: false, error: '扫描正在进行中' }
     if (options.force === true) cache.clear()
@@ -2235,6 +2249,8 @@ export function apply(ctx) {
         return { ok: true, scannedAt: state.lastScanAt, count: 0, errors }
       }
 
+      const newsAgenda =
+        options.news === true ? new Set(newsScopeCodes(options.newsScope || 'all')) : null
       const quoteResult = await sources.quotes(list)
       if (quoteResult.missing.length) {
         // Only surface provider errors when the fallback could not fill the gap;
@@ -2271,7 +2287,7 @@ export function apply(ctx) {
                 source: null,
               }))
             : Promise.resolve({ peers: [], source: null }),
-          state.settings.newsEnabled && quote && options.news === true
+          newsAgenda && newsAgenda.has(stock.code) && quote
             ? cached(`news:${stock.code}`, NEWS_TTL, () => sources.news(quote.name || stock.name, 6)).catch(() => ({
                 news: null,
                 source: null,
@@ -2613,10 +2629,11 @@ export function apply(ctx) {
     if (Number.isFinite(patch.watchScanEveryMin)) {
       state.settings.watchScanEveryMin = Math.min(480, Math.max(5, Math.round(patch.watchScanEveryMin)))
     }
-    if (Number.isFinite(patch.newsEveryMin)) {
-      state.settings.newsEveryMin = Math.min(720, Math.max(10, Math.round(patch.newsEveryMin)))
+    if (typeof patch.preMarketScan === 'boolean') {
+      // Legacy switch kept in sync so older clients do not resurrect the pre-market pass.
+      state.settings.preMarketScan = patch.preMarketScan
+      state.settings.news = { ...state.settings.news, onPreMarket: patch.preMarketScan }
     }
-    if (typeof patch.preMarketScan === 'boolean') state.settings.preMarketScan = patch.preMarketScan
     if (typeof patch.preMarketAt === 'string') {
       const match = /^(\d{1,2}):(\d{2})$/.exec(patch.preMarketAt.trim())
       if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) {
@@ -2628,17 +2645,38 @@ export function apply(ctx) {
     if (Number.isFinite(patch.autoQuoteMin)) {
       state.settings.autoQuoteMin = Math.min(120, Math.max(1, Math.round(patch.autoQuoteMin)))
     }
-    if (typeof patch.newsEnabled === 'boolean') state.settings.newsEnabled = patch.newsEnabled
-  if (Array.isArray(patch.detailLayout)) {
-    state.settings.detailLayout = patch.detailLayout
-      .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
-      .slice(0, 20)
-  }
-  if (Array.isArray(patch.detailHidden)) {
-    state.settings.detailHidden = patch.detailHidden
-      .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
-      .slice(0, 20)
-  }
+    if (patch.news && typeof patch.news === 'object') {
+      const next = { ...state.settings.news }
+      if (typeof patch.news.onScan === 'boolean') next.onScan = patch.news.onScan
+      if (typeof patch.news.onSchedule === 'boolean') next.onSchedule = patch.news.onSchedule
+      if (typeof patch.news.onPreMarket === 'boolean') next.onPreMarket = patch.news.onPreMarket
+      if (patch.news.scheduleScope === 'hold' || patch.news.scheduleScope === 'watch' || patch.news.scheduleScope === 'all') {
+        next.scheduleScope = patch.news.scheduleScope
+      }
+      if (patch.news.preMarketScope === 'hold' || patch.news.preMarketScope === 'watch' || patch.news.preMarketScope === 'all') {
+        next.preMarketScope = patch.news.preMarketScope
+      }
+      state.settings.news = next
+    }
+    if (typeof patch.newsEnabled === 'boolean') {
+      // Legacy single switch: propagate to the three independent tabs.
+      state.settings.news = {
+        ...state.settings.news,
+        onScan: patch.newsEnabled,
+        onSchedule: patch.newsEnabled,
+        onPreMarket: patch.newsEnabled,
+      }
+    }
+    if (Array.isArray(patch.detailLayout)) {
+      state.settings.detailLayout = patch.detailLayout
+        .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
+        .slice(0, 20)
+    }
+    if (Array.isArray(patch.detailHidden)) {
+      state.settings.detailHidden = patch.detailHidden
+        .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
+        .slice(0, 20)
+    }
     persist()
     return { settings: publicSettings() }
   }
@@ -3332,7 +3370,11 @@ export function apply(ctx) {
       }
       if (route === '/scan' && request.method === 'POST') {
         const body = await readBody(request).catch(() => null)
-        const result = await scanAll('manual', { force: body?.force === true, news: true })
+        const result = await scanAll('manual', {
+          force: body?.force === true,
+          news: state.settings.news?.onScan !== false,
+          newsScope: 'all',
+        })
         if (!result.ok) {
           sendJSON(response, 409, { ok: false, error: result.error })
           return
@@ -4062,7 +4104,8 @@ export function apply(ctx) {
       const now = new Date()
       const open = inQuoteWindow(now)
       const settings = state.settings
-      if (settings.preMarketScan && isCnTradingDay(now)) {
+      const news = settings.news || {}
+      if (news.onPreMarket !== false && isCnTradingDay(now)) {
         const key = dayKey(now)
         if (state.preMarketDone !== key) {
           const match = /^(\d{1,2}):(\d{2})$/.exec(String(settings.preMarketAt || '09:15'))
@@ -4071,9 +4114,9 @@ export function apply(ctx) {
           if (minutes >= target && minutes < 570) {
             state.preMarketDone = key
             persist()
-            // Pre-market pass: refresh news for every holding and watchlist stock,
+            // Pre-market pass: refresh news for the selected scope only,
             // without recomputing quotes or advice before the open.
-            refreshNews()
+            refreshNews(newsScopeCodes(news.preMarketScope || 'all'))
             return
           }
           if (minutes >= 570) {
@@ -4087,21 +4130,17 @@ export function apply(ctx) {
         const held = heldStockCodes()
         const holdCodes = state.stocks.filter((stock) => held.has(stock.code)).map((stock) => stock.code)
         const watchCodes = state.stocks.filter((stock) => !held.has(stock.code)).map((stock) => stock.code)
-        const holdMin = Math.min(240, Math.max(5, Number(settings.holdScanEveryMin) || 30))
-        const watchMin = Math.min(480, Math.max(5, Number(settings.watchScanEveryMin) || 60))
+        const holdMin = Math.min(240, Math.max(5, Number(settings.holdScanEveryMin) || 60))
+        const watchMin = Math.min(480, Math.max(5, Number(settings.watchScanEveryMin) || 240))
+        const withNews = news.onSchedule !== false && open
+        const newsScope = withNews ? news.scheduleScope || 'all' : 'all'
         if (open && holdCodes.length && Date.now() - (state.lastHoldScanAt || 0) >= holdMin * 60_000) {
-          scanAll('cron-hold', { scope: 'hold', codes: holdCodes })
+          scanAll('cron-hold', { scope: 'hold', codes: holdCodes, news: withNews, newsScope })
           return
         }
         if (open && watchCodes.length && Date.now() - (state.lastWatchScanAt || 0) >= watchMin * 60_000) {
-          scanAll('cron-watch', { scope: 'watch', codes: watchCodes })
+          scanAll('cron-watch', { scope: 'watch', codes: watchCodes, news: withNews, newsScope })
           return
-        }
-      }
-      if (settings.newsEnabled && open) {
-        const newsMin = Math.min(720, Math.max(10, Number(settings.newsEveryMin) || 120))
-        if (Date.now() - (state.lastNewsAt || 0) >= newsMin * 60_000) {
-          refreshNews()
         }
       }
     }
@@ -4327,7 +4366,11 @@ export function apply(ctx) {
             : { ok: false, error: result.error }
         }
         if (action === 'scan') {
-          const result = await scanAll('tool', { force: args.force === true, news: true })
+          const result = await scanAll('tool', {
+            force: args.force === true,
+            news: state.settings.news?.onScan !== false,
+            newsScope: 'all',
+          })
           if (!result.ok) return { ok: false, error: result.error }
           return { ok: true, ...describe(), scan: { count: result.count, errors: result.errors, forced: args.force === true } }
         }
