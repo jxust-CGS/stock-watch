@@ -1935,7 +1935,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-down{color:var(--sw-down)}
 .sw-flat{color:var(--dsw-alias-label-secondary)}
 .sw-empty{padding:28px 18px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
-.sw-settings{border-top:1px solid var(--dsw-alias-border-l1);padding:12px 14px;display:flex;flex-direction:column;gap:9px;background:var(--dsw-alias-bg-layer-1);flex:none;max-height:56vh;overflow-y:auto}
 .sw-settings-row{display:flex;flex-direction:column;gap:4px}
 .sw-backup-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
 .sw-backup-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dsw-alias-label-secondary);padding:4px 0;border-bottom:1px dashed var(--dsw-alias-border-l1)}
@@ -2432,8 +2431,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-tabs-wrap{flex-wrap:wrap}
 .sw-dot{display:inline-block;width:6px;height:6px;border-radius:4px;background:var(--dsw-alias-state-success-primary);margin-left:6px;vertical-align:middle}
 .sw-select{appearance:none;padding-right:24px}
-.sw-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-@media (max-width:900px){.sw-settings-grid{grid-template-columns:1fr}}
+.sw-settings-flow{columns:2;column-gap:14px;column-fill:balance}
+.sw-settings-flow>.sw-settings-col{display:contents}
+.sw-settings-flow .sw-card{break-inside:avoid;margin:0 0 14px}
+@media (max-width:900px){.sw-settings-flow{columns:1}}
 .sw-bell{position:relative;display:inline-flex;align-items:center;justify-content:center}
 .sw-bell .sw-badge{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;border-radius:8px;background:var(--sw-up);color:#fff;font-size:10px;line-height:14px;text-align:center;padding:0 3px;font-variant-numeric:tabular-nums}
 .sw-alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:8px 10px;font-size:12px;margin-bottom:6px}
@@ -4689,11 +4690,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             ),
             h(
               'div',
-              { className: 'sw-settings-grid' },
+              { className: 'sw-settings-flow' },
               h(
                 'div',
-                { className: 'sw-card' },
-                h('div', { className: 'sw-card-title' }, t('settings.general')),
+                { className: 'sw-settings-col' },
+                h(
+                  'div',
+                  { className: 'sw-card' },
+                  h('div', { className: 'sw-card-title' }, t('settings.general')),
                 h(
                   'div',
                   { className: 'sw-settings-row' },
@@ -4758,10 +4762,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       : null,
                 ),
               ),
+              ),
               h(
                 'div',
-                { className: 'sw-card' },
-                h('div', { className: 'sw-card-title', title: t('sources.hint') }, t('sources.title'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
+                { className: 'sw-settings-col' },
+                h(
+                  'div',
+                  { className: 'sw-card' },
+                  h('div', { className: 'sw-card-title', title: t('sources.hint') }, t('sources.title'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
                 h(SourcesPanel, {
                   sources: props.sources,
                   onSave: props.onSaveSources,
@@ -4923,6 +4931,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     onClose: () => setLayoutOpen(false),
                   })
                 : null,
+              ),
+              ),
               h(
                 'div',
                 { className: 'sw-card sw-card-wide' },
@@ -4967,8 +4977,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   ? h('div', { className: 'sw-hint', style: { marginTop: 6 } }, backupMsg)
                   : null,
               ),
-            ),
-          )
+            )
         }
 
         function ReviewPanel(props) {
