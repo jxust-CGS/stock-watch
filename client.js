@@ -221,12 +221,10 @@ window.__ModuleLoader__.load({
   'task.multiRoles': '参与角色',
   'task.multiRolesHint': '各角色并行分析后由汇总模型给出结构化结论。',
           'task.multiPreset': '分析深度',
-          'task.multiPresetHint': '深度档位越高，角色输出上限与超时越宽；默认深度，准确优先。',
+          'task.multiPresetHint': '深度档位越高，角色输出上限与超时越宽；也可在下方手改预算与超时。默认深度，准确优先。',
           'task.multiPreset.fast': '快速',
           'task.multiPreset.balanced': '均衡',
           'task.multiPreset.deep': '深度',
-  'task.multiBudget': '预算与超时',
-  'task.multiBudgetHint': '预算按角色均分，单角色上限 3000 tokens；超时按角色计，截断或超时会自动放宽再试一次。',
   'task.multiHint': '规则模式不调用模型；多角色模式每次运行调用 N+1 次模型（N 个角色 + 1 次汇总）。默认深度档：角色最多 3000 tokens、150 秒，输出被截断会自动放宽重试。',
   'task.tokens': 'tokens',
   'task.seconds': '秒',
@@ -1102,12 +1100,10 @@ window.__ModuleLoader__.load({
   'task.multiRoles': 'Roles',
   'task.multiRolesHint': 'Roles run in parallel, then a synthesis model returns one structured decision.',
           'task.multiPreset': 'Depth',
-          'task.multiPresetHint': 'Higher depth gives each role more output tokens and time; Deep is the default (accuracy first).',
+          'task.multiPresetHint': 'Higher depth gives each role more output tokens and time; override budget and timeout below. Deep is the default (accuracy first).',
           'task.multiPreset.fast': 'Fast',
           'task.multiPreset.balanced': 'Balanced',
           'task.multiPreset.deep': 'Deep',
-  'task.multiBudget': 'Budget & timeout',
-  'task.multiBudgetHint': 'Budget is split per role (max 3000 tokens each); a truncated or timed-out role is retried once with a wider limit.',
   'task.multiHint': 'Rule mode is free. Multi-role mode calls the model N+1 times per run (N roles + 1 synthesis). Default depth: 3000 tokens and 150s per role, with one automatic retry on truncation.',
   'task.tokens': 'tokens',
   'task.seconds': 's',
@@ -2379,6 +2375,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-seg-btn[data-active='true']{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .sw-sched-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sw-input-sm{width:auto;min-width:78px;flex:none}
+.sw-multi-depth-control{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw-multi-budget{display:flex;align-items:center;gap:6px}
+.sw-multi-budget .sw-input-sm{min-width:88px}
 .sw-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 .sw-ta{width:100%;min-height:64px;resize:vertical;line-height:1.6;font-family:inherit}
 .sw-tabs-wrap{flex-wrap:wrap}
@@ -7708,14 +7707,26 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 ? h(
                     'div',
                     { className: 'sw-multi-box' },
-                    h('div', { className: 'sw-settings-row' },
+                    h('div', { className: 'sw-settings-row sw-multi-depth' },
                       lbl(t('task.multiPreset'), t('task.multiPresetHint')),
-                      seg(
-                        ['fast', 'balanced', 'deep'],
-                        Object.entries(MULTI_PRESETS).find(([, preset]) =>
-                          preset.budgetTokens === pipeline.analyze.multi.budgetTokens && preset.timeoutMs === pipeline.analyze.multi.timeoutMs)?.[0] || 'custom',
-                        (id) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, ...MULTI_PRESETS[id] } }),
-                        (id) => t(`task.multiPreset.${id}`),
+                      h('div', { className: 'sw-multi-depth-control' },
+                        seg(
+                          ['fast', 'balanced', 'deep'],
+                          Object.entries(MULTI_PRESETS).find(([, preset]) =>
+                            preset.budgetTokens === pipeline.analyze.multi.budgetTokens && preset.timeoutMs === pipeline.analyze.multi.timeoutMs)?.[0] || 'custom',
+                          (id) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, ...MULTI_PRESETS[id] } }),
+                          (id) => t(`task.multiPreset.${id}`),
+                        ),
+                        h('div', { className: 'sw-inline sw-multi-budget' },
+                          h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 800, max: 60000, step: 500,
+                            value: pipeline.analyze.multi.budgetTokens,
+                            onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, budgetTokens: Number(event.target.value) || 16000 } }) }),
+                          h('span', { className: 'sw-muted' }, t('task.tokens')),
+                          h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 8, max: 300, step: 5,
+                            value: Math.round(pipeline.analyze.multi.timeoutMs / 1000),
+                            onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, timeoutMs: (Number(event.target.value) || 150) * 1000 } }) }),
+                          h('span', { className: 'sw-muted' }, t('task.seconds')),
+                        ),
                       ),
                     ),
                     h('div', { className: 'sw-settings-row' },
@@ -7731,19 +7742,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                               patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, roles: next } })
                             },
                           }), role.label))),
-                    ),
-                    h('div', { className: 'sw-settings-row' },
-                      lbl(t('task.multiBudget'), t('task.multiBudgetHint')),
-                      h('div', { className: 'sw-inline' },
-                        h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 800, max: 60000, step: 500,
-                          value: pipeline.analyze.multi.budgetTokens,
-                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, budgetTokens: Number(event.target.value) || 16000 } }) }),
-                        h('span', { className: 'sw-muted' }, t('task.tokens')),
-                        h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 8, max: 300, step: 5,
-                          value: Math.round(pipeline.analyze.multi.timeoutMs / 1000),
-                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, timeoutMs: (Number(event.target.value) || 150) * 1000 } }) }),
-                        h('span', { className: 'sw-muted' }, t('task.seconds')),
-                      ),
                     ),
                     h('div', { className: 'sw-hint' }, t('task.multiHint')),
                   )
