@@ -282,6 +282,82 @@ window.__ModuleLoader__.load({
       'tab.picks': '选股',
       'tab.review': '复盘',
       'tab.settings': '设置',
+    'tab.quality': '质量',
+    'quality.tab.backtest': '回测',
+    'quality.tab.prompt': '提示词版本',
+    'quality.tab.ledger': '决策账本',
+    'quality.tab.cost': '模型成本',
+    'quality.backtest': '规则集回测',
+    'quality.backtestHint': '用自选池历史日 K 回放规则集，信号次日开盘成交，双边成本 0.2%。',
+    'quality.days': '近 {n} 个交易日',
+    'quality.runBacktest': '运行回测',
+    'quality.compare': '回测 vs 实盘',
+    'quality.running': '计算中…',
+    'quality.loading': '加载中…',
+    'quality.reload': '刷新',
+    'quality.backtestEmpty': '选择规则集和区间后运行回测。',
+    'quality.meta': '{ruleSet} · 版本 {version} · {days} 个交易日 · {events} 次信号',
+    'quality.totalReturn': '累计收益',
+    'quality.maxDrawdown': '最大回撤',
+    'quality.volatility': '年化波动',
+    'quality.trades': '成交次数',
+    'quality.byWindow': '按持有周期',
+    'quality.window': '周期',
+    'quality.judged': '判定',
+    'quality.hitRate': '胜率',
+    'quality.avgExcess': '平均超额',
+    'quality.coverage': '以下规则需要实时数据，回测未计入：{list}',
+    'quality.live': '实盘跟踪',
+    'quality.liveMeta': '近 120 天 {runs} 次运行、{judged} 条判定、T+1 胜率 {rate}%',
+    'quality.sampleMeta': '样本外（选股批次）：{batches} 个批次，T+5 胜率 {rate}%',
+    'quality.prompt': '提示词版本效果',
+    'quality.promptHint': '按提示词内容哈希聚合审计分与实盘命中率，可保留或回滚到任一版本。',
+    'quality.promptEmpty': '加载中…',
+    'quality.promptNoVersions': '还没有可比较的提示词版本，先在智能体里保存或让任务跑几次。',
+    'quality.version': '版本',
+    'quality.score': '审计分',
+    'quality.runs': '运行',
+    'quality.source': '来源',
+    'quality.actions': '操作',
+    'quality.keep': '保留',
+    'quality.rollback': '回滚',
+    'quality.kept': '已标记 {name} 的版本为保留：',
+    'quality.rollbackConfirm': '把 {name} 回滚到 {version}？当前提示词会被覆盖，历史记录保留。',
+    'quality.rolledBack': '已回滚到 {version}',
+    'quality.ledger': '决策账本',
+    'quality.ledgerHint': '把任务结论、选股批次与交易日志合成周/月汇总。',
+    'quality.export': '导出 CSV',
+    'quality.exported': '已导出 CSV',
+    'quality.ledgerEmpty': '加载中…',
+    'quality.byMonth': '按月',
+    'quality.byWeek': '按周',
+    'quality.bucket': '周期',
+    'quality.decisions': '结论',
+    'quality.turnover': '成交额',
+    'quality.pickRate': '样本命中率',
+    'quality.cost': '模型成本',
+    'quality.costHint': '记录每次模型调用的 token、耗时与估算费用，超过月度预算时推送提醒。',
+    'quality.costEmpty': '加载中…',
+    'quality.monthCalls': '本月调用',
+    'quality.monthTokens': '本月 token',
+    'quality.monthCost': '估算费用',
+    'quality.monthBudget': '月度预算',
+    'quality.noBudget': '未设置',
+    'quality.budgetLabel': '月度预算（元）',
+    'quality.saveBudget': '保存预算',
+    'quality.saving': '保存中…',
+    'quality.budgetInvalid': '预算需要是不小于 0 的数字',
+    'quality.budgetSaved': '预算已保存',
+    'quality.overBudget': '已超预算',
+    'quality.byModel': '按模型',
+    'quality.model': '模型',
+    'quality.calls': '调用',
+    'quality.inputTokens': '输入 token',
+    'quality.outputTokens': '输出 token',
+    'quality.costNoCalls': '本月还没有模型调用。',
+    'quality.recentCalls': '最近调用',
+    'quality.callOk': '成功',
+    'quality.callFailed': '失败',
       'pick.sub.screen': '手工筛选',
       'pick.sub.batches': '批次结果',
           'pick.sub.rules': '选股规则',
@@ -1071,6 +1147,82 @@ window.__ModuleLoader__.load({
       'tab.picks': 'Picks',
       'tab.review': 'Review',
       'tab.settings': 'Settings',
+    'tab.quality': 'Quality',
+    'quality.tab.backtest': 'Backtest',
+    'quality.tab.prompt': 'Prompt versions',
+    'quality.tab.ledger': 'Decision ledger',
+    'quality.tab.cost': 'Model cost',
+    'quality.backtest': 'Rule set backtest',
+    'quality.backtestHint': 'Replays the rule set over the watchlist history; signals fill at the next open with 0.2% round-trip cost.',
+    'quality.days': 'Last {n} sessions',
+    'quality.runBacktest': 'Run backtest',
+    'quality.compare': 'Backtest vs live',
+    'quality.running': 'Running…',
+    'quality.loading': 'Loading…',
+    'quality.reload': 'Reload',
+    'quality.backtestEmpty': 'Pick a rule set and window, then run the backtest.',
+    'quality.meta': '{ruleSet} · version {version} · {days} sessions · {events} signals',
+    'quality.totalReturn': 'Total return',
+    'quality.maxDrawdown': 'Max drawdown',
+    'quality.volatility': 'Volatility',
+    'quality.trades': 'Trades',
+    'quality.byWindow': 'By holding window',
+    'quality.window': 'Window',
+    'quality.judged': 'Judged',
+    'quality.hitRate': 'Hit rate',
+    'quality.avgExcess': 'Avg excess',
+    'quality.coverage': 'Rules that need live data are excluded: {list}',
+    'quality.live': 'Live tracking',
+    'quality.liveMeta': 'Last 120 days: {runs} runs, {judged} judged, T+1 hit {rate}%',
+    'quality.sampleMeta': 'Out of sample (pick batches): {batches} batches, T+5 hit {rate}%',
+    'quality.prompt': 'Prompt version quality',
+    'quality.promptHint': 'Groups audit scores and live hit rates by prompt hash; keep or roll back any version.',
+    'quality.promptEmpty': 'Loading…',
+    'quality.promptNoVersions': 'No comparable prompt versions yet.',
+    'quality.version': 'Version',
+    'quality.score': 'Audit score',
+    'quality.runs': 'Runs',
+    'quality.source': 'Source',
+    'quality.actions': 'Actions',
+    'quality.keep': 'Keep',
+    'quality.rollback': 'Roll back',
+    'quality.kept': 'Marked as preferred: ',
+    'quality.rollbackConfirm': 'Roll {name} back to {version}? The current prompt is replaced; history is kept.',
+    'quality.rolledBack': 'Rolled back to {version}',
+    'quality.ledger': 'Decision ledger',
+    'quality.ledgerHint': 'Combines task conclusions, pick batches and trade logs into weekly and monthly rollups.',
+    'quality.export': 'Export CSV',
+    'quality.exported': 'CSV exported',
+    'quality.ledgerEmpty': 'Loading…',
+    'quality.byMonth': 'Monthly',
+    'quality.byWeek': 'Weekly',
+    'quality.bucket': 'Bucket',
+    'quality.decisions': 'Conclusions',
+    'quality.turnover': 'Turnover',
+    'quality.pickRate': 'Pick hit rate',
+    'quality.cost': 'Model cost',
+    'quality.costHint': 'Tracks tokens, latency and estimated cost per model call; alerts when the monthly budget is exceeded.',
+    'quality.costEmpty': 'Loading…',
+    'quality.monthCalls': 'Calls this month',
+    'quality.monthTokens': 'Tokens this month',
+    'quality.monthCost': 'Estimated cost',
+    'quality.monthBudget': 'Monthly budget',
+    'quality.noBudget': 'Not set',
+    'quality.budgetLabel': 'Monthly budget (CNY)',
+    'quality.saveBudget': 'Save budget',
+    'quality.saving': 'Saving…',
+    'quality.budgetInvalid': 'Budget must be a number >= 0',
+    'quality.budgetSaved': 'Budget saved',
+    'quality.overBudget': 'Over budget',
+    'quality.byModel': 'By model',
+    'quality.model': 'Model',
+    'quality.calls': 'Calls',
+    'quality.inputTokens': 'Input tokens',
+    'quality.outputTokens': 'Output tokens',
+    'quality.costNoCalls': 'No model calls this month yet.',
+    'quality.recentCalls': 'Recent calls',
+    'quality.callOk': 'OK',
+    'quality.callFailed': 'Failed',
       'pick.sub.screen': 'Manual',
       'pick.sub.batches': 'Results',
           'pick.sub.rules': 'Rules',
@@ -2207,6 +2359,25 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-stat{display:flex;flex-direction:column;gap:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:10px 12px}
 .sw-stat-label{font-size:11px;color:var(--dsw-alias-label-secondary);letter-spacing:.04em}
 .sw-stat-value{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+
+.sw-quality{display:flex;flex-direction:column;gap:10px}
+.sw-quality-card{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
+.sw-quality-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sw-quality-title{font-size:14px;font-weight:650;color:var(--dsw-alias-label-primary)}
+.sw-quality-sub{font-size:11px;line-height:1.55;color:var(--dsw-alias-label-secondary);margin-top:3px}
+.sw-quality-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-quality-body{display:flex;flex-direction:column;gap:10px}
+.sw-quality-meta{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-quality-live{border-top:1px dashed var(--dsw-alias-border-l1);padding-top:10px}
+.sw-quality-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw-quality .sw-table-row{display:grid;grid-template-columns:1fr .7fr .7fr .8fr .8fr;gap:8px}
+.sw-quality .sw-table-row.sw-table-head{font-size:10px}
+.sw-quality .sw-table-row.sw-table-head:has(span:nth-child(7)){grid-template-columns:1.1fr .6fr .7fr .8fr .6fr 1.2fr .9fr}
+.sw-stat-value[data-tone='up']{color:var(--sw-up)}
+.sw-stat-value[data-tone='down']{color:var(--sw-down)}
+.sw-stat-value[data-tone='flat']{color:var(--dsw-alias-label-primary)}
+.sw-badge[data-tone='down']{color:var(--sw-down);border-color:var(--sw-down)}
+@media (max-width:820px){.sw-quality .sw-table-row{grid-template-columns:1fr 1fr}}
 .sw-review-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--dsw-alias-border-l1);font-size:12px}
 .sw-review-row:last-child{border-bottom:none}
 .sw-review-name{min-width:120px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6313,7 +6484,533 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
-        function TaskPanel(props) {
+    function QualityPanel(props) {
+  const t = props.t
+  const [section, setSection] = useState('backtest')
+  const [ruleSetId, setRuleSetId] = useState((props.ruleSets && props.ruleSets[0] && props.ruleSets[0].id) || '')
+  const [days, setDays] = useState(120)
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [backtest, setBacktest] = useState(null)
+  const [compare, setCompare] = useState(null)
+  const [promptStats, setPromptStats] = useState(null)
+  const [ledger, setLedger] = useState(null)
+  const [cost, setCost] = useState(null)
+  const [budget, setBudget] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const ruleSets = props.ruleSets || []
+  const activeRuleSet = ruleSets.find((item) => item.id === ruleSetId) || ruleSets[0] || null
+
+  async function runBacktest(mode) {
+    setBusy(mode)
+    setError('')
+    try {
+      if (mode === 'compare') {
+        const data = await api(
+          '/backtest/compare?ruleSetId=' + encodeURIComponent(ruleSetId) + '&days=' + days,
+        )
+        setCompare(data)
+        setBacktest(data.backtest || null)
+      } else {
+        const data = await api('/backtest?ruleSetId=' + encodeURIComponent(ruleSetId) + '&days=' + days)
+        setBacktest(data)
+      }
+    } catch (err) {
+      setError(err.message || String(err))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function loadPrompts() {
+    setBusy('prompt')
+    setError('')
+    try {
+      const data = await api('/report/prompt-stats?days=180')
+      setPromptStats(data)
+    } catch (err) {
+      setError(err.message || String(err))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  function promptTarget(version) {
+    const agents = (version.agents && version.agents.length ? version.agents : []) || []
+    const pick = agents.find((item) => item.preferred) || agents[0]
+    if (!pick) return null
+    return { id: pick.id, name: pick.name }
+  }
+
+  async function keepVersion(version) {
+    const target = promptTarget(version)
+    if (!target) return
+    setBusy('keep:' + version.version)
+    setError('')
+    try {
+      await api('/report/keep-prompt', {
+        kind: 'agent',
+        id: target.id,
+        version: version.version,
+      })
+      setNotice(t('quality.kept').replace('{name}', target.name) + ' ' + version.label)
+      await loadPrompts()
+    } catch (err) {
+      setError(err.message || String(err))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function rollbackVersion(version) {
+    const target = promptTarget(version)
+    if (!target) return
+    if (!window.confirm(t('quality.rollbackConfirm').replace('{name}', target.name).replace('{version}', version.label))) return
+    setBusy('rollback:' + version.version)
+    setError('')
+    try {
+      await api('/report/rollback-prompt', {
+        kind: 'agent',
+        id: target.id,
+        version: version.version,
+      })
+      setNotice(t('quality.rolledBack').replace('{version}', version.label))
+      await loadPrompts()
+    } catch (err) {
+      setError(err.message || String(err))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function loadLedger(span) {
+    setBusy('ledger')
+    setError('')
+    try {
+      const data = await api('/ledger?days=' + (span || 90))
+      setLedger(data)
+    } catch (err) {
+      setError(err.message || String(err))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function exportLedger() {
+    setError('')
+    try {
+      const base = typeof location === 'object' ? location.origin : ''
+      const response = await fetch(base + '/stock-watch/api/ledger/export?days=90&format=csv', {
+        headers: { 'x-stock-watch': '1' },
+      })
+      if (!response.ok) throw new Error('导出失败：HTTP ' + response.status)
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'stock-watch-ledger.csv'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 4000)
+      setNotice(t('quality.exported'))
+    } catch (err) {
+      setError(err.message || String(err))
+    }
+  }
+
+  async function loadCost() {
+    setBusy('cost')
+    setError('')
+    try {
+      const data = await api('/llm/usage')
+      setCost(data)
+      setBudget(String(data.budget || ''))
+    } catch (err) {
+      setError(err.message || String(err))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function saveBudget() {
+    setBusy('budget')
+    setError('')
+    try {
+      const value = Number(budget)
+      if (!Number.isFinite(value) || value < 0) throw new Error(t('quality.budgetInvalid'))
+      const data = await api('/llm/budget', { monthlyBudget: value })
+      setCost(data)
+      setNotice(t('quality.budgetSaved'))
+    } catch (err) {
+      setError(err.message || String(err))
+    } finally {
+      setBusy('')
+    }
+  }
+
+  useEffect(() => {
+    if (section === 'prompt' && !promptStats) loadPrompts()
+    if (section === 'ledger' && !ledger) loadLedger(90)
+    if (section === 'cost' && !cost) loadCost()
+  }, [section])
+
+  function pctText(value, digits) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—'
+    const num = Number(value)
+    return (num > 0 ? '+' : '') + num.toFixed(digits === undefined ? 2 : digits) + '%'
+  }
+
+  function toneOfValue(value) {
+    const num = Number(value)
+    if (!Number.isFinite(num) || num === 0) return 'flat'
+    return num > 0 ? 'up' : 'down'
+  }
+
+  function windowRows(stats) {
+    const byWindow = (stats && stats.byWindow) || {}
+    return [1, 3, 5, 10].map((window) => {
+      const row = byWindow[window] || {}
+      return { window, ...row }
+    })
+  }
+
+  function tableRow(key, cells) {
+    return h('div', { className: 'sw-table-row', key }, cells.map((cell, index) => h('span', { key: index }, cell)))
+  }
+
+  function renderBacktest() {
+    const result = backtest
+    const live = compare && compare.live
+    const sample = compare && compare.outOfSample
+    return h(
+      'div',
+      { className: 'sw-quality-card' },
+      h(
+        'div',
+        { className: 'sw-quality-head' },
+        h('div', null, h('div', { className: 'sw-quality-title' }, t('quality.backtest')),
+          h('div', { className: 'sw-quality-sub' }, t('quality.backtestHint'))),
+      ),
+      h(
+        'div',
+        { className: 'sw-quality-controls' },
+        h(
+          'select',
+          {
+            className: 'sw-select',
+            value: ruleSetId,
+            onChange: (event) => setRuleSetId(event.target.value),
+          },
+          ruleSets.map((item) => h('option', { key: item.id, value: item.id }, item.name)),
+        ),
+        h(
+          'select',
+          {
+            className: 'sw-select',
+            value: days,
+            onChange: (event) => setDays(Number(event.target.value)),
+          },
+          [60, 120, 250].map((value) => h('option', { key: value, value }, t('quality.days').replace('{n}', String(value)))),
+        ),
+        h(
+          'button',
+          { className: 'sw-btn sw-btn-primary sw-btn-sm', disabled: Boolean(busy), onClick: () => runBacktest('run') },
+          busy === 'run' ? t('quality.running') : t('quality.runBacktest'),
+        ),
+        h(
+          'button',
+          { className: 'sw-btn sw-btn-sm', disabled: Boolean(busy), onClick: () => runBacktest('compare') },
+          busy === 'compare' ? t('quality.running') : t('quality.compare'),
+        ),
+      ),
+      !result
+        ? h('div', { className: 'sw-empty' }, t('quality.backtestEmpty'))
+        : h(
+            'div',
+            { className: 'sw-quality-body' },
+            h(
+              'div',
+              { className: 'sw-quality-meta' },
+              t('quality.meta')
+                .replace('{ruleSet}', result.ruleSetName || '')
+                .replace('{version}', result.ruleSetVersion || '')
+                .replace('{days}', String(result.days || 0))
+                .replace('{events}', String(result.stats?.events || 0)),
+            ),
+            h(
+              'div',
+              { className: 'sw-stat-grid' },
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.totalReturn')),
+                h('div', { className: 'sw-stat-value', 'data-tone': toneOfValue(result.stats?.strategy?.totalReturn) },
+                  pctText(result.stats?.strategy?.totalReturn))),
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.maxDrawdown')),
+                h('div', { className: 'sw-stat-value', 'data-tone': 'down' }, pctText(result.stats?.strategy?.maxDrawdown))),
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.volatility')),
+                h('div', { className: 'sw-stat-value' }, pctText(result.stats?.strategy?.volatility))),
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.trades')),
+                h('div', { className: 'sw-stat-value' }, String(result.stats?.strategy?.trades || 0))),
+            ),
+            h('div', { className: 'sw-sub-title' }, t('quality.byWindow')),
+            h(
+              'div',
+              { className: 'sw-table' },
+              h('div', { className: 'sw-table-row sw-table-head' }, h('span', null, t('quality.window')),
+                h('span', null, t('quality.judged')), h('span', null, t('quality.hitRate')),
+                h('span', null, t('quality.avgExcess'))),
+              windowRows(result.stats).map((row) =>
+                tableRow('w' + row.window, [
+                  'T+' + row.window,
+                  String(row.judged || 0),
+                  row.rate === null || row.rate === undefined ? '—' : row.rate + '%',
+                  pctText(row.avgExcess),
+                ])),
+            ),
+            result.coverage && result.coverage.skipped && result.coverage.skipped.length
+              ? h('div', { className: 'sw-note' },
+                  t('quality.coverage').replace(
+                    '{list}',
+                    result.coverage.skipped.map((item) => item.label || item.kind).join('、'),
+                  ))
+              : null,
+            live
+              ? h(
+                  'div',
+                  { className: 'sw-quality-live' },
+                  h('div', { className: 'sw-sub-title' }, t('quality.live')),
+                  h('div', { className: 'sw-quality-meta' },
+                    t('quality.liveMeta')
+                      .replace('{runs}', String(live.runs || 0))
+                      .replace('{judged}', String(live.judged || 0))
+                      .replace('{rate}', live.windows && live.windows[1] && live.windows[1].rate !== null
+                        ? String(live.windows[1].rate)
+                        : '—')),
+                )
+              : null,
+            sample
+              ? h('div', { className: 'sw-quality-meta' },
+                  t('quality.sampleMeta')
+                    .replace('{batches}', String(sample.batches || 0))
+                    .replace('{rate}', sample.windows && sample.windows[5] && sample.windows[5].rate !== null
+                      ? String(sample.windows[5].rate)
+                      : '—'))
+              : null,
+          ),
+    )
+  }
+
+  function renderPrompt() {
+    const versions = (promptStats && promptStats.versions) || []
+    return h(
+      'div',
+      { className: 'sw-quality-card' },
+      h(
+        'div',
+        { className: 'sw-quality-head' },
+        h('div', null, h('div', { className: 'sw-quality-title' }, t('quality.prompt')),
+          h('div', { className: 'sw-quality-sub' }, t('quality.promptHint'))),
+        h('button', { className: 'sw-btn sw-btn-sm', disabled: Boolean(busy), onClick: loadPrompts },
+          busy === 'prompt' ? t('quality.loading') : t('quality.reload')),
+      ),
+      !promptStats
+        ? h('div', { className: 'sw-empty' }, t('quality.promptEmpty'))
+        : versions.length === 0
+          ? h('div', { className: 'sw-empty' }, t('quality.promptNoVersions'))
+          : h(
+              'div',
+              { className: 'sw-table' },
+              h('div', { className: 'sw-table-row sw-table-head' },
+                h('span', null, t('quality.version')),
+                h('span', null, t('quality.score')),
+                h('span', null, t('quality.hitRate')),
+                h('span', null, t('quality.avgExcess')),
+                h('span', null, t('quality.runs')),
+                h('span', null, t('quality.source')),
+                h('span', null, t('quality.actions'))),
+              versions.map((version) =>
+                h('div', { className: 'sw-table-row', key: version.version },
+                  h('span', { className: 'sw-mono' }, version.label),
+                  h('span', null, version.score === null || version.score === undefined ? '—' : String(version.score)),
+                  h('span', null, version.hitRate === null ? '—' : version.hitRate + '%'),
+                  h('span', { 'data-tone': toneOfValue(version.avgExcess) }, pctText(version.avgExcess)),
+                  h('span', null, String(version.runs || 0)),
+                  h('span', null, (version.sources || []).join('、') || '—'),
+                  h('span', { className: 'sw-quality-actions' },
+                    h('button', {
+                      className: 'sw-btn sw-btn-sm',
+                      disabled: Boolean(busy),
+                      onClick: () => keepVersion(version),
+                    }, t('quality.keep')),
+                    h('button', {
+                      className: 'sw-btn sw-btn-sm',
+                      disabled: Boolean(busy),
+                      onClick: () => rollbackVersion(version),
+                    }, t('quality.rollback'))))),
+            ),
+    )
+  }
+
+  function renderLedger() {
+    const months = (ledger && ledger.months) || []
+    const weeks = (ledger && ledger.weeks) || []
+    return h(
+      'div',
+      { className: 'sw-quality-card' },
+      h(
+        'div',
+        { className: 'sw-quality-head' },
+        h('div', null, h('div', { className: 'sw-quality-title' }, t('quality.ledger')),
+          h('div', { className: 'sw-quality-sub' }, t('quality.ledgerHint'))),
+        h('div', { className: 'sw-quality-actions' },
+          h('button', { className: 'sw-btn sw-btn-sm', onClick: () => loadLedger(90), disabled: Boolean(busy) },
+            busy === 'ledger' ? t('quality.loading') : t('quality.reload')),
+          h('button', { className: 'sw-btn sw-btn-sm', onClick: exportLedger }, t('quality.export'))),
+      ),
+      !ledger
+        ? h('div', { className: 'sw-empty' }, t('quality.ledgerEmpty'))
+        : h(
+            Fragment,
+            null,
+            h('div', { className: 'sw-sub-title' }, t('quality.byMonth')),
+            h('div', { className: 'sw-table' },
+              h('div', { className: 'sw-table-row sw-table-head' },
+                h('span', null, t('quality.bucket')), h('span', null, t('quality.runs')),
+                h('span', null, t('quality.decisions')), h('span', null, t('quality.trades')),
+                h('span', null, t('quality.turnover')), h('span', null, t('quality.pickRate'))),
+              months.map((row) => tableRow(row.key, [
+                row.label,
+                String(row.runs || 0),
+                String(row.decisions || 0),
+                String(row.trades || 0),
+                row.turnover ? row.turnover.toFixed(0) : '0',
+                row.pickHitRate === null ? '—' : row.pickHitRate + '%',
+              ]))),
+            weeks.length
+              ? h(React.Fragment, null,
+                  h('div', { className: 'sw-sub-title' }, t('quality.byWeek')),
+                  h('div', { className: 'sw-table' },
+                    h('div', { className: 'sw-table-row sw-table-head' },
+                      h('span', null, t('quality.bucket')), h('span', null, t('quality.runs')),
+                      h('span', null, t('quality.decisions')), h('span', null, t('quality.trades')),
+                      h('span', null, t('quality.turnover')), h('span', null, t('quality.pickRate'))),
+                    weeks.slice(0, 8).map((row) => tableRow('w' + row.key, [
+                      row.label,
+                      String(row.runs || 0),
+                      String(row.decisions || 0),
+                      String(row.trades || 0),
+                      row.turnover ? row.turnover.toFixed(0) : '0',
+                      row.pickHitRate === null ? '—' : row.pickHitRate + '%',
+                    ]))))
+              : null,
+          ),
+    )
+  }
+
+  function renderCost() {
+    const usage = cost
+    return h(
+      'div',
+      { className: 'sw-quality-card' },
+      h(
+        'div',
+        { className: 'sw-quality-head' },
+        h('div', null, h('div', { className: 'sw-quality-title' }, t('quality.cost')),
+          h('div', { className: 'sw-quality-sub' }, t('quality.costHint'))),
+        h('button', { className: 'sw-btn sw-btn-sm', disabled: Boolean(busy), onClick: loadCost },
+          busy === 'cost' ? t('quality.loading') : t('quality.reload')),
+      ),
+      !usage
+        ? h('div', { className: 'sw-empty' }, t('quality.costEmpty'))
+        : h(
+            Fragment,
+            null,
+            h('div', { className: 'sw-stat-grid' },
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.monthCalls')),
+                h('div', { className: 'sw-stat-value' }, String(usage.calls || 0))),
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.monthTokens')),
+                h('div', { className: 'sw-stat-value' }, ((usage.inputTokens || 0) + (usage.outputTokens || 0)).toLocaleString())),
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.monthCost')),
+                h('div', { className: 'sw-stat-value', 'data-tone': usage.exceeded ? 'down' : 'flat' },
+                  '¥' + (usage.cost || 0).toFixed(2))),
+              h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.monthBudget')),
+                h('div', { className: 'sw-stat-value' },
+                  usage.budget ? '¥' + usage.budget.toFixed(2) : t('quality.noBudget'))),
+            ),
+            h('div', { className: 'sw-quality-controls' },
+              h('span', { className: 'sw-settings-label' }, t('quality.budgetLabel')),
+              h('input', {
+                className: 'sw-input sw-input-sm',
+                type: 'number',
+                min: 0,
+                value: budget,
+                onChange: (event) => setBudget(event.target.value),
+              }),
+              h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', disabled: Boolean(busy), onClick: saveBudget },
+                busy === 'budget' ? t('quality.saving') : t('quality.saveBudget')),
+              usage.exceeded ? h('span', { className: 'sw-badge', 'data-tone': 'down' }, t('quality.overBudget')) : null,
+            ),
+            (usage.byModel || []).length
+              ? h(React.Fragment, null,
+                  h('div', { className: 'sw-sub-title' }, t('quality.byModel')),
+                  h('div', { className: 'sw-table' },
+                    h('div', { className: 'sw-table-row sw-table-head' },
+                      h('span', null, t('quality.model')), h('span', null, t('quality.calls')),
+                      h('span', null, t('quality.inputTokens')), h('span', null, t('quality.outputTokens')),
+                      h('span', null, t('quality.cost'))),
+                    usage.byModel.map((row) => tableRow(row.model + row.provider, [
+                      (row.model || row.provider) + '',
+                      String(row.calls || 0),
+                      String(row.inputTokens || 0),
+                      String(row.outputTokens || 0),
+                      '¥' + (row.cost || 0).toFixed(2),
+                    ]))))
+              : h('div', { className: 'sw-empty' }, t('quality.costNoCalls')),
+            (usage.recent || []).length
+              ? h(React.Fragment, null,
+                  h('div', { className: 'sw-sub-title' }, t('quality.recentCalls')),
+                  h('div', { className: 'sw-table' },
+                    usage.recent.slice(0, 8).map((entry) =>
+                      h('div', { className: 'sw-table-row', key: entry.at },
+                        h('span', null, new Date(entry.at).toLocaleTimeString()),
+                        h('span', null, (entry.model || entry.provider || '') + ''),
+                        h('span', null, entry.ok ? t('quality.callOk') : t('quality.callFailed')),
+                        h('span', null, String((entry.inputTokens || 0) + (entry.outputTokens || 0))),
+                        h('span', null, entry.cost === null ? '—' : '¥' + entry.cost.toFixed(3))))))
+              : null,
+          ),
+    )
+  }
+
+  return h(
+    'div',
+    { className: 'sw-import sw-quality' },
+    h(
+      'div',
+      { className: 'sw-tabs' },
+      [
+        ['backtest', 'quality.tab.backtest'],
+        ['prompt', 'quality.tab.prompt'],
+        ['ledger', 'quality.tab.ledger'],
+        ['cost', 'quality.tab.cost'],
+      ].map(([id, key]) =>
+        h('button', {
+          key: id,
+          className: 'sw-tab',
+          'data-active': section === id,
+          onClick: () => setSection(id),
+        }, t(key))),
+    ),
+    error ? h('div', { className: 'sw-note' }, error) : null,
+    notice ? h('div', { className: 'sw-note' }, notice) : null,
+    section === 'backtest' ? renderBacktest() : null,
+    section === 'prompt' ? renderPrompt() : null,
+    section === 'ledger' ? renderLedger() : null,
+    section === 'cost' ? renderCost() : null,
+  )
+}
+
+    function TaskPanel(props) {
           // 模板带「适用任务」分类：空 = 通用，否则只在该任务类型下可选
           const templatesFor = (typeId) => {
             const all = props.outputTemplates || []
@@ -8924,6 +9621,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             { id: 'tasks', label: 'tab.tasks' },
             { id: 'anomaly', label: 'tab.anomaly' },
             { id: 'picks', label: 'tab.picks' },
+            { id: 'quality', label: 'tab.quality' },
             { id: 'settings', label: 'tab.settings' },
           ]
 
@@ -9161,6 +9859,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       })
                                           : tab === 'anomaly'
                       ? h(AnomalyPanel, { settings: settings.anomaly, alerts, onChanged: applyData })
+                      : tab === 'quality'
+                      ? h(QualityPanel, { t, ruleSets: data?.ruleSets || [] })
                       : tab === 'picks'
                       ? h(PickPanel, { data, settings: settings.picks, onChanged: applyData })
                       : h(SettingsPage, {

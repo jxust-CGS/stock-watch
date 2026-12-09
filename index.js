@@ -46,6 +46,8 @@ import {
 } from './lib/presets.js'
 import { runScreen } from './lib/screen.js'
 import { BENCHMARKS, batchId, computeScorecard, createPickStore } from './lib/picks.js'
+import { BACKTEST_DAYS, BACKTEST_WINDOWS, judgeLiveDecisions, loadSeries, replayRuleSet } from './lib/backtest.js'
+import { buildLedger, ledgerCsv } from './lib/ledger.js'
 import { analyzeRun, summarizeReports } from './lib/report.js'
 import { decorateStocks, planFor, computeRisk, applyTrade, tradeStats, normalizePortfolio } from './lib/portfolio.js'
 import {
@@ -57,6 +59,7 @@ import {
   normalizeConditionRules,
 } from './lib/conditions.js'
 import { buildProposal } from './lib/audit.js'
+import { promptVersion } from './lib/versioning.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
 import { createSaver, dataDir, loadState, loadStateFailure, normalizeState } from './lib/store.js'
@@ -162,7 +165,101 @@ export function apply(ctx) {
     review: reviewHistory,
   })
 
-  const llm = createLlmRunner(ctx)
+  function llmMonthKey(at = Date.now()) {
+    const date = new Date(at)
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+  }
+
+  function llmUsageSummary() {
+    const month = llmMonthKey()
+    const entries = (state.llmUsage || []).filter((entry) => entry && llmMonthKey(entry.at) === month)
+    const models = new Map()
+    let calls = 0
+    let failed = 0
+    let inputTokens = 0
+    let outputTokens = 0
+    let cost = 0
+    let priced = 0
+    let ms = 0
+    for (const entry of entries) {
+      calls += 1
+      if (entry.ok === false) failed += 1
+      inputTokens += Number(entry.usage?.inputTokens) || 0
+      outputTokens += Number(entry.usage?.outputTokens) || 0
+      ms += Number(entry.ms) || 0
+      if (typeof entry.cost === 'number') {
+        cost += entry.cost
+        priced += 1
+      }
+      const key = `${entry.provider || ''}/${entry.model || ''}`
+      const row = models.get(key) || {
+        provider: entry.provider || '',
+        model: entry.model || '',
+        calls: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        cost: 0,
+      }
+      row.calls += 1
+      row.inputTokens += Number(entry.usage?.inputTokens) || 0
+      row.outputTokens += Number(entry.usage?.outputTokens) || 0
+      row.cost += typeof entry.cost === 'number' ? entry.cost : 0
+      models.set(key, row)
+    }
+    const budget = Number(state.settings?.cost?.monthlyBudget) || 0
+    const rounded = Math.round(cost * 100) / 100
+    return {
+      month,
+      calls,
+      failed,
+      priced,
+      inputTokens,
+      outputTokens,
+      cost: rounded,
+      avgMs: calls ? Math.round(ms / calls) : 0,
+      budget,
+      exceeded: budget > 0 && rounded > budget,
+      remaining: budget > 0 ? Math.round((budget - rounded) * 100) / 100 : null,
+      currency: 'CNY',
+      prices: state.settings?.cost?.prices || {},
+      byModel: [...models.values()]
+        .map((row) => ({ ...row, cost: Math.round(row.cost * 100) / 100 }))
+        .sort((a, b) => b.cost - a.cost || b.calls - a.calls),
+      recent: entries.slice(0, 20).map((entry) => ({
+        at: entry.at,
+        provider: entry.provider,
+        model: entry.model,
+        purpose: entry.purpose || '',
+        ms: entry.ms || 0,
+        ok: entry.ok !== false,
+        inputTokens: entry.usage?.inputTokens || 0,
+        outputTokens: entry.usage?.outputTokens || 0,
+        cost: typeof entry.cost === 'number' ? entry.cost : null,
+        error: entry.error || '',
+      })),
+    }
+  }
+
+  function recordLlmUsage(entry) {
+    if (!Array.isArray(state.llmUsage)) state.llmUsage = []
+    state.llmUsage.unshift({ ...entry, at: Number(entry.at) || Date.now() })
+    if (state.llmUsage.length > 1000) state.llmUsage.length = 1000
+    persist()
+    const summary = llmUsageSummary()
+    if (!summary.exceeded) return
+    if (state.costAlertMonth === summary.month) return
+    state.costAlertMonth = summary.month
+    persist()
+    deliver({
+      title: '模型成本超出预算',
+      text: `本月累计 ¥${summary.cost.toFixed(2)}，已超过预算 ¥${summary.budget.toFixed(2)}。可在「设置 → 模型成本」里调整预算或单价。`,
+    }).catch(() => {})
+  }
+
+  const llm = createLlmRunner(ctx, {
+    record: recordLlmUsage,
+    prices: () => state.settings?.cost?.prices || {},
+  })
 
   taskEngine.registerType(
     createFlowType({
@@ -695,6 +792,361 @@ export function apply(ctx) {
     }
   }
 
+  const backtestCache = new Map()
+
+  async function backtestFor(ruleSetId, days) {
+    const id = String(ruleSetId || '').trim() || 'rs-intraday'
+    const ruleSet = (state.ruleSets || []).find((item) => item.id === id)
+    if (!ruleSet) throw new Error('找不到该规则集')
+    const span = Math.max(30, Math.min(Number(days) || BACKTEST_DAYS, 400))
+    const key = [id, span, (state.stocks || []).length].join('|')
+    const cached = backtestCache.get(key)
+    if (cached && Date.now() - cached.at < 10 * 60_000) return cached.value
+    const started = Date.now()
+    const series = await loadSeries({ state, sources, days: span })
+    const result = replayRuleSet({
+      ruleSet,
+      stocks: series.stocks,
+      barsByCode: series.barsByCode,
+      benchBars: series.benchBars,
+      days: span,
+    })
+    const value = {
+      ...result,
+      benchSecid: series.benchSecid,
+      requested: series.stocks.length,
+      loaded: Object.keys(series.barsByCode).length,
+      ms: Date.now() - started,
+    }
+    backtestCache.set(key, { at: Date.now(), value })
+    return value
+  }
+
+  async function liveStatsFor(ruleSetId, taskId) {
+    const cutoff = Date.now() - 120 * 864e5
+    const runs = (state.taskRuns || [])
+      .filter((run) => run && run.status === 'ok' && Number(run.at) >= cutoff)
+      .filter((run) => (taskId ? run.taskId === taskId : true))
+      .filter((run) => {
+        const used = run.ruleSetId || run.orchestration?.ruleSetId || ''
+        return ruleSetId ? used === ruleSetId : true
+      })
+      .filter((run) => Array.isArray(run.decisions) && run.decisions.length)
+      .slice(0, 80)
+    if (!runs.length) return { runs: 0, judged: 0, windows: {}, byAction: [] }
+    const series = await loadSeries({ state, sources, days: 160 })
+    const judgedRuns = runs.map((run) =>
+      judgeLiveDecisions({
+        at: run.at,
+        decisions: run.decisions,
+        barsByCode: series.barsByCode,
+        benchBars: series.benchBars,
+      }),
+    )
+    const windows = {}
+    for (const window of BACKTEST_WINDOWS) windows[window] = { judged: 0, hit: 0, excess: 0 }
+    const actions = new Map()
+    for (const judged of judgedRuns) {
+      for (const row of judged.rows) {
+        for (const window of BACKTEST_WINDOWS) {
+          const cell = row.windows[window]
+          if (!cell) continue
+          windows[window].judged += 1
+          if (cell.hit) windows[window].hit += 1
+          windows[window].excess += cell.excess || 0
+        }
+        const cell = row.windows[1]
+        if (!cell) continue
+        const entry = actions.get(row.action) || { action: row.action, judged: 0, hit: 0, excess: 0 }
+        entry.judged += 1
+        if (cell.hit) entry.hit += 1
+        entry.excess += cell.excess || 0
+        actions.set(row.action, entry)
+      }
+    }
+    const shape = (entry) => ({
+      judged: entry.judged,
+      hit: entry.hit,
+      rate: entry.judged ? Math.round((entry.hit / entry.judged) * 1000) / 10 : null,
+      avgExcess: entry.judged ? Math.round((entry.excess / entry.judged) * 100) / 100 : null,
+    })
+    return {
+      runs: runs.length,
+      judged: windows[1].judged,
+      from: runs.length ? Math.min(...runs.map((run) => Number(run.at))) : null,
+      windows: Object.fromEntries(BACKTEST_WINDOWS.map((window) => [window, shape(windows[window])])),
+      byAction: [...actions.values()].map((entry) => ({ action: entry.action, ...shape(entry) })),
+    }
+  }
+
+  async function picksOutOfSample() {
+    const list = await pickStore.listBatches({ status: 'all', limit: 40 })
+    const totals = new Map([5, 10].map((window) => [window, { batches: 0, judged: 0, hit: 0, excess: 0 }]))
+    let used = 0
+    for (const summary of list) {
+      const batch = await pickStore.readBatch(summary.id).catch(() => null)
+      const windows = batch?.scorecard?.windows || {}
+      let touched = false
+      for (const window of [5, 10]) {
+        const cell = windows[window]
+        if (!cell || !cell.judged) continue
+        const entry = totals.get(window)
+        entry.batches += 1
+        entry.judged += cell.judged
+        entry.hit += cell.hit
+        entry.excess += (cell.excess || 0) * cell.judged
+        touched = true
+      }
+      if (touched) used += 1
+    }
+    return {
+      batches: used,
+      stored: list.length,
+      tracking: list.filter((item) => item.status === 'tracking').length,
+      windows: Object.fromEntries(
+        [5, 10].map((window) => {
+          const entry = totals.get(window)
+          return [
+            window,
+            {
+              batches: entry.batches,
+              judged: entry.judged,
+              hit: entry.hit,
+              rate: entry.judged ? Math.round((entry.hit / entry.judged) * 1000) / 10 : null,
+              avgExcess: entry.judged ? Math.round((entry.excess / entry.judged) * 100) / 100 : null,
+            },
+          ]
+        }),
+      ),
+    }
+  }
+
+  function promptCandidates(entry) {
+    const system = String(entry.system || '')
+    const seen = new Map()
+    const push = (prompt, at, note, score, preferred) => {
+      const version = promptVersion({ provider: entry.provider, model: entry.model, system, prompt })
+      if (!prompt || seen.has(version)) return
+      seen.set(version, {
+        version,
+        prompt,
+        at: Number(at) || 0,
+        note: String(note || ''),
+        score: typeof score === 'number' ? score : null,
+        preferred: preferred === true,
+      })
+    }
+    for (const item of entry.promptHistory || []) {
+      if (item.version) {
+        if (!seen.has(item.version)) {
+          seen.set(item.version, {
+            version: item.version,
+            prompt: String(item.after || ''),
+            at: Number(item.at) || 0,
+            note: String(item.note || ''),
+            score: typeof item.score === 'number' ? item.score : null,
+            preferred: entry.preferredPromptVersion === item.version,
+            before: String(item.before || ''),
+          })
+        }
+      } else {
+        push(item.after, item.at, item.note, item.score, entry.preferredPromptVersion)
+      }
+      // The "before" text is the previous version and must stay addressable so
+      // a manual edit can be rolled back as well.
+      if (item.before) push(item.before, item.at - 1, item.note ? item.note + '（前）' : '', item.score, false)
+    }
+    push(
+      entry.prompt,
+      entry.updatedAt,
+      '当前版本',
+      null,
+      entry.preferredPromptVersion === promptVersion({ provider: entry.provider, model: entry.model, system, prompt: entry.prompt }),
+    )
+    return [...seen.values()].sort((a, b) => b.at - a.at)
+  }
+
+  async function promptStatsFor({ days = 90, agentId = '' } = {}) {
+    const span = Math.max(1, Math.min(Number(days) || 90, 365))
+    const cutoff = Date.now() - span * 864e5
+    const runs = (state.taskRuns || [])
+      .filter((run) => run && run.status === 'ok' && run.promptVersion && Number(run.at) >= cutoff)
+      .filter((run) => (agentId ? run.agentId === agentId : true))
+      .slice(0, 200)
+
+    const versions = new Map()
+    for (const agent of state.agents || []) {
+      for (const item of promptCandidates(agent)) {
+        const entry = versions.get(item.version) || {
+          version: item.version,
+          score: null,
+          at: item.at,
+          sources: [],
+          runs: 0,
+          quiet: 0,
+          judged: 0,
+          hit: 0,
+          excess: 0,
+        }
+        if (item.score !== null && (entry.score === null || item.at >= entry.at)) entry.score = item.score
+        entry.at = Math.max(entry.at, item.at)
+        if (!entry.sources.includes(agent.name)) entry.sources.push(agent.name)
+        if (!entry.agents) entry.agents = []
+        if (!entry.agents.some((ref) => ref.id === agent.id)) {
+          entry.agents.push({ id: agent.id, name: agent.name, preferred: agent.preferredPromptVersion === item.version })
+        }
+        versions.set(item.version, entry)
+      }
+    }
+
+    if (runs.length) {
+      const series = await loadSeries({ state, sources, days: 160 })
+      for (const run of runs) {
+        const key = run.promptVersion
+        const entry = versions.get(key) || {
+          version: key,
+          score: null,
+          at: run.at,
+          sources: [],
+          runs: 0,
+          quiet: 0,
+          judged: 0,
+          hit: 0,
+          excess: 0,
+        }
+        entry.runs += 1
+        if (run.quiet) entry.quiet += 1
+        entry.at = Math.max(entry.at, Number(run.at) || 0)
+        const judged = judgeLiveDecisions({
+          at: run.at,
+          decisions: run.decisions || [],
+          barsByCode: series.barsByCode,
+          benchBars: series.benchBars,
+        })
+        for (const row of judged.rows) {
+          const cell = row.windows[1]
+          if (!cell) continue
+          entry.judged += 1
+          if (cell.hit) entry.hit += 1
+          entry.excess += cell.excess || 0
+        }
+        versions.set(key, entry)
+      }
+    }
+
+    const list = [...versions.values()]
+      .map((entry) => ({
+        version: entry.version,
+        label: 'v' + entry.version,
+        at: entry.at || null,
+        score: entry.score,
+        sources: entry.sources,
+        runs: entry.runs,
+        quiet: entry.quiet,
+        judged: entry.judged,
+        hit: entry.hit,
+        hitRate: entry.judged ? Math.round((entry.hit / entry.judged) * 1000) / 10 : null,
+        avgExcess: entry.judged ? Math.round((entry.excess / entry.judged) * 100) / 100 : null,
+        agents: entry.agents || [],
+      }))
+      .sort((a, b) => (b.at || 0) - (a.at || 0))
+
+    return {
+      days: span,
+      runs: runs.length,
+      judged: list.reduce((sum, item) => sum + item.judged, 0),
+      versions: list,
+      agents: (state.agents || []).map((agent) => ({
+        id: agent.id,
+        name: agent.name,
+        version: promptVersion({
+          provider: agent.provider,
+          model: agent.model,
+          system: agent.system,
+          prompt: agent.prompt,
+        }),
+        preferred: agent.preferredPromptVersion || '',
+      })),
+      preferred: (state.agents || [])
+        .filter((agent) => agent.preferredPromptVersion)
+        .map((agent) => ({ id: agent.id, name: agent.name, version: agent.preferredPromptVersion })),
+    }
+  }
+
+  function promptTarget(kind, id) {
+    const list = kind === 'task' ? state.tasks || [] : state.agents || []
+    const entry = list.find((item) => item.id === id)
+    if (!entry) throw new Error('找不到要修改的提示词对象')
+    return { list, entry }
+  }
+
+  function keepPromptVersion(body) {
+    const kind = body?.kind === 'task' ? 'task' : 'agent'
+    const { list, entry } = promptTarget(kind, String(body?.id || ''))
+    const version = String(body?.version || '')
+    if (!version) throw new Error('缺少版本号')
+    entry.preferredPromptVersion = version
+    entry.updatedAt = Date.now()
+    if (kind === 'task') state.tasks = list.map((item) => (item.id === entry.id ? entry : item))
+    else state.agents = list.map((item) => (item.id === entry.id ? entry : item))
+    persist()
+    return { id: entry.id, name: entry.name, version }
+  }
+
+  function rollbackPromptVersion(body) {
+    const kind = body?.kind === 'task' ? 'task' : 'agent'
+    const { list, entry } = promptTarget(kind, String(body?.id || ''))
+    const version = String(body?.version || '')
+    const target = promptCandidates(entry).find((item) => item.version === version)
+    if (!target) throw new Error('找不到该版本，可能已被清理')
+    const current = promptCandidates(entry).find((item) => item.prompt === entry.prompt)
+    if (current && current.version === version) return { id: entry.id, name: entry.name, version, unchanged: true }
+    const history = Array.isArray(entry.promptHistory) ? entry.promptHistory : []
+    entry.prompt = target.prompt
+    entry.promptHistory = [
+      {
+        at: Date.now(),
+        note: '回滚到 v' + version,
+        score: target.score,
+        before: String(entry.prompt || ''),
+        beforeSystem: String(entry.system || ''),
+        after: entry.prompt,
+        version,
+      },
+      ...history,
+    ].slice(0, 8)
+    entry.updatedAt = Date.now()
+    if (kind === 'task') state.tasks = list.map((item) => (item.id === entry.id ? entry : item))
+    else state.agents = list.map((item) => (item.id === entry.id ? entry : item))
+    persist()
+    return { id: entry.id, name: entry.name, version, applied: true }
+  }
+
+  async function ledgerPicks() {
+    const list = await pickStore.listBatches({ status: 'all', limit: 40 }).catch(() => [])
+    const out = []
+    for (const item of list) {
+      const batch = await pickStore.readBatch(item.id).catch(() => null)
+      const cell = batch?.scorecard?.windows?.[5]
+      out.push({
+        at: Number(item.at) || 0,
+        count: Number(item.memberCount) || 0,
+        judged: Number(cell?.judged) || 0,
+        hits: Number(cell?.hit) || 0,
+      })
+    }
+    return out
+  }
+
+  async function ledgerFor(days) {
+    return buildLedger({
+      runs: state.taskRuns || [],
+      trades: state.portfolio?.trades || [],
+      picks: await ledgerPicks(),
+      days,
+    })
+  }
+
   function auditTargetFor(task) {
     const analyze = task?.pipeline?.analyze || {}
     if (analyze.mode === 'agent' && analyze.agentId) {
@@ -749,6 +1201,12 @@ export function apply(ctx) {
         before: String(before.prompt || ''),
         beforeSystem: String(before.system || ''),
         after: entry.prompt,
+        version: promptVersion({
+          provider: entry.provider,
+          model: entry.model,
+          system: entry.system,
+          prompt: entry.prompt,
+        }),
       },
       ...history,
     ].slice(0, 8)
@@ -2445,6 +2903,32 @@ export function apply(ctx) {
       promptHistory: raw?.promptHistory ?? existing?.promptHistory,
     })
     if (!entity.name) throw new Error('名称不能为空')
+    // Manual edits become a comparable version too, so "roll back" works for
+    // prompts changed through the agent editor and not only for audit patches.
+    if (
+      existing &&
+      kind === 'agents' &&
+      (String(existing.prompt || '') !== String(entity.prompt || '') ||
+        String(existing.system || '') !== String(entity.system || ''))
+    ) {
+      entity.promptHistory = [
+        {
+          at: Date.now(),
+          note: '手动编辑',
+          score: null,
+          before: String(existing.prompt || ''),
+          beforeSystem: String(existing.system || ''),
+          after: String(entity.prompt || ''),
+          version: promptVersion({
+            provider: entity.provider,
+            model: entity.model,
+            system: entity.system,
+            prompt: entity.prompt,
+          }),
+        },
+        ...(existing.promptHistory || []),
+      ].slice(0, 8)
+    }
     const list = (state[spec.key] || []).filter((item) => item.id !== entity.id)
     list.push(entity)
     state[spec.key] = list
@@ -2899,6 +3383,80 @@ export function apply(ctx) {
           force: url.searchParams.get('force') === '1',
         })
         sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/report/prompt-stats' && request.method === 'GET') {
+        const data = await promptStatsFor({
+          days: url.searchParams.get('days'),
+          agentId: url.searchParams.get('agentId') || '',
+        })
+        sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/report/keep-prompt' && request.method === 'POST') {
+        const body = await readBody(request)
+        const kept = keepPromptVersion(body || {})
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), kept } })
+        return
+      }
+      if (route === '/report/rollback-prompt' && request.method === 'POST') {
+        const body = await readBody(request)
+        const rolled = rollbackPromptVersion(body || {})
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), rolled } })
+        return
+      }
+      if (route === '/backtest' && request.method === 'GET') {
+        const data = await backtestFor(url.searchParams.get('ruleSetId'), url.searchParams.get('days'))
+        sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/backtest/compare' && request.method === 'GET') {
+        const ruleSetId = url.searchParams.get('ruleSetId') || ''
+        const taskId = url.searchParams.get('taskId') || ''
+        const [backtest, live, outOfSample] = await Promise.all([
+          backtestFor(ruleSetId, url.searchParams.get('days')),
+          liveStatsFor(ruleSetId, taskId),
+          picksOutOfSample(),
+        ])
+        sendJSON(response, 200, { ok: true, data: { backtest, live, outOfSample } })
+        return
+      }
+      if (route === '/llm/usage' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: llmUsageSummary() })
+        return
+      }
+      if (route === '/llm/budget' && request.method === 'POST') {
+        const body = await readBody(request)
+        const budget = Number(body?.monthlyBudget)
+        const prices = body?.prices && typeof body.prices === 'object' ? body.prices : null
+        state.settings.cost = {
+          ...(state.settings.cost || {}),
+          monthlyBudget: Number.isFinite(budget) ? Math.max(0, Math.min(1e6, budget)) : 0,
+          prices: prices || state.settings.cost?.prices || {},
+        }
+        persist()
+        sendJSON(response, 200, { ok: true, data: { ...llmUsageSummary(), settings: publicSettings() } })
+        return
+      }
+      if (route === '/ledger' && request.method === 'GET') {
+        const data = await ledgerFor(url.searchParams.get('days'))
+        sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/ledger/export' && request.method === 'GET') {
+        const format = (url.searchParams.get('format') || 'csv').toLowerCase()
+        const data = await ledgerFor(url.searchParams.get('days'))
+        if (format === 'json') {
+          sendJSON(response, 200, { ok: true, data })
+          return
+        }
+        const csv = ledgerCsv(data)
+        response.writeHead(200, {
+          'content-type': 'text/csv; charset=utf-8',
+          'content-disposition': `attachment; filename="stock-watch-ledger-${data.days}d.csv"`,
+          'cache-control': 'no-store',
+        })
+        response.end('\uFEFF' + csv)
         return
       }
       if (route === '/anomaly' && request.method === 'GET') {
