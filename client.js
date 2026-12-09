@@ -2007,6 +2007,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-task-modal{width:min(760px,96vw);max-height:88vh}
 .sw-task-modal .sw-modal-body{flex:1;min-height:0;gap:12px;padding:14px 16px}
 .sw-task-modal .sw-import-foot{border-top:1px solid var(--dsw-alias-border-l1);padding:12px 16px;margin:0}
+.sw-task-overlay{background:oklch(0% 0 0 / .18)}
 .sw-modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 14px;border-top:1px solid var(--dsw-alias-border-l1)}
 .sw-modal-summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sw-modal-summary-price{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -8030,10 +8031,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     : null,
                 )
               : null,
-            sub === 'list' && draft
-              ? h(
-                  'div',
-                  { className: 'sw-modal', role: 'dialog', 'aria-modal': 'true' },
+            sub === 'list'
+              ? [
+                  draft
+                    ? h(
+                        'div',
+                        { className: 'sw-modal sw-task-overlay', role: 'dialog', 'aria-modal': 'true' },
                   h(
                     'div',
                     { className: 'sw-modal-card sw-task-modal' },
@@ -8475,11 +8478,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     ),
                   ),
                 )
-              : sub !== 'list'
-                ? null
-                : tasks.length === 0
-                  ? h('div', { className: 'sw-empty' }, h('span', {}, t('task.noTasks')))
-                  : tasks.map((task) => {
+                : null,
+              tasks.length === 0
+                ? h('div', { className: 'sw-empty' }, h('span', {}, t('task.noTasks')))
+                : tasks.map((task) => {
                     const latest = (props.runs || []).find((entry) => entry.taskId === task.id)
                     const pickTask = isPickTask(task) || isPickRun(latest)
                     return h(
@@ -8558,6 +8560,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       ),
                     )
                   }),
+                ].filter(Boolean)
+              : null,
             ),
           )
         }
