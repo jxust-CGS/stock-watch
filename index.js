@@ -7,6 +7,7 @@
  */
 
 import * as Market from './lib/market.js'
+import * as Archive from './lib/archive.js'
 import { computeForecast } from './lib/forecast.js'
 import { createSources, loadMarket } from './lib/sources.js'
 import { resolveStock, searchStocks } from './lib/discovery.js'
@@ -3098,6 +3099,14 @@ export function apply(ctx) {
     const route = url.pathname.slice(API_PREFIX.length) || '/'
 
     try {
+      if (route === '/cache' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: Archive.stats() })
+        return
+      }
+      if (route === '/cache/clear' && request.method === 'POST') {
+        sendJSON(response, 200, { ok: true, data: { removed: Archive.clear() } })
+        return
+      }
       if (route === '/health' && request.method === 'GET') {
         sendJSON(response, 200, {
           ok: true,
@@ -3127,6 +3136,7 @@ export function apply(ctx) {
             },
             vision: { available: hasVisionBridge(ctx.get('tools')) },
             dataDir: dataDir(),
+            cache: Archive.stats(),
             uptimeSec: Math.round(process.uptime()),
           },
         })
@@ -4027,6 +4037,14 @@ export function apply(ctx) {
       clearTimeout(warm)
     }
   }, 'stock-watch: quotes')
+
+  /* Cache archive: prune once an hour so the folder stays bounded. */
+  ctx.effect(() => {
+    Archive.prune()
+    const timer = setInterval(() => Archive.prune(), 60 * 60_000)
+    if (typeof timer.unref === 'function') timer.unref()
+    return () => clearInterval(timer)
+  }, 'stock-watch: cache prune')
 
   ctx.effect(() => {
     const tick = () => {
