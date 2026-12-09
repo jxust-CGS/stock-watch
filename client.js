@@ -852,6 +852,15 @@ window.__ModuleLoader__.load({
       'settings.autoQuotes': '自动刷新股价',
       'settings.autoQuoteMin': '刷新间隔（分钟）',
       'settings.autoQuotesHint': '交易时段按设定间隔批量更新股价与涨跌幅，不重新计算建议',
+      'settings.scanName': '定时全量扫描',
+      'settings.scanDesc': '按设定频率刷新全部自选，重新计算建议、预测与板块数据；关闭后只能手动扫描。',
+      'settings.scanFreq': '扫描频率',
+      'settings.scanFreqHint': 'cron 五段格式（分 时 日 月 周），按本机时区执行。例如 */30 9-11,13-14 * * 1-5 表示交易时段每 30 分钟。',
+      'settings.quotesName': '自动刷新股价',
+      'settings.quotesDesc': '交易时段按间隔批量更新价格与涨跌幅，不重新计算建议和预测。',
+      'settings.quotesEvery': '刷新间隔',
+      'settings.newsName': '扫描时抓取新闻',
+      'settings.newsDesc': '为每只自选附带最近资讯，供资讯规则与 AI 分析使用；关闭后报告不含新闻。',
       'settings.saved': '设置已保存',
       'settings.title': '设置',
       'settings.subtitle': '通用 · 消息通道 · 数据通道',
@@ -1755,6 +1764,15 @@ window.__ModuleLoader__.load({
       'settings.autoQuotes': 'Auto refresh prices',
       'settings.autoQuoteMin': 'Refresh interval (minutes)',
       'settings.autoQuotesHint': 'Batch-updates prices during trading hours; does not recompute advice',
+      'settings.scanName': 'Scheduled full scan',
+      'settings.scanDesc': 'Refreshes every watchlist item on schedule and recomputes advice, forecast and boards; disable to scan manually.',
+      'settings.scanFreq': 'Frequency',
+      'settings.scanFreqHint': 'Five cron fields (minute hour day month weekday) in local time. Example: */30 9-11,13-14 * * 1-5 runs every 30 minutes during trading hours.',
+      'settings.quotesName': 'Auto refresh prices',
+      'settings.quotesDesc': 'Updates price and change on an interval during trading hours without recomputing advice or forecast.',
+      'settings.quotesEvery': 'Interval',
+      'settings.newsName': 'Fetch news during scans',
+      'settings.newsDesc': 'Attaches recent news to each stock for news rules and AI analysis; reports omit news when disabled.',
       'settings.saved': 'Settings saved',
       'settings.title': 'Settings',
       'settings.subtitle': 'General · Push channels · Data sources',
@@ -1936,6 +1954,21 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-flat{color:var(--dsw-alias-label-secondary)}
 .sw-empty{padding:28px 18px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
 .sw-settings-row{display:flex;flex-direction:column;gap:4px}
+.sw-setting{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px dashed var(--dsw-alias-border-l1)}
+.sw-setting:first-of-type{border-top:0;padding-top:2px}
+.sw-setting-head{display:flex;align-items:flex-start;gap:12px}
+.sw-setting-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sw-setting-name{font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-primary)}
+.sw-setting-desc{font-size:11.5px;line-height:1.55;color:var(--dsw-alias-label-tertiary)}
+.sw-setting-field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-setting-field .sw-input{flex:1;min-width:0}
+.sw-setting-key{flex:none;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.sw-switch{position:relative;display:inline-flex;width:34px;height:20px;flex:none;cursor:pointer;margin-top:1px}
+.sw-switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw-switch-track{position:relative;width:34px;height:20px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);transition:background .15s,border-color .15s}
+.sw-switch-dot{position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--dsw-alias-label-secondary);transition:transform .15s,background .15s}
+.sw-switch input:checked~.sw-switch-track{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}
+.sw-switch input:checked~.sw-switch-track .sw-switch-dot{transform:translateX(14px);background:#fff}
 .sw-backup-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
 .sw-backup-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dsw-alias-label-secondary);padding:4px 0;border-bottom:1px dashed var(--dsw-alias-border-l1)}
 .sw-backup-row:last-child{border-bottom:none}
@@ -4698,59 +4731,110 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   'div',
                   { className: 'sw-card' },
                   h('div', { className: 'sw-card-title' }, t('settings.general')),
-                h(
-                  'div',
-                  { className: 'sw-settings-row' },
                   h(
-                    'span',
-                    { className: 'sw-settings-label', title: t('settings.cronHint') },
-                    t('settings.cron'),
-                    h('span', { className: 'sw-label-q' }, 'ⓘ'),
+                    'div',
+                    { className: 'sw-setting' },
+                    h(
+                      'div',
+                      { className: 'sw-setting-head' },
+                      h(
+                        'div',
+                        { className: 'sw-setting-title' },
+                        h('div', { className: 'sw-setting-name' }, t('settings.scanName')),
+                        h('div', { className: 'sw-setting-desc' }, t('settings.scanDesc')),
+                      ),
+                      h(
+                        'label',
+                        { className: 'sw-switch' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: autoScan,
+                          onChange: (event) => setAutoScan(event.target.checked),
+                        }),
+                        h('span', { className: 'sw-switch-track' }, h('span', { className: 'sw-switch-dot' })),
+                      ),
+                    ),
+                    autoScan
+                      ? h(
+                          'div',
+                          { className: 'sw-setting-field' },
+                          h('span', { className: 'sw-setting-key' }, t('settings.scanFreq')),
+                          h('input', {
+                            className: 'sw-input',
+                            value: cron,
+                            placeholder: '*/30 9-11,13-14 * * 1-5',
+                            'aria-label': t('settings.scanFreq'),
+                            onChange: (event) => setCron(event.target.value),
+                          }),
+                        )
+                      : null,
+                    autoScan ? h('div', { className: 'sw-setting-desc' }, t('settings.scanFreqHint')) : null,
                   ),
-                  h('input', {
-                    className: 'sw-input',
-                    value: cron,
-                    'aria-label': t('settings.cron'),
-                    onChange: (event) => setCron(event.target.value),
-                  }),
-                ),
-                h(
-                  'label',
-                  { className: 'sw-check' },
-                  h('input', { type: 'checkbox', checked: autoScan, onChange: (event) => setAutoScan(event.target.checked) }),
-                  h('span', {}, t('settings.auto')),
-                ),
-                h(
-                  'div',
-                  { className: 'sw-settings-row' },
                   h(
-                    'label',
-                    { className: 'sw-check', title: t('settings.autoQuotesHint') },
-                    h('input', {
-                      type: 'checkbox',
-                      checked: autoQuotes,
-                      onChange: (event) => setAutoQuotes(event.target.checked),
-                    }),
-                    h('span', {}, t('settings.autoQuotes')),
+                    'div',
+                    { className: 'sw-setting' },
+                    h(
+                      'div',
+                      { className: 'sw-setting-head' },
+                      h(
+                        'div',
+                        { className: 'sw-setting-title' },
+                        h('div', { className: 'sw-setting-name' }, t('settings.quotesName')),
+                        h('div', { className: 'sw-setting-desc' }, t('settings.quotesDesc')),
+                      ),
+                      h(
+                        'label',
+                        { className: 'sw-switch' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: autoQuotes,
+                          onChange: (event) => setAutoQuotes(event.target.checked),
+                        }),
+                        h('span', { className: 'sw-switch-track' }, h('span', { className: 'sw-switch-dot' })),
+                      ),
+                    ),
+                    autoQuotes
+                      ? h(
+                          'div',
+                          { className: 'sw-setting-field' },
+                          h('span', { className: 'sw-setting-key' }, t('settings.quotesEvery')),
+                          h('input', {
+                            className: 'sw-input sw-input-sm',
+                            type: 'number',
+                            min: 1,
+                            max: 120,
+                            value: autoQuoteMin,
+                            'aria-label': t('settings.quotesEvery'),
+                            onChange: (event) => setAutoQuoteMin(Number(event.target.value) || 1),
+                          }),
+                          h('span', { className: 'sw-hint' }, t('task.minutes')),
+                        )
+                      : null,
                   ),
-                  h('input', {
-                    className: 'sw-input sw-input-sm',
-                    type: 'number',
-                    min: 1,
-                    max: 120,
-                    value: autoQuoteMin,
-                    'aria-label': t('settings.autoQuoteMin'),
-                    title: t('settings.autoQuotesHint'),
-                    onChange: (event) => setAutoQuoteMin(Number(event.target.value) || 1),
-                  }),
-                  h('span', { className: 'sw-hint' }, t('task.minutes')),
-                ),
-                h(
-                  'label',
-                  { className: 'sw-check' },
-                  h('input', { type: 'checkbox', checked: newsEnabled, onChange: (event) => setNewsEnabled(event.target.checked) }),
-                  h('span', {}, t('settings.news')),
-                ),
+                  h(
+                    'div',
+                    { className: 'sw-setting' },
+                    h(
+                      'div',
+                      { className: 'sw-setting-head' },
+                      h(
+                        'div',
+                        { className: 'sw-setting-title' },
+                        h('div', { className: 'sw-setting-name' }, t('settings.newsName')),
+                        h('div', { className: 'sw-setting-desc' }, t('settings.newsDesc')),
+                      ),
+                      h(
+                        'label',
+                        { className: 'sw-switch' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: newsEnabled,
+                          onChange: (event) => setNewsEnabled(event.target.checked),
+                        }),
+                        h('span', { className: 'sw-switch-track' }, h('span', { className: 'sw-switch-dot' })),
+                      ),
+                    ),
+                  ),
                 h(
                   'div',
                   { className: 'sw-import-foot' },
