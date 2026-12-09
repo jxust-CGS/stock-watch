@@ -2647,7 +2647,6 @@ export function apply(ctx) {
     }
     if (patch.news && typeof patch.news === 'object') {
       const next = { ...state.settings.news }
-      if (typeof patch.news.onScan === 'boolean') next.onScan = patch.news.onScan
       if (typeof patch.news.onSchedule === 'boolean') next.onSchedule = patch.news.onSchedule
       if (typeof patch.news.onPreMarket === 'boolean') next.onPreMarket = patch.news.onPreMarket
       if (patch.news.scheduleScope === 'hold' || patch.news.scheduleScope === 'watch' || patch.news.scheduleScope === 'all') {
@@ -2659,10 +2658,9 @@ export function apply(ctx) {
       state.settings.news = next
     }
     if (typeof patch.newsEnabled === 'boolean') {
-      // Legacy single switch: propagate to the three independent tabs.
+      // Legacy single switch: propagate to the scheduled and pre-market switches.
       state.settings.news = {
         ...state.settings.news,
-        onScan: patch.newsEnabled,
         onSchedule: patch.newsEnabled,
         onPreMarket: patch.newsEnabled,
       }
@@ -3372,7 +3370,7 @@ export function apply(ctx) {
         const body = await readBody(request).catch(() => null)
         const result = await scanAll('manual', {
           force: body?.force === true,
-          news: state.settings.news?.onScan !== false,
+          news: true,
           newsScope: 'all',
         })
         if (!result.ok) {
@@ -4368,7 +4366,7 @@ export function apply(ctx) {
         if (action === 'scan') {
           const result = await scanAll('tool', {
             force: args.force === true,
-            news: state.settings.news?.onScan !== false,
+            news: true,
             newsScope: 'all',
           })
           if (!result.ok) return { ok: false, error: result.error }

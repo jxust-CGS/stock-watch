@@ -866,13 +866,11 @@ window.__ModuleLoader__.load({
       'settings.quotesDesc': '交易时段按间隔批量更新价格与涨跌幅，不重新计算建议和预测。',
       'settings.quotesEvery': '刷新间隔',
       'settings.newsTitle': '资讯抓取',
-      'settings.newsDesc': '拉取个股最近资讯，供详情页、资讯规则、AI 分析与报告使用；三个场景各自开关。',
-      'settings.newsOnScan': '手动扫描时抓取',
+      'settings.newsDesc': '拉取个股最近资讯，供详情页、资讯规则、AI 分析与报告使用。',
       'settings.newsOnSchedule': '定时刷新',
       'settings.newsScheduleHint': '与全量扫描同频',
-      'settings.newsScheduleScope': '定时刷新范围',
       'settings.newsOnPreMarket': '盘前刷新',
-      'settings.newsPreMarketScope': '盘前刷新范围',
+      'settings.newsManualAlways': '手动扫描、刷新股价/资讯与详情页打开时始终抓取资讯。',
       'settings.newsScope.all': '全部标的',
       'settings.newsScope.hold': '仅持有',
       'settings.newsScope.watch': '仅自选',
@@ -1789,13 +1787,11 @@ window.__ModuleLoader__.load({
       'settings.watchScan': 'Watchlist every',
       'settings.scanSplitHint': 'Holdings and watchlist refresh on their own intervals inside trading hours; holdings win when both are due.',
       'settings.newsTitle': 'News fetching',
-      'settings.newsDesc': 'Fetches recent news per stock for the detail page, news rules, AI analysis and reports; each trigger has its own switch.',
-      'settings.newsOnScan': 'Fetch on manual scan',
+      'settings.newsDesc': 'Fetches recent news per stock for the detail page, news rules, AI analysis and reports.',
       'settings.newsOnSchedule': 'Scheduled refresh',
       'settings.newsScheduleHint': 'same cadence as full scans',
-      'settings.newsScheduleScope': 'Scheduled refresh scope',
       'settings.newsOnPreMarket': 'Pre-market refresh',
-      'settings.newsPreMarketScope': 'Pre-market scope',
+      'settings.newsManualAlways': 'Manual scans, price/news refresh and opening a stock always fetch news.',
       'settings.newsScope.all': 'All stocks',
       'settings.newsScope.hold': 'Holdings only',
       'settings.newsScope.watch': 'Watchlist only',
@@ -2487,6 +2483,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-seg{display:inline-flex;gap:4px;padding:3px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap}
 .sw-seg-btn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;cursor:pointer}
 .sw-seg-btn[data-active='true']{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sw-seg-sm{gap:2px;padding:2px;border-radius:7px}
+.sw-seg-sm .sw-seg-btn{font-size:11px;padding:3px 9px;border-radius:5px;white-space:nowrap}
+.sw-scope-seg{margin-left:6px}
+.sw-scope-seg[data-disabled='true']{opacity:.5}
+.sw-scope-seg .sw-seg-btn:disabled{cursor:not-allowed}
+.sw-setting-note{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-tertiary);padding:0 2px}
+.sw-setting-note-inline{font-size:11px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
 .sw-sched-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sw-input-sm{width:auto;min-width:78px;flex:none}
 .sw-multi-depth-control{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -4540,7 +4543,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [autoScan, setAutoScan] = useState(settings.autoScan !== false)
           const [autoQuotes, setAutoQuotes] = useState(settings.autoQuotes !== false)
           const [autoQuoteMin, setAutoQuoteMin] = useState(Number(settings.autoQuoteMin) || 10)
-          const [newsOnScan, setNewsOnScan] = useState((settings.news || {}).onScan !== false)
           const [newsOnSchedule, setNewsOnSchedule] = useState((settings.news || {}).onSchedule !== false)
           const [newsScheduleScope, setNewsScheduleScope] = useState((settings.news || {}).scheduleScope || 'all')
           const [newsOnPreMarket, setNewsOnPreMarket] = useState((settings.news || {}).onPreMarket !== false)
@@ -4636,7 +4638,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             setAutoScan(settings.autoScan !== false)
             setAutoQuotes(settings.autoQuotes !== false)
             setAutoQuoteMin(Number(settings.autoQuoteMin) || 10)
-            setNewsOnScan(news.onScan !== false)
             setNewsOnSchedule(news.onSchedule !== false)
             setNewsScheduleScope(news.scheduleScope || 'all')
             setNewsOnPreMarket(news.onPreMarket !== false)
@@ -4670,7 +4671,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 autoQuotes,
                 autoQuoteMin,
                 news: {
-                  onScan: newsOnScan,
                   onSchedule: newsOnSchedule,
                   scheduleScope: newsScheduleScope,
                   onPreMarket: newsOnPreMarket,
@@ -4775,6 +4775,30 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             const host = channelTarget(id)
             return `${t(`push.channel.${id}`)}${channelVerified(id) ? ` · ${t('push.verified')}` : ''}${host ? ` · ${host}` : ''}`
           })
+
+          const scopeSeg = (value, disabled, onChange) =>
+            h(
+              'div',
+              { className: 'sw-seg sw-seg-sm sw-scope-seg', 'data-disabled': disabled ? 'true' : 'false' },
+              ...[
+                ['all', 'settings.newsScope.all'],
+                ['hold', 'settings.newsScope.hold'],
+                ['watch', 'settings.newsScope.watch'],
+              ].map(([id, label]) =>
+                h(
+                  'button',
+                  {
+                    key: id,
+                    className: 'sw-seg-btn',
+                    type: 'button',
+                    'data-active': value === id ? 'true' : 'false',
+                    disabled,
+                    onClick: () => onChange(id),
+                  },
+                  t(label),
+                ),
+              ),
+            )
 
           return h(
             'div',
@@ -4908,44 +4932,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('div', { className: 'sw-setting-desc' }, t('settings.newsDesc')),
                     ),
                     h(
-                      'label',
-                      { className: 'sw-setting-field sw-setting-check' },
-                      h('input', {
-                        type: 'checkbox',
-                        checked: newsOnScan,
-                        onChange: (event) => setNewsOnScan(event.target.checked),
-                      }),
-                      h('span', { className: 'sw-setting-key' }, t('settings.newsOnScan')),
-                    ),
-                    h(
-                      'div',
-                      { className: 'sw-setting-field' },
-                      h(
-                        'label',
-                        { className: 'sw-setting-check' },
-                        h('input', {
-                          type: 'checkbox',
-                          checked: newsOnSchedule,
-                          onChange: (event) => setNewsOnSchedule(event.target.checked),
-                        }),
-                        h('span', { className: 'sw-setting-key' }, t('settings.newsOnSchedule')),
-                      ),
-                      h('span', { className: 'sw-hint' }, t('settings.newsScheduleHint')),
-                      h(
-                        'select',
-                        {
-                          className: 'sw-select sw-input-sm',
-                          value: newsScheduleScope,
-                          disabled: !newsOnSchedule,
-                          'aria-label': t('settings.newsScheduleScope'),
-                          onChange: (event) => setNewsScheduleScope(event.target.value),
-                        },
-                        h('option', { value: 'all' }, t('settings.newsScope.all')),
-                        h('option', { value: 'hold' }, t('settings.newsScope.hold')),
-                        h('option', { value: 'watch' }, t('settings.newsScope.watch')),
-                      ),
-                    ),
-                    h(
                       'div',
                       { className: 'sw-setting-field' },
                       h(
@@ -4967,20 +4953,25 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                         'aria-label': t('settings.preMarketAt'),
                         onChange: (event) => setPreMarketAt(event.target.value || '09:15'),
                       }),
-                      h(
-                        'select',
-                        {
-                          className: 'sw-select sw-input-sm',
-                          value: newsPreMarketScope,
-                          disabled: !newsOnPreMarket,
-                          'aria-label': t('settings.newsPreMarketScope'),
-                          onChange: (event) => setNewsPreMarketScope(event.target.value),
-                        },
-                        h('option', { value: 'all' }, t('settings.newsScope.all')),
-                        h('option', { value: 'hold' }, t('settings.newsScope.hold')),
-                        h('option', { value: 'watch' }, t('settings.newsScope.watch')),
-                      ),
+                      scopeSeg(newsPreMarketScope, !newsOnPreMarket, setNewsPreMarketScope),
                     ),
+                    h(
+                      'div',
+                      { className: 'sw-setting-field' },
+                      h(
+                        'label',
+                        { className: 'sw-setting-check' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: newsOnSchedule,
+                          onChange: (event) => setNewsOnSchedule(event.target.checked),
+                        }),
+                        h('span', { className: 'sw-setting-key' }, t('settings.newsOnSchedule')),
+                      ),
+                      h('span', { className: 'sw-setting-note-inline' }, t('settings.newsScheduleHint')),
+                      scopeSeg(newsScheduleScope, !newsOnSchedule, setNewsScheduleScope),
+                    ),
+                    h('div', { className: 'sw-setting-note' }, t('settings.newsManualAlways')),
                   ),
                 h(
                   'div',
