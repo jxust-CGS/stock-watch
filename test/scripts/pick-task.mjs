@@ -12,6 +12,15 @@ const fake = {
 }
 
 const engine = createTaskEngine(fake)
+// 真实插件里 pick-screen / pick-track 由 index.js 注册；这里补一个最小类型，
+// 否则 normalizeTask() 认不出类型会回退成 stock-analysis（只是内置默认类型）。
+engine.registerType({
+  id: 'pick-screen',
+  label: '盘后选股',
+  description: '按启用的选股规则跑一批',
+  params: [],
+  run: async () => ({}),
+})
 const task = engine.normalizeTask({
   id: 'task-pick-screen',
   name: '盘后选股',
@@ -26,7 +35,14 @@ console.log('type kept  :', task.type)
 console.log('schedule   :', engine.describeTask(task))
 console.log('next       :', engine.nextRunAt(task) ? new Date(engine.nextRunAt(task)).toISOString() : 'none')
 
-const at = (hhmm, isoDay) => new Date(`${isoDay}T${hhmm}:00+08:00`)
+// 调度语义是「本机墙钟时间」（lib/schedule.js 用 getHours/getMinutes/getDay），
+// 所以这里必须用本地时间构造。写死 +08:00 会让 15:10 在 UTC 的 CI 上变成
+// 07:10Z，三个正例全部落空（历史 CI 失败即此因）。
+const at = (hhmm, isoDay) => {
+  const [year, month, day] = isoDay.split('-').map(Number)
+  const [hour, minute] = hhmm.split(':').map(Number)
+  return new Date(year, month - 1, day, hour, minute, 0, 0)
+}
 const cases = [
   ['2026-12-02', '15:09', false],
   ['2026-12-02', '15:10', true],
@@ -35,6 +51,12 @@ const cases = [
   ['2026-12-02', '17:31', false],
   ['2026-12-05', '15:10', false], // 周六
 ]
+
+if (task.type !== 'pick-screen') {
+  console.log(`FAIL task.type expect=pick-screen got=${task.type}`)
+  process.exit(1)
+}
+console.log(`PASS task.type = ${task.type}`)
 
 const schedule = task.schedule
 let ok = 0
