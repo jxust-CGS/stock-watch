@@ -3691,7 +3691,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
         function DetailLayoutButton(props) {
           return h(
             'div',
-            { className: 'sw-card sw-card-wide' },
+            { className: 'sw-card' },
             h(
               'div',
               { className: 'sw-card-title-row' },
