@@ -7707,6 +7707,20 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 ? h(
                     'div',
                     { className: 'sw-multi-box' },
+                    h('div', { className: 'sw-settings-row' },
+                      lbl(t('task.multiRoles'), t('task.multiRolesHint')),
+                      h('div', { className: 'sw-checks' },
+                        ...(props.multiRoles || []).map((role) => h('label', { className: 'sw-check', key: role.id, title: role.description },
+                          h('input', {
+                            type: 'checkbox',
+                            checked: (pipeline.analyze.multi.roles || []).includes(role.id),
+                            onChange: (event) => {
+                              const list = (pipeline.analyze.multi.roles || []).slice()
+                              const next = event.target.checked ? [...list, role.id] : list.filter((id) => id !== role.id)
+                              patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, roles: next } })
+                            },
+                          }), role.label))),
+                    ),
                     h('div', { className: 'sw-settings-row sw-multi-depth' },
                       lbl(t('task.multiPreset'), t('task.multiPresetHint')),
                       h('div', { className: 'sw-multi-depth-control' },
@@ -7728,20 +7742,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           h('span', { className: 'sw-muted' }, t('task.seconds')),
                         ),
                       ),
-                    ),
-                    h('div', { className: 'sw-settings-row' },
-                      lbl(t('task.multiRoles'), t('task.multiRolesHint')),
-                      h('div', { className: 'sw-checks' },
-                        ...(props.multiRoles || []).map((role) => h('label', { className: 'sw-check', key: role.id, title: role.description },
-                          h('input', {
-                            type: 'checkbox',
-                            checked: (pipeline.analyze.multi.roles || []).includes(role.id),
-                            onChange: (event) => {
-                              const list = (pipeline.analyze.multi.roles || []).slice()
-                              const next = event.target.checked ? [...list, role.id] : list.filter((id) => id !== role.id)
-                              patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, roles: next } })
-                            },
-                          }), role.label))),
                     ),
                     h('div', { className: 'sw-hint' }, t('task.multiHint')),
                   )
