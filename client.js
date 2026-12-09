@@ -5130,6 +5130,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     )
                   : null,
               ),
+              h(DetailLayoutButton, { onOpen: () => setLayoutOpen(true) }),
               h(
                 'div',
                 { className: 'sw-card' },
@@ -5143,7 +5144,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   props.vision && props.vision.available ? t('settings.visionOk') : t('settings.visionMissing'),
                 ),
               ),
-              h(DetailLayoutButton, { onOpen: () => setLayoutOpen(true) }),
               layoutOpen
                 ? h(DetailLayoutModal, {
                     order: props.detailOrder,
