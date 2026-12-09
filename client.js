@@ -2500,10 +2500,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-tabs-wrap{flex-wrap:wrap}
 .sw-dot{display:inline-block;width:6px;height:6px;border-radius:4px;background:var(--dsw-alias-state-success-primary);margin-left:6px;vertical-align:middle}
 .sw-select{appearance:none;padding-right:24px}
-.sw-settings-flow{columns:2;column-gap:14px;column-fill:balance}
-.sw-settings-flow>.sw-settings-col{display:contents}
-.sw-settings-flow .sw-card{break-inside:avoid;margin:0 0 14px}
-@media (max-width:900px){.sw-settings-flow{columns:1}}
+.sw-settings-flow{display:flex;align-items:flex-start;gap:14px}
+.sw-settings-col{display:flex;flex-direction:column;gap:14px;flex:1 1 0;min-width:0}
+.sw-settings-flow .sw-card{margin:0}
+@media (max-width:900px){.sw-settings-flow{flex-direction:column}}
 .sw-bell{position:relative;display:inline-flex;align-items:center;justify-content:center}
 .sw-bell .sw-badge{position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;border-radius:8px;background:var(--sw-up);color:#fff;font-size:10px;line-height:14px;text-align:center;padding:0 3px;font-variant-numeric:tabular-nums}
 .sw-alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1);padding:8px 10px;font-size:12px;margin-bottom:6px}
@@ -3760,7 +3760,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
         function DetailLayoutButton(props) {
           return h(
             'div',
-            { className: 'sw-card' },
+            { className: `sw-card${props.className ? ` ${props.className}` : ''}` },
             h(
               'div',
               { className: 'sw-card-title-row' },
@@ -4820,7 +4820,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 { className: 'sw-settings-col' },
                 h(
                   'div',
-                  { className: 'sw-card' },
+                  { className: 'sw-card sw-card-general' },
                   h('div', { className: 'sw-card-title' }, t('settings.general')),
                   h(
                     'div',
@@ -4984,13 +4984,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       : null,
                 ),
               ),
-              ),
-              h(
-                'div',
-                { className: 'sw-settings-col' },
                 h(
                   'div',
-                  { className: 'sw-card' },
+                  { className: 'sw-card sw-card-sources' },
                   h('div', { className: 'sw-card-title', title: t('sources.hint') }, t('sources.title'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
                 h(SourcesPanel, {
                   sources: props.sources,
@@ -4998,9 +4994,27 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   onTest: props.onTest,
                 }),
               ),
+              h(DetailLayoutButton, { className: 'sw-card-layout', onOpen: () => setLayoutOpen(true) }),
               h(
                 'div',
-                { className: 'sw-card' },
+                { className: 'sw-card sw-card-vision' },
+                h('div', { className: 'sw-card-title', title: t('settings.visionHint') }, t('settings.vision'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
+                h(
+                  'span',
+                  {
+                    className: 'sw-hint',
+                    style: props.vision && props.vision.available ? undefined : { color: 'var(--dsw-alias-state-warn-primary)' },
+                  },
+                  props.vision && props.vision.available ? t('settings.visionOk') : t('settings.visionMissing'),
+                ),
+              ),
+              ),
+              h(
+                'div',
+                { className: 'sw-settings-col' },
+              h(
+                'div',
+                { className: 'sw-card sw-card-push' },
                 h('div', { className: 'sw-card-title' }, t('push.title')),
                 h(
                   'label',
@@ -5130,33 +5144,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     )
                   : null,
               ),
-              h(DetailLayoutButton, { onOpen: () => setLayoutOpen(true) }),
               h(
                 'div',
-                { className: 'sw-card' },
-                h('div', { className: 'sw-card-title', title: t('settings.visionHint') }, t('settings.vision'), h('span', { className: 'sw-label-q' }, 'ⓘ')),
-                h(
-                  'span',
-                  {
-                    className: 'sw-hint',
-                    style: props.vision && props.vision.available ? undefined : { color: 'var(--dsw-alias-state-warn-primary)' },
-                  },
-                  props.vision && props.vision.available ? t('settings.visionOk') : t('settings.visionMissing'),
-                ),
-              ),
-              layoutOpen
-                ? h(DetailLayoutModal, {
-                    order: props.detailOrder,
-                    hidden: props.detailHidden,
-                    onChange: props.onDetailOrder,
-                    onHidden: props.onHiddenOrder,
-                    onClose: () => setLayoutOpen(false),
-                  })
-                : null,
-              ),
-              h(
-                'div',
-                { className: 'sw-card' },
+                { className: 'sw-card sw-card-backup' },
                 h(
                   'div',
                   { className: 'sw-card-title-row' },
@@ -5198,6 +5188,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   ? h('div', { className: 'sw-hint', style: { marginTop: 6 } }, backupMsg)
                   : null,
               ),
+              ),
+              layoutOpen
+                ? h(DetailLayoutModal, {
+                    order: props.detailOrder,
+                    hidden: props.detailHidden,
+                    onChange: props.onDetailOrder,
+                    onHidden: props.onHiddenOrder,
+                    onClose: () => setLayoutOpen(false),
+                  })
+                : null,
             ),
             )
         }
