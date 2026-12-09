@@ -63,6 +63,7 @@ import {
 import { buildProposal } from './lib/audit.js'
 import { promptVersion } from './lib/versioning.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
+import { boardMarketClosed, boardSessionStart } from './lib/marketwindow.js'
 import { cronMatches, minuteKey, parseCron } from './lib/cron.js'
 import { createSaver, dataDir, loadState, loadStateFailure, normalizeState } from './lib/store.js'
 import { backupsDir, createBackup, listBackups, restoreBackup } from './lib/store.js'
@@ -664,17 +665,19 @@ export function apply(ctx) {
     if (!market) return previous
     const boards = Array.isArray(market.topBoards) ? market.topBoards : []
     const prev = previous && Array.isArray(previous.topBoards) ? previous.topBoards : []
+    const closed = boardMarketClosed()
     if (boards.length === 0 && prev.length > 0) {
+      const at = (previous && previous.topBoardsAt) || (previous && previous.updatedAt) || 0
       return {
         ...market,
         topBoards: prev,
-        topBoardsStale: true,
-        topBoardsAt: (previous && previous.topBoardsAt) || (previous && previous.updatedAt) || Date.now(),
+        topBoardsStale: closed || !at || at < boardSessionStart(),
+        topBoardsAt: at || Date.now(),
       }
     }
     return {
       ...market,
-      topBoardsStale: false,
+      topBoardsStale: boards.length ? closed : false,
       topBoardsAt: boards.length ? Date.now() : (previous && previous.topBoardsAt) || null,
     }
   }
