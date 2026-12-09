@@ -4062,6 +4062,25 @@ export function apply(ctx) {
       const now = new Date()
       const open = inQuoteWindow(now)
       const settings = state.settings
+      if (settings.preMarketScan && isCnTradingDay(now)) {
+        const key = dayKey(now)
+        if (state.preMarketDone !== key) {
+          const match = /^(\d{1,2}):(\d{2})$/.exec(String(settings.preMarketAt || '09:15'))
+          const target = match ? Number(match[1]) * 60 + Number(match[2]) : 555
+          const minutes = now.getHours() * 60 + now.getMinutes()
+          if (minutes >= target && minutes < 570) {
+            state.preMarketDone = key
+            persist()
+            scanAll('premarket')
+            return
+          }
+          if (minutes >= 570) {
+            // The plugin started after the open; skip today's pre-market pass instead of scanning now.
+            state.preMarketDone = key
+            persist()
+          }
+        }
+      }
       if (settings.autoScan) {
         const held = heldStockCodes()
         const holdCodes = state.stocks.filter((stock) => held.has(stock.code)).map((stock) => stock.code)
@@ -4081,24 +4100,6 @@ export function apply(ctx) {
         const newsMin = Math.min(720, Math.max(10, Number(settings.newsEveryMin) || 120))
         if (Date.now() - (state.lastNewsAt || 0) >= newsMin * 60_000) {
           refreshNews()
-          return
-        }
-      }
-      if (settings.preMarketScan && isCnTradingDay(now)) {
-        const key = dayKey(now)
-        if (state.preMarketDone !== key) {
-          const match = /^(\d{1,2}):(\d{2})$/.exec(String(settings.preMarketAt || '09:15'))
-          const target = match ? Number(match[1]) * 60 + Number(match[2]) : 555
-          const minutes = now.getHours() * 60 + now.getMinutes()
-          if (minutes >= target && minutes < 570) {
-            state.preMarketDone = key
-            persist()
-            scanAll('premarket')
-          } else if (minutes >= 570) {
-            // The plugin started after the open; skip today's pre-market pass instead of scanning now.
-            state.preMarketDone = key
-            persist()
-          }
         }
       }
     }
