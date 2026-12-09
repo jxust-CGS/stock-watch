@@ -7652,7 +7652,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 { className: 'sw-settings-row' },
                 lbl(t('task.analyze'), t('task.analyzeHint')),
                 seg(
-                  ['rule', 'agent', 'both'],
+                  ['rule', 'agent', 'both', 'multi'],
                   mode,
                   (next) => patchPipeline('analyze', { mode: next }),
                   (item) => t(`task.analyzeMode.${item}`),
