@@ -870,8 +870,9 @@ window.__ModuleLoader__.load({
       'layout.up': '上移',
       'layout.down': '下移',
       'layout.edit': '编辑布局',
-      'layout.modalHint': '拖动调整顺序，点 × 收进待选区，待选区里点 ＋ 加回；标「半宽」的模块会两两并排显示。',
+      'layout.modalHint': '在上方预览里直接拖动卡片即可调整顺序；点 × 收进待选区，待选区里点 ＋ 加回。标「半宽」的模块两两并排显示。',
       'layout.preview': '布局预览',
+      'layout.previewHint': '拖动卡片调整顺序',
       'layout.shown': '已显示',
       'layout.hidden': '待选区',
       'layout.half': '半宽',
@@ -1773,8 +1774,9 @@ window.__ModuleLoader__.load({
       'layout.up': 'Move up',
       'layout.down': 'Move down',
       'layout.edit': 'Edit layout',
-      'layout.modalHint': 'Drag to reorder, click × to send a block to the unused tray, click ＋ to bring it back. Blocks marked "half" sit two per row.',
+      'layout.modalHint': 'Drag the cards in the preview above to reorder; click × to send a block to the unused tray, click ＋ to bring it back. Blocks marked "half" sit two per row.',
       'layout.preview': 'Layout preview',
+      'layout.previewHint': 'Drag a card to reorder',
       'layout.shown': 'Shown',
       'layout.hidden': 'Unused',
       'layout.half': 'Half',
@@ -2528,8 +2530,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-layout-zone{margin-top:14px}
 .sw-layout-zone-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:6px}
 .sw-layout-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 4px}
-.sw-layout-preview-cell{border:1px dashed var(--dsw-alias-border-l1);border-radius:6px;padding:8px;font-size:11px;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-bg-layer-1);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-layout-preview-cell{display:flex;flex-direction:column;gap:2px;align-items:flex-start;border:1px dashed var(--dsw-alias-border-l1);border-radius:6px;padding:7px 8px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;cursor:grab}
+.sw-layout-preview-cell:hover{border-color:var(--dsw-alias-brand-primary)}
+.sw-layout-preview-cell[data-dragging='true']{opacity:.5;border-style:solid}
 .sw-layout-preview-cell[data-half='false']{grid-column:1 / -1}
+.sw-layout-preview-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-layout-preview-sample{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--dsw-alias-label-tertiary)}
 .sw-layout-empty{font-size:11px;color:var(--dsw-alias-label-tertiary);padding:8px;border:1px dashed var(--dsw-alias-border-l1);border-radius:8px;text-align:center}
 .sw-card-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:8px}
 .sw-card-title-row{display:flex;align-items:center;gap:8px}
@@ -3730,6 +3736,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             else if (!hidden.includes(drag.id)) remove(drag.id)
             setDrag(null)
           }
+          const moveTo = (id, index) => {
+            const next = visible.filter((item) => item !== id)
+            const at = Math.min(Math.max(index, 0), next.length)
+            next.splice(at, 0, id)
+            commit(next, hidden)
+          }
           const sample = (id) => h('span', { className: 'sw-layout-sample', title: DETAIL_SAMPLES[id] }, DETAIL_SAMPLES[id])
           const badge = (id) =>
             h(
@@ -3846,8 +3858,37 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 h(
                   'div',
                   { className: 'sw-layout-preview' },
-                  ...visible.map((id) =>
-                    h('div', { key: id, className: 'sw-layout-preview-cell', 'data-half': DETAIL_CARD_BLOCKS.includes(id) ? 'true' : 'false' }, t(DETAIL_BLOCK_KEYS[id])),
+                  ...visible.map((id, index) =>
+                    h(
+                      'div',
+                      {
+                        key: id,
+                        className: 'sw-layout-preview-cell',
+                        'data-half': DETAIL_CARD_BLOCKS.includes(id) ? 'true' : 'false',
+                        'data-dragging': drag && drag.id === id && drag.zone === 'preview' ? 'true' : 'false',
+                        draggable: true,
+                        title: t('layout.previewHint'),
+                        onDragStart: (event) => {
+                          setDrag({ id, zone: 'preview' })
+                          event.dataTransfer.effectAllowed = 'move'
+                          event.dataTransfer.setData('text/plain', id)
+                        },
+                        onDragOver: (event) => {
+                          event.preventDefault()
+                          event.dataTransfer.dropEffect = 'move'
+                        },
+                        onDrop: (event) => {
+                          event.preventDefault()
+                          if (drag) {
+                            moveTo(drag.id, index)
+                            setDrag(null)
+                          }
+                        },
+                        onDragEnd: () => setDrag(null),
+                      },
+                      h('span', { className: 'sw-layout-preview-name' }, t(DETAIL_BLOCK_KEYS[id])),
+                      h('span', { className: 'sw-layout-preview-sample' }, DETAIL_SAMPLES[id]),
+                    ),
                   ),
                 ),
                 h('div', { className: 'sw-layout-zone' }, h('div', { className: 'sw-layout-zone-title' }, `${t('layout.shown')} (${visible.length})`), shownList),
