@@ -2542,6 +2542,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-quick .sw-suggest{left:0;right:0}
 .sw-hint{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.45}
 .sw-label-q{margin-left:3px;font-size:10px;color:var(--dsw-alias-label-secondary);opacity:.65}
+.sw-title-info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);font-size:10px;line-height:1;cursor:help;opacity:.75}
+.sw-title-info:hover,.sw-title-info:focus-visible{opacity:1;color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l1);outline:none}
 .sw-auto-tag{margin-left:4px;padding:0 4px;border-radius:4px;font-size:10px;line-height:14px;color:var(--dsw-alias-brand-primary);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent)}
 .sw-deps-hint{margin:-4px 0 2px}
 .sw-settings-label[title]{cursor:help}
@@ -4806,10 +4808,23 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             h(
               'div',
               { className: 'sw-import-head' },
-              h('span', { style: { fontSize: 15, fontWeight: 600 } }, t('settings.title')),
-              h('span', { className: 'sw-hint', style: { marginLeft: 'auto' } }, t('settings.subtitle')),
+              h(
+                'span',
+                { style: { fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 } },
+                t('settings.title'),
+                h(
+                  'span',
+                  {
+                    className: 'sw-title-info',
+                    title: t('settings.subtitle'),
+                    'aria-label': t('settings.subtitle'),
+                    tabIndex: 0,
+                  },
+                  '!',
+                ),
+              ),
               props.onClose
-                  ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: props.onClose }, '✕')
+                  ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', style: { marginLeft: 'auto' }, onClick: props.onClose }, '✕')
                   : null,
             ),
             h(
