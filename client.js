@@ -6870,7 +6870,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       !ledger
         ? h('div', { className: 'sw-empty' }, t('quality.ledgerEmpty'))
         : h(
-            Fragment,
+            React.Fragment,
             null,
             h('div', { className: 'sw-sub-title' }, t('quality.byMonth')),
             h('div', { className: 'sw-table' },
@@ -6923,7 +6923,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       !usage
         ? h('div', { className: 'sw-empty' }, t('quality.costEmpty'))
         : h(
-            Fragment,
+            React.Fragment,
             null,
             h('div', { className: 'sw-stat-grid' },
               h('div', { className: 'sw-stat-card' }, h('div', { className: 'sw-stat-label' }, t('quality.monthCalls')),
