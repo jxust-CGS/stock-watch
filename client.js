@@ -873,7 +873,6 @@ window.__ModuleLoader__.load({
       'layout.modalHint': '在上方预览里直接拖动卡片即可调整顺序；点 × 收进待选区，待选区里点 ＋ 加回。标「半宽」的模块两两并排显示。',
       'layout.preview': '布局预览',
       'layout.previewHint': '拖动卡片调整顺序',
-      'layout.shown': '已显示',
       'layout.hidden': '待选区',
       'layout.half': '半宽',
       'layout.full': '整宽',
@@ -1777,7 +1776,6 @@ window.__ModuleLoader__.load({
       'layout.modalHint': 'Drag the cards in the preview above to reorder; click × to send a block to the unused tray, click ＋ to bring it back. Blocks marked "half" sit two per row.',
       'layout.preview': 'Layout preview',
       'layout.previewHint': 'Drag a card to reorder',
-      'layout.shown': 'Shown',
       'layout.hidden': 'Unused',
       'layout.half': 'Half',
       'layout.full': 'Full',
@@ -2530,12 +2528,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-layout-zone{margin-top:14px}
 .sw-layout-zone-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:6px}
 .sw-layout-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 4px}
-.sw-layout-preview-cell{display:flex;flex-direction:column;gap:2px;align-items:flex-start;border:1px dashed var(--dsw-alias-border-l1);border-radius:6px;padding:7px 8px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;cursor:grab}
+.sw-layout-preview-cell{display:flex;align-items:center;gap:6px;border:1px dashed var(--dsw-alias-border-l1);border-radius:6px;padding:7px 8px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;cursor:grab}
 .sw-layout-preview-cell:hover{border-color:var(--dsw-alias-brand-primary)}
 .sw-layout-preview-cell[data-dragging='true']{opacity:.5;border-style:solid}
 .sw-layout-preview-cell[data-half='false']{grid-column:1 / -1}
+.sw-layout-preview-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sw-layout-preview-head{display:flex;align-items:center;gap:6px;min-width:0}
 .sw-layout-preview-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-layout-preview-sample{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--dsw-alias-label-tertiary)}
+.sw-layout-preview-del{flex:0 0 auto;min-width:22px;opacity:.55}
+.sw-layout-preview-cell:hover .sw-layout-preview-del{opacity:1}
 .sw-layout-empty{font-size:11px;color:var(--dsw-alias-label-tertiary);padding:8px;border:1px dashed var(--dsw-alias-border-l1);border-radius:8px;text-align:center}
 .sw-card-title{font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary);margin-bottom:8px}
 .sw-card-title-row{display:flex;align-items:center;gap:8px}
@@ -3713,13 +3715,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             props.onChange(nextVisible)
             props.onHidden(nextHidden)
           }
-          const moveWithin = (from, to) => {
-            if (from === to || from < 0 || to < 0 || from >= visible.length || to >= visible.length) return
-            const next = visible.slice()
-            const [item] = next.splice(from, 1)
-            next.splice(to, 0, item)
-            props.onChange(next)
-          }
           const remove = (id) => {
             if (visible.length <= 1) return
             commit(visible.filter((item) => item !== id), [...hidden.filter((item) => item !== id), id])
@@ -3729,12 +3724,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             const at = typeof index === 'number' ? Math.min(Math.max(index, 0), next.length) : next.length
             next.splice(at, 0, id)
             commit(next, hidden.filter((item) => item !== id))
-          }
-          const dropAt = (zone, index) => {
-            if (!drag) return
-            if (zone === 'shown') restore(drag.id, index)
-            else if (!hidden.includes(drag.id)) remove(drag.id)
-            setDrag(null)
           }
           const moveTo = (id, index) => {
             const next = visible.filter((item) => item !== id)
@@ -3750,64 +3739,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               DETAIL_CARD_BLOCKS.includes(id) ? t('layout.half') : t('layout.full'),
             )
 
-          const shownList = h(
-            'div',
-            {
-              className: 'sw-layout-list',
-              onDragOver: (event) => event.preventDefault(),
-              onDrop: (event) => {
-                event.preventDefault()
-                dropAt('shown', visible.length)
-              },
-            },
-            ...visible.map((id, index) =>
-              h(
-                'div',
-                {
-                  key: id,
-                  className: 'sw-layout-item',
-                  draggable: true,
-                  'data-dragging': drag && drag.id === id ? 'true' : 'false',
-                  onDragStart: (event) => {
-                    setDrag({ id, zone: 'shown' })
-                    event.dataTransfer.effectAllowed = 'move'
-                    event.dataTransfer.setData('text/plain', id)
-                  },
-                  onDragOver: (event) => {
-                    event.preventDefault()
-                    event.dataTransfer.dropEffect = 'move'
-                  },
-                  onDrop: (event) => {
-                    event.preventDefault()
-                    dropAt('shown', index)
-                  },
-                  onDragEnd: () => setDrag(null),
-                },
-                h('span', { className: 'sw-layout-handle', 'aria-hidden': 'true' }, '⠿'),
-                h('span', { className: 'sw-layout-name' }, t(DETAIL_BLOCK_KEYS[id])),
-                badge(id),
-                sample(id),
-                h(
-                  'span',
-                  { className: 'sw-layout-actions' },
-                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === 0, title: t('layout.up'), onClick: () => moveWithin(index, index - 1) }, '↑'),
-                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', disabled: index === visible.length - 1, title: t('layout.down'), onClick: () => moveWithin(index, index + 1) }, '↓'),
-                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-ghost', type: 'button', title: t('layout.remove'), disabled: visible.length <= 1, onClick: () => remove(id) }, '×'),
-                ),
-              ),
-            ),
-          )
-
           const hiddenList = hidden.length
             ? h(
                 'div',
                 {
                   className: 'sw-layout-list',
                   onDragOver: (event) => event.preventDefault(),
-                  onDrop: (event) => {
-                    event.preventDefault()
-                    dropAt('hidden', hidden.length)
-                  },
                 },
                 ...hidden.map((id) =>
                   h(
@@ -3854,7 +3791,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 'div',
                 { className: 'sw-modal-body sw-layout-body' },
                 h('div', { className: 'sw-hint' }, t('layout.modalHint')),
-                h('div', { className: 'sw-layout-zone-title' }, t('layout.preview')),
                 h(
                   'div',
                   { className: 'sw-layout-preview' },
@@ -3877,21 +3813,42 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           event.preventDefault()
                           event.dataTransfer.dropEffect = 'move'
                         },
+                        onDragEnter: () => {
+                          if (!drag || drag.id === id) return
+                          if (drag.zone === 'hidden') restore(drag.id, index)
+                          else moveTo(drag.id, index)
+                        },
                         onDrop: (event) => {
                           event.preventDefault()
-                          if (drag) {
-                            moveTo(drag.id, index)
-                            setDrag(null)
-                          }
+                          setDrag(null)
                         },
                         onDragEnd: () => setDrag(null),
                       },
-                      h('span', { className: 'sw-layout-preview-name' }, t(DETAIL_BLOCK_KEYS[id])),
-                      h('span', { className: 'sw-layout-preview-sample' }, DETAIL_SAMPLES[id]),
+                      h(
+                        'span',
+                        { className: 'sw-layout-preview-main' },
+                        h(
+                          'span',
+                          { className: 'sw-layout-preview-head' },
+                          h('span', { className: 'sw-layout-preview-name' }, t(DETAIL_BLOCK_KEYS[id])),
+                          h('span', { className: 'sw-layout-badge', 'data-half': DETAIL_CARD_BLOCKS.includes(id) ? 'true' : 'false' }, DETAIL_CARD_BLOCKS.includes(id) ? t('layout.half') : t('layout.full')),
+                        ),
+                        h('span', { className: 'sw-layout-preview-sample' }, DETAIL_SAMPLES[id]),
+                      ),
+                      h(
+                        'button',
+                        {
+                          className: 'sw-btn sw-btn-sm sw-btn-ghost sw-layout-preview-del',
+                          type: 'button',
+                          title: t('layout.remove'),
+                          disabled: visible.length <= 1,
+                          onClick: () => remove(id),
+                        },
+                        '×',
+                      ),
                     ),
                   ),
                 ),
-                h('div', { className: 'sw-layout-zone' }, h('div', { className: 'sw-layout-zone-title' }, `${t('layout.shown')} (${visible.length})`), shownList),
                 h('div', { className: 'sw-layout-zone' }, h('div', { className: 'sw-layout-zone-title' }, `${t('layout.hidden')} (${hidden.length})`), hiddenList),
               ),
               h(
