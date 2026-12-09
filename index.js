@@ -682,6 +682,16 @@ export function apply(ctx) {
     }
   }
 
+  /** Recompute the "closed data" label without touching the fetch timestamp. */
+  function relabelBoards(previous) {
+    if (!previous || !Array.isArray(previous.topBoards) || previous.topBoards.length === 0) return previous
+    const at = previous.topBoardsAt || previous.updatedAt || 0
+    return {
+      ...previous,
+      topBoardsStale: boardMarketClosed() || !at || at < boardSessionStart(),
+    }
+  }
+
   async function refreshMarket() {
     const market = await loadMarket(sources).catch(() => null)
     const merged = withBoards(state.market, market)
@@ -2069,7 +2079,7 @@ export function apply(ctx) {
       taskRunCount: (state.taskRuns || []).length,
       taskReports: (state.taskReports || []).slice(0, 5),
       alerts: (state.alerts || []).slice(0, 50),
-      market: state.market,
+      market: relabelBoards(state.market),
       pickPresets: pickPresets(),
       pickRules: pickPresets(),
       pickMarkets: MARKETS,
