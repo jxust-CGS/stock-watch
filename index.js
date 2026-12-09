@@ -18,6 +18,7 @@ import { createIntradayType } from './lib/intraday.js'
 import { createLlmRunner } from './lib/llm.js'
 import { createLlmTaskType } from './lib/llm-task.js'
 import { createFlowType, normalizePipeline } from './lib/flow.js'
+import { DEFAULT_ROLES, ROLE_CATALOG } from './lib/multiagent.js'
 import { evaluateRuleSet, normalizeRuleSet, builtinRuleSets, ruleCatalog } from './lib/rules.js'
 import { COLLECT_BLOCKS, blockSummary, collect } from './lib/collect.js'
 import { PROMPT_BLOCKS } from './lib/deps.js'
@@ -2054,6 +2055,8 @@ export function apply(ctx) {
       }),
       outputTemplates: state.outputTemplates || [],
       ruleCatalog: ruleCatalog(),
+      multiRoles: ROLE_CATALOG.map((role) => ({ id: role.id, label: role.label, description: role.description, data: role.data })),
+      multiDefaults: { roles: DEFAULT_ROLES, budgetTokens: 6000, timeoutMs: 45000 },
       collectBlocks: COLLECT_BLOCKS,
       sectionCatalog: SECTION_CATALOG,
       promptVariables: PROMPT_VARIABLES,

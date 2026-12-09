@@ -217,6 +217,14 @@ window.__ModuleLoader__.load({
       'task.analyzeMode.rule': '仅规则',
       'task.analyzeMode.agent': '仅智能体',
       'task.analyzeMode.both': '规则 + 智能体',
+  'task.analyzeMode.multi': '多角色',
+  'task.multiRoles': '参与角色',
+  'task.multiRolesHint': '各角色并行分析后由汇总模型给出结构化结论。',
+  'task.multiBudget': '预算与超时',
+  'task.multiBudgetHint': '所有角色共享 token 预算，超时按角色截断。',
+  'task.multiHint': '规则模式不调用模型；多角色模式每次运行会调用 N+1 次模型（N 个角色 + 1 次汇总），受预算与超时约束。',
+  'task.tokens': 'tokens',
+  'task.seconds': '秒',
       'task.analyzeHint': '智能体只对已采集的数据做推理，不自行取数。',
       'task.ruleSet': '规则集',
       'task.agent': '智能体',
@@ -1082,6 +1090,14 @@ window.__ModuleLoader__.load({
       'task.analyzeMode.rule': 'Rules only',
       'task.analyzeMode.agent': 'Agent only',
       'task.analyzeMode.both': 'Rules + agent',
+  'task.analyzeMode.multi': 'Multi-role',
+  'task.multiRoles': 'Roles',
+  'task.multiRolesHint': 'Roles run in parallel, then a synthesis model returns one structured decision.',
+  'task.multiBudget': 'Budget & timeout',
+  'task.multiBudgetHint': 'All roles share the token budget; each role is cut off at the timeout.',
+  'task.multiHint': 'Rule mode is free. Multi-role mode calls the model N+1 times per run (N roles + 1 synthesis), bounded by budget and timeout.',
+  'task.tokens': 'tokens',
+  'task.seconds': 's',
       'task.analyzeHint': 'The agent only reasons over collected data; it never fetches its own.',
       'task.ruleSet': 'Rule set',
       'task.agent': 'Agent',
@@ -7137,9 +7153,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 blocks: Array.isArray(raw.collect?.blocks) && raw.collect.blocks.length ? raw.collect.blocks.slice() : COLLECT_DEFAULT.slice(),
               },
               analyze: {
-                mode: ['rule', 'agent', 'both'].includes(analyze.mode) ? analyze.mode : 'rule',
+                mode: ['rule', 'agent', 'multi', 'both'].includes(analyze.mode) ? analyze.mode : 'rule',
                 ruleSetId: analyze.ruleSetId || 'rs-intraday',
                 agentId: analyze.agentId || 'agent-trader',
+                multi: {
+                  roles: Array.isArray(analyze.multi?.roles) && analyze.multi.roles.length ? analyze.multi.roles.slice() : ['technical', 'fundamental', 'sentiment', 'risk'],
+                  budgetTokens: Number(analyze.multi?.budgetTokens) || 6000,
+                  timeoutMs: Number(analyze.multi?.timeoutMs) || 45000,
+                },
               },
               output: {
                 templateId: raw.output?.templateId || 'ot-markdown',
@@ -7627,7 +7648,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   (item) => t(`task.analyzeMode.${item}`),
                 ),
               ),
-              mode !== 'agent'
+              mode !== 'agent' && mode !== 'multi'
                 ? h(
                     'div',
                     {},
@@ -7658,7 +7679,41 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       : null,
                   )
                 : null,
-              mode !== 'rule'
+              mode === 'multi'
+                ? h(
+                    'div',
+                    { className: 'sw-multi-box' },
+                    h('div', { className: 'sw-settings-row' },
+                      lbl(t('task.multiRoles'), t('task.multiRolesHint')),
+                      h('div', { className: 'sw-checks' },
+                        ...(props.multiRoles || []).map((role) => h('label', { className: 'sw-check', key: role.id, title: role.description },
+                          h('input', {
+                            type: 'checkbox',
+                            checked: (pipeline.analyze.multi.roles || []).includes(role.id),
+                            onChange: (event) => {
+                              const list = (pipeline.analyze.multi.roles || []).slice()
+                              const next = event.target.checked ? [...list, role.id] : list.filter((id) => id !== role.id)
+                              patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, roles: next } })
+                            },
+                          }), role.label))),
+                    ),
+                    h('div', { className: 'sw-settings-row' },
+                      lbl(t('task.multiBudget'), t('task.multiBudgetHint')),
+                      h('div', { className: 'sw-inline' },
+                        h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 800, max: 60000, step: 500,
+                          value: pipeline.analyze.multi.budgetTokens,
+                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, budgetTokens: Number(event.target.value) || 6000 } }) }),
+                        h('span', { className: 'sw-muted' }, t('task.tokens')),
+                        h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 8, max: 180, step: 5,
+                          value: Math.round(pipeline.analyze.multi.timeoutMs / 1000),
+                          onChange: (event) => patchPipeline('analyze', { multi: { ...pipeline.analyze.multi, timeoutMs: (Number(event.target.value) || 45) * 1000 } }) }),
+                        h('span', { className: 'sw-muted' }, t('task.seconds')),
+                      ),
+                    ),
+                    h('div', { className: 'sw-hint' }, t('task.multiHint')),
+                  )
+                : null,
+              mode === 'agent' || mode === 'both'
                 ? h(
                     'div',
                     { className: 'sw-settings-row' },
@@ -9844,6 +9899,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                         outputTemplates: data?.outputTemplates || [],
                         collectBlocks: data?.collectBlocks || [],
                         collectDeps: data?.collectDeps || {},
+                        multiRoles: data?.multiRoles || [],
                         ruleCatalog: data?.ruleCatalog || [],
                         sectionCatalog: data?.sectionCatalog || [],
                         promptVariables: data?.promptVariables || [],
