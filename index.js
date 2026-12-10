@@ -1609,6 +1609,12 @@ export function apply(ctx) {
       market: { regime: market.regime ?? null, score: market.score ?? null },
       bench,
       members: enriched,
+      // 同池等权基准：把候选池全部标的的建仓价记下来，之后按同一口径跟踪，
+      // 用来区分「选出了好票」还是「当天整个池子都在涨」。
+      poolCodes: (result.candidates || [])
+        .filter((item) => item.code && Number(item.price) > 0)
+        .slice(0, 80)
+        .map((item) => ({ code: item.code, secid: item.secid, close: Number(item.price) })),
       poolSize: result.poolSize,
       candidateCount: result.candidateCount,
       enrichedCount: result.enrichedCount,
@@ -1629,7 +1635,7 @@ export function apply(ctx) {
         },
       ],
     }
-    batch.scorecard = pickStore.computeScorecard(batch)
+    batch.scorecard = pickStore.computeScorecard(batch, { costPct: picksSettings().costPct })
     attachPickReport(batch, templateId)
     await pickStore.saveBatch(batch).catch(() => null)
     await pickStore.prune().catch(() => {})
@@ -1676,7 +1682,11 @@ export function apply(ctx) {
       presetIds: item.presetIds || [item.presetId],
       presetNames: item.presetNames || [],
       rank: item.rank,
+      // score 保留历史语义（技术面分优先）；新增 ruleScore / techScore 供前端分列展示，避免两种刻度混在一列
       score: item.score,
+      ruleScore: Number.isFinite(item.ruleScore) ? item.ruleScore : item.score,
+      techScore: Number.isFinite(item.techScore) ? item.techScore : null,
+      band: item.band || null,
       // 筛选时的价格留档，便于核对「筛选价 → 确认价」的偏离。
       screenPrice: item.price,
       screenChangePct: item.changePct,
@@ -3785,6 +3795,7 @@ export function apply(ctx) {
         }
         if (Array.isArray(body.presetIds)) cfg.presetIds = body.presetIds.filter((id) => pickRules().some((item) => String(item.id) === String(id)))
         if (Number.isFinite(Number(body.limit))) cfg.limit = Math.max(1, Math.min(30, Number(body.limit)))
+        if (Number.isFinite(Number(body.costPct))) cfg.costPct = Math.max(0, Math.min(2, Number(body.costPct)))
         persist()
         sendJSON(response, 200, { ok: true, data: { picks: cfg } })
         return
@@ -3917,7 +3928,7 @@ export function apply(ctx) {
           } else {
             // Recompute on read: the stored scorecard is a snapshot from the
             // last tracking run and would hide new windows (e.g. `current`).
-            const scorecard = computeScorecard(batch)
+            const scorecard = computeScorecard(batch, { costPct: picksSettings().costPct })
             sendJSON(response, 200, { ok: true, data: { batch: { ...batch, scorecard }, summary: pickStore.summaryOf(batch) } })
           }
           return
@@ -3952,7 +3963,7 @@ export function apply(ctx) {
             regime: REGIME,
             enrich: ENRICH,
             windows: WINDOWS,
-            costPct: COST_PCT,
+            costPct: picksSettings().costPct,
             noiseBand: 0.3,
             trackDays: TRACK_DAYS,
             presets,

@@ -1918,3 +1918,33 @@ P2（原生 checkbox、空态与骨架屏统一、任务行五个同权重按钮
 - `GET /scoring` 实测返回 `baseScore 92 / conceptBonusMax 8 / scorecardWeights {0.45,0.25,0.15,0.15} / gradeCuts {A:75,B:60,C:45} / windows [1,3,5,10,20,30] / costPct 0.2 / noiseBand 0.3 / 8 条规则`。
 - 顺手修掉一处历史遗留：`.sw-layout-badge[data-half='true']` 引用了不存在的 `--dsw-alias-state-info-primary`，改为 `brand-primary`（否则那条边框/文字色会被丢弃）。
 - 截图：`.tmp/shot-scoring-{light,dark}.png`（980×1120 二倍图）。
+
+
+---
+
+## 61. P0 落地：入场价、成本、显著性、同池基准（v1.10.0 · 2026-12-10）
+
+按 `docs/scoring-review.md` 的 P0 清单实施（P0-5 显示层已在 §60 落地）。
+
+**P0-1 入场价改为 T+1 开盘**
+- `lib/picks.js`：`track()` 记录 bars 时同时保留 `open`（`byDate` 值由 close 改为 `{close, open}`）；首个新交易日把每只成员的 `entryOpen`/`entryOpenAt` 与批次级 `batch.entryOpenAt` 写入；结算同日时 settlement 仍用 `.close`。
+- `computeScorecard()` 新增 `entryOf()`/`entryKindOf()`：有 `entryOpen` 用开盘价（`executed`），否则退回 `entryPrice`；`statsOf()` 返回 `grossReturn`、`executed`、`executedShare`；卡级 `executedShare` 优先取 `current`（避免窗口未满时为空）。
+
+**P0-2 成本参数化**
+- `picksSettings().costPct` 默认 `COST_PCT`（0.31 = 佣金印花过户 0.11 + 滑点 0.2），`POST /picks/settings` 接受 `costPct`（0~2 夹紧）；`computeScorecard(batch, { costPct })` 全链路使用；`/picks/scoring` 返回配置值。
+- 批次卡新增提示行：`已扣成本 X% · 入场 Y% 按 T+1 开盘 · 同池等权 Z`。
+
+**P0-3 显著性**
+- `perf()` 新增 `significance(series)`：按「批」为样本单位，输出 `{n, mean, std, t, ciLow, ciHigh, verdict}`；`n < 8` 记 `insufficient`（不给结论），`|t| ≥ 2` 记 `significant`。
+- 成绩盘点表「建议」列改为两行：建议 + `n=…`/`t=…`。
+
+**P0-4 同池等权基准**
+- 建仓时把候选池前 80 只的 `{code, secid, close}` 写入 `batch.poolCodes`；`track()` 额外抓取这些代码的日线（跳过已在成员里的），按日计算等权净值 `poolNav`（建仓日 = 1，无成本）写入日点。
+- `statsOf()` 返回 `poolReturn` 与 `poolExcess`（相对中证 500）；窗口行新增 `pool` 字段。
+
+**验证**
+- `node --check` 全绿；`npm test` 82/82；`npm run verify` 8 项通过。
+- `.tmp/p0-check-scorecard.mjs`：合成批次断言 `costPct=0.31`、`executedShare=50`、`poolReturn=1.2`、`poolExcess=0.92`、`net=2.35`（`gross 2.66 − 0.31`）。
+- 插件已重载，旧批次没有 `poolCodes`/`entryOpen`，会退回收盘价口径并在 `executedShare` 里体现。
+
+**未做（说明）**：同池基准只对本次上线后生成的批次生效；`t` 值因相邻批次持仓重叠而偏乐观，故阈值取 `n ≥ 8` 才给结论。

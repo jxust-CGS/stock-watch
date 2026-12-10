@@ -445,6 +445,9 @@ window.__ModuleLoader__.load({
       'pick.empty': '还没有选股批次',
       'pick.emptyHint': '选好市场和规则后点「开始筛选」，或等盘后自动执行。',
       'pick.score': '评分',
+      'pick.sortScore': '排序分',
+      'pick.techFace': '技术面',
+      'pick.techHint': '技术面为 ±100 的绝对形态分，只作参考，不参与排序与入选',
       'pick.grade': '评级',
       'pick.excess': '超额',
       'pick.members': '入选',
@@ -1412,6 +1415,9 @@ window.__ModuleLoader__.load({
       'pick.empty': 'No batches yet',
       'pick.emptyHint': 'Pick markets and rules, then run a screen — or wait for the close.',
       'pick.score': 'Score',
+      'pick.sortScore': 'Rank score',
+      'pick.techFace': 'Tech',
+      'pick.techHint': 'Tech score is an absolute ±100 pattern score for reference only; it does not affect ranking',
       'pick.grade': 'Grade',
       'pick.excess': 'Excess',
       'pick.members': 'Picks',
@@ -2053,8 +2059,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-section-pnl-wrap .sw-section-risk{margin-left:0}
 .sw-row:hover .sw-row-remove{opacity:1}
 .sw-pill{display:inline-flex;align-items:center;justify-content:center;padding:0 7px;height:18px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
-.sw-pill-up{color:var(--sw-up);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
-.sw-pill-down{color:var(--sw-down);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-pill-up{color:var(--sw-up);background:color-mix(in srgb,currentColor 10%,transparent)}
+.sw-pill-down{color:var(--sw-down);background:color-mix(in srgb,currentColor 10%,transparent)}
 .sw-pill-warn{color:var(--sw-warn);background:color-mix(in srgb,var(--sw-warn) 16%,transparent)}
 .sw-pill-quiet{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
 .sw-up{color:var(--sw-up)}
@@ -2393,6 +2399,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-cand-meta{color:var(--dsw-alias-label-tertiary);font-size:12px}
 .sw-cand-tag{padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11px;white-space:nowrap}
 .sw-cand-score{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+.sw-cand-tech{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;padding:1px 5px;border-radius:999px;background:var(--dsw-alias-bg-layer-2)}
+.sw-pick-score-cell{display:flex;flex-direction:column;gap:1px;line-height:1.25;font-variant-numeric:tabular-nums}
+.sw-pick-score-main{font-size:12px;color:var(--dsw-alias-label-primary)}
+.sw-pick-score-sub{font-size:10px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
+.sw-pick-th2{display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.sw-pick-th2 em{font-style:normal;font-size:10px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
 .sw-cand-row{display:flex;gap:8px;font-size:12px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
 .sw-cand-label{flex:none;min-width:34px;white-space:nowrap;color:var(--dsw-alias-label-tertiary)}
 .sw-cand-reasons{flex:1;min-width:0}
@@ -2413,10 +2425,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-batch-sub{font-size:11px;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sw-miss{color:var(--dsw-alias-state-warn-primary);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 45%,transparent);border-radius:4px;padding:0 4px;font-size:10px;line-height:14px}
 .sw-badge{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid transparent;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);align-self:flex-start}
-.sw-badge[data-tone='up']{color:var(--sw-up);border-color:color-mix(in srgb,var(--sw-up) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
-.sw-badge[data-tone='down']{color:var(--sw-down);border-color:color-mix(in srgb,var(--sw-down) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
-.sw-badge[data-tone='good']{color:var(--sw-down);border-color:color-mix(in srgb,var(--sw-down) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
-.sw-badge[data-tone='bad']{color:var(--sw-up);border-color:color-mix(in srgb,var(--sw-up) 32%,transparent);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-badge[data-tone='up']{color:var(--sw-up);border-color:color-mix(in srgb,var(--sw-up) 32%,transparent);background:color-mix(in srgb,currentColor 10%,transparent)}
+.sw-badge[data-tone='down']{color:var(--sw-down);border-color:color-mix(in srgb,var(--sw-down) 32%,transparent);background:color-mix(in srgb,currentColor 10%,transparent)}
+.sw-badge[data-tone='good']{color:var(--sw-down);border-color:color-mix(in srgb,var(--sw-down) 32%,transparent);background:color-mix(in srgb,currentColor 10%,transparent)}
+.sw-badge[data-tone='bad']{color:var(--sw-up);border-color:color-mix(in srgb,var(--sw-up) 32%,transparent);background:color-mix(in srgb,currentColor 10%,transparent)}
 .sw-rule-ver{flex:none;font-style:normal;font-size:10px;line-height:14px;padding:0 4px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary)}
 .sw-rule-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--dsw-alias-label-tertiary);padding:0 2px 2px}
 .sw-rule-list-head .sw-btn{flex:none}
@@ -2464,7 +2476,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-metric em{font-style:normal;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-metric b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
 .sw-pick-table{display:flex;flex-direction:column;gap:2px;font-size:12px}
-.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.1fr) 48px minmax(0,0.95fr) 38px 58px 104px 52px 26px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.1fr) 48px minmax(0,0.95fr) 52px 58px 104px 52px 26px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
 .sw-pick-score-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;padding:2px 4px;font:inherit;font-size:10.5px;line-height:1.4;cursor:pointer;white-space:nowrap}
 .sw-pick-score-btn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .sw-pick-score-btn:disabled{opacity:.5;cursor:default}
@@ -2677,10 +2689,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-summary{font-size:13px;color:var(--dsw-alias-label-secondary);line-height:1.55;max-width:62ch}
 .sw-hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;min-width:168px}
 .sw-action{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600}
-.sw-action-add{color:var(--sw-up);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-action-add{color:var(--sw-up);background:color-mix(in srgb,currentColor 10%,transparent)}
 .sw-action-hold{color:var(--sw-warn);background:color-mix(in srgb,var(--sw-warn) 16%,transparent)}
 .sw-action-watch{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
-.sw-action-trim{color:var(--sw-down);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-action-trim{color:var(--sw-down);background:color-mix(in srgb,currentColor 10%,transparent)}
 .sw-action-avoid{color:var(--sw-down);background:color-mix(in srgb,var(--sw-down) 18%,transparent)}
 .sw-score-line{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .sw-score-num{font-size:22px;font-weight:600}
@@ -2727,8 +2739,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-reasons{display:flex;flex-direction:column;gap:7px}
 .sw-reason{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5}
 .sw-tick{width:14px;height:14px;flex:none;margin-top:2px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
-.sw-tick-pos{color:var(--sw-up);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
-.sw-tick-neg{color:var(--sw-down);background:color-mix(in srgb,var(--sw-) 10%,transparent)}
+.sw-tick-pos{color:var(--sw-up);background:color-mix(in srgb,currentColor 10%,transparent)}
+.sw-tick-neg{color:var(--sw-down);background:color-mix(in srgb,currentColor 10%,transparent)}
 .sw-tick-neutral{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
 .sw-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px}
 .sw-metric{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0;border-bottom:1px dashed var(--dsw-alias-border-l1)}
@@ -12104,7 +12116,18 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 h('span', { className: 'sw-cand-code' }, item.code),
                 item.industry ? h('span', { className: 'sw-cand-meta' }, item.industry) : null,
                 h('span', { className: 'sw-cand-tag' }, item.presetName || item.presetId),
-                h('span', { className: 'sw-cand-score' }, pickNumber(item.score)),
+                h(
+                  'span',
+                  { className: 'sw-cand-score', title: t('pick.sortScore') },
+                  pickNumber(item.ruleScore ?? item.score),
+                ),
+                Number.isFinite(item.techScore)
+                  ? h(
+                      'span',
+                      { className: 'sw-cand-tech', title: t('pick.techHint') },
+                      `${t('pick.techFace')} ${pickNumber(item.techScore)}${item.band ? ` · ${item.band.zh}` : ''}`,
+                    )
+                  : null,
               ),
               h(
                 'div',
@@ -12541,6 +12564,19 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   batch.review && batch.review.status === 'degraded'
                     ? h('div', { className: 'sw-hint' }, `模型复核降级：${batch.review.reason || ''}`)
                     : null,
+                  card && Number.isFinite(card.costPct)
+                    ? h(
+                        'div',
+                        { className: 'sw-hint' },
+                        `已扣成本 ${pickNumber(card.costPct, 2, '%')} · 入场 ${
+                          Number.isFinite(card.executedShare) ? Math.round(card.executedShare * 100) : 100
+                        }% 按 T+1 开盘 · 同池等权 ${
+                          Number.isFinite(card.current && card.current.poolExcess)
+                            ? pickPercent(card.current.poolExcess)
+                            : '待跟踪'
+                        }`,
+                      )
+                    : null,
                   card && card.current && Number(card.current.missingBench) > 0
                     ? h(
                         'div',
@@ -12565,7 +12601,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('span', {}, t('pick.colName')),
                       h('span', {}, t('pick.presetCol')),
                       h('span', {}, t('pick.colReason')),
-                      h('span', {}, t('pick.score')),
+                      h(
+                        'span',
+                        { className: 'sw-pick-th2' },
+                        h('em', {}, t('pick.sortScore')),
+                        h('em', { title: t('pick.techHint') }, t('pick.techFace')),
+                      ),
                       h('span', {}, t('pick.entry')),
                       // 收益是「截至哪一天」的收盘价，不写日期容易被当成实时值
                       h('span', {}, card && card.current && card.current.d ? `${t('pick.return')} · ${pickDayLabel(card.current.d)}` : t('pick.return')),
@@ -12610,7 +12651,18 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           member.presetVersion ? h('em', { className: 'sw-rule-ver' }, 'v' + member.presetVersion) : null,
                         ),
                         h('span', { className: 'sw-pick-reason', title: (member.reasons || []).join('，') }, (member.reasons || []).join('，') || '--'),
-                        h('span', {}, pickNumber(member.score)),
+                        h(
+                          'div',
+                          { className: 'sw-pick-score-cell' },
+                          h('span', { className: 'sw-pick-score-main' }, pickNumber(member.ruleScore ?? member.score)),
+                          Number.isFinite(member.techScore)
+                            ? h(
+                                'span',
+                                { className: 'sw-pick-score-sub', title: t('pick.techHint') },
+                                `${pickNumber(member.techScore)}${member.band ? ` ${member.band.zh}` : ''}`,
+                              )
+                            : null,
+                        ),
                         h('span', {}, pickNumber(member.entryPrice, 2)),
                         h(
                           'div',
@@ -12737,7 +12789,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     { className: 'sw-pick-table' },
                     h(
                       'div',
-                      { className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: 'minmax(0,240px) 44px 52px 52px 64px 64px 118px 1fr' } },
+                      { className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: 'minmax(0,240px) 44px 52px 52px 64px 64px 140px 1fr' } },
                       h('span', {}, t('pick.presetCol')),
                       h('span', {}, '批次'),
                       h('span', {}, '样本'),
@@ -12749,7 +12801,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     ...perfRows.map((row) =>
                       h(
                         'div',
-                        { key: row.presetId, className: 'sw-pick-trow', style: { gridTemplateColumns: 'minmax(0,240px) 44px 52px 52px 64px 64px 118px 1fr' } },
+                        { key: row.presetId, className: 'sw-pick-trow', style: { gridTemplateColumns: 'minmax(0,240px) 44px 52px 52px 64px 64px 140px 1fr' } },
                         h('span', {}, row.name),
                         h('span', {}, pickNumber(row.batches)),
                         h('span', {}, pickNumber(row.samples)),
@@ -12757,15 +12809,32 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                         h('span', { className: Number.isFinite(row.avgExcess) ? toneOf(row.avgExcess) : '' }, pickPercent(row.avgExcess)),
                         h('span', { className: Number.isFinite(row.worstExcess) ? toneOf(row.worstExcess) : '' }, pickPercent(row.worstExcess)),
                         h(
-                          'span',
-                          { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' } },
-                          row.samples < 8
-                            ? t('pick.insufficient')
-                            : row.avgExcess >= 1
-                            ? t('pick.adviceKeep')
-                            : row.avgExcess <= -1
-                            ? t('pick.adviceTighten')
-                            : t('pick.adviceKeep'),
+                          'div',
+                          { style: { display: 'flex', flexDirection: 'column', gap: '1px', minWidth: 0 } },
+                          h(
+                            'span',
+                            { style: { fontSize: '11px', color: 'var(--dsw-alias-label-secondary)', whiteSpace: 'nowrap' } },
+                            row.samples < 8
+                              ? t('pick.insufficient')
+                              : row.avgExcess >= 1
+                              ? t('pick.adviceKeep')
+                              : row.avgExcess <= -1
+                              ? t('pick.adviceTighten')
+                              : t('pick.adviceKeep'),
+                          ),
+                          h(
+                            'span',
+                            { className: 'sw-hint', style: { fontSize: '10px', whiteSpace: 'nowrap' } },
+                            row.significance && row.significance.n
+                              ? `n=${row.significance.n}${
+                                  row.significance.verdict === 'insufficient'
+                                    ? ' · 不给结论'
+                                    : Number.isFinite(row.significance.t)
+                                    ? ` · t=${row.significance.t}`
+                                    : ''
+                                }`
+                              : '',
+                          ),
                         ),
                       ),
                     ),
