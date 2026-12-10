@@ -5896,18 +5896,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             }
           }
 
-          useEffect(() => {
-            // 外部指定了某次运行（点名字跳过来）时才切换；首屏由 runId 直接选中
-            if (props.focusRunId && props.focusRunId !== props.runId) openRun(props.focusRunId)
-            // eslint-disable-next-line react-hooks/exhaustive-deps
-          }, [props.focusRunId])
-
-          // 从某个任务点进来时，把任务筛选自动切到该任务
+          // 每次从任务/运行记录里点「查看报告」都会递增 focusSeq，
+          // 即使重复点同一个任务，也会把筛选重新切回该任务并选中那次运行。
           useEffect(() => {
             const wanted = String(props.focusTaskId || '')
-            if (wanted && wanted !== taskId) setTaskId(wanted)
+            setTaskId(wanted)
+            if (props.focusRunId) openRun(props.focusRunId)
             // eslint-disable-next-line react-hooks/exhaustive-deps
-          }, [props.focusTaskId])
+          }, [props.focusSeq])
 
           const loadRuns = async (selectId) => {            try {
               const query = `/tasks/runs?limit=100${taskId ? `&taskId=${encodeURIComponent(taskId)}` : ''}`
@@ -7634,9 +7630,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [reportOpened, setReportOpened] = useState(false)
           const [reportFocus, setReportFocus] = useState('')
           const [reportTask, setReportTask] = useState('')
+          const [reportSeq, setReportSeq] = useState(0)
           const openReportTab = (runId = '', focusTaskId = '') => {
             setReportFocus(runId || '')
             setReportTask(focusTaskId || '')
+            setReportSeq((value) => value + 1)
             setReportOpened(true)
             setSub('report')
           }
@@ -8399,6 +8397,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     runId: reportFocus,
                     focusRunId: reportFocus,
                     focusTaskId: reportTask,
+                    focusSeq: reportSeq,
                     taskId: '',
                     onOpenPicks: props.onOpenPicks,
                   })
