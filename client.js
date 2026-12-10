@@ -465,6 +465,8 @@ window.__ModuleLoader__.load({
       'pick.deleted': '已删除',
       'pick.noMembers': '这一批没有成员',
       'pick.addToWatch': '加入自选',
+      'pick.computeScore': '计算评分',
+      'pick.computing': '计算中…',
       'pick.addedWatch': '已在自选',
       'pick.bench': '基准',
       'pick.missingBench': '基准缺失 {count} 只，已从命中率分母中剔除',
@@ -1392,6 +1394,8 @@ window.__ModuleLoader__.load({
       'pick.deleted': 'Deleted',
       'pick.noMembers': 'No members in this batch',
       'pick.addToWatch': 'Add to watchlist',
+      'pick.computeScore': 'Compute score',
+      'pick.computing': 'Computing…',
       'pick.addedWatch': 'In watchlist',
       'pick.bench': 'Benchmark',
       'pick.missingBench': '{count} sample(s) skipped: benchmark data missing',
@@ -2364,8 +2368,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-metric em{font-style:normal;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-metric b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
 .sw-pick-table{display:flex;flex-direction:column;gap:2px;font-size:12px}
-.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.15fr) 56px minmax(0,1fr) 40px 62px 118px 62px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
-.sw-pick-add{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;padding:2px 6px;font:inherit;font-size:11px;line-height:1.4;white-space:nowrap;cursor:pointer;transition:border-color .12s ease,color .12s ease}
+.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.1fr) 48px minmax(0,0.95fr) 38px 58px 104px 52px 26px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-pick-score-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;padding:2px 4px;font:inherit;font-size:10.5px;line-height:1.4;cursor:pointer;white-space:nowrap}
+.sw-pick-score-btn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
+.sw-pick-score-btn:disabled{opacity:.5;cursor:default}
+.sw-pick-myscore{font-size:12px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.sw-pick-add{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;width:24px;height:24px;padding:0;font:inherit;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .12s ease,color .12s ease}
 .sw-pick-add:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .sw-pick-add:disabled{opacity:.45;cursor:default}
 .sw-pick-trow:nth-child(even){background:var(--dsw-alias-bg-layer-2)}
@@ -10797,6 +10805,30 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
         function PickPanel({ data, settings, onChanged, onAddStock }) {
           const watched = new Set(((data && data.stocks) || []).map((item) => item.code))
+          const [scores, setScores] = useState({})
+          const [scoreBusy, setScoreBusy] = useState(false)
+          const scoreTone = (score) => {
+            if (!Number.isFinite(Number(score))) return undefined
+            const value = Number(score)
+            if (value > 0) return { color: 'var(--sw-up)' }
+            if (value < 0) return { color: 'var(--sw-down)' }
+            return undefined
+          }
+          const computeScores = async (members) => {
+            const codes = (members || []).map((member) => member.code).filter(Boolean)
+            if (codes.length === 0 || scoreBusy) return
+            setScoreBusy(true)
+            try {
+              const result = await api('/score', { codes })
+              const next = {}
+              for (const row of result.rows || []) next[row.code] = row
+              setScores(next)
+            } catch (error) {
+              setError(error.message)
+            } finally {
+              setScoreBusy(false)
+            }
+          }
           const rules = (data && (data.pickRules || data.pickPresets)) || []
           // 筛选页只展示启用的规则；停用的规则保留在「规则」页里，历史批次仍带版本号
           const presets = rules.filter((item) => item.enabled !== false)
@@ -12097,12 +12129,24 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('span', {}, t('pick.entry')),
                       // 收益是「截至哪一天」的收盘价，不写日期容易被当成实时值
                       h('span', {}, card && card.current && card.current.d ? `${t('pick.return')} · ${pickDayLabel(card.current.d)}` : t('pick.return')),
+                      h(
+                        'button',
+                        {
+                          className: 'sw-pick-score-btn',
+                          type: 'button',
+                          disabled: scoreBusy,
+                          title: t('pick.computeScore'),
+                          onClick: () => computeScores(batch.members),
+                        },
+                        scoreBusy ? t('pick.computing') : t('pick.computeScore'),
+                      ),
                       h('span', {}, ''),
                     ),
                     ...(batch.members || []).map((member, memberIndex) => {
                       const series = pickSeries(batch, member)
                       const last = series.length ? series[series.length - 1] : null
                       const latest = last ? last.p : null
+                      const scoreRow = scores[member.code] || null
                       const gross =
                         Number.isFinite(latest) && Number.isFinite(member.entryPrice) && member.entryPrice > 0
                           ? (latest / member.entryPrice - 1) * 100
@@ -12154,15 +12198,29 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                             : null,
                         ),
                         h(
+                          'span',
+                          {
+                            className: 'sw-pick-myscore',
+                            style: scoreTone(scoreRow && scoreRow.score),
+                            title: scoreRow
+                              ? scoreRow.error
+                                ? scoreRow.error
+                                : `${scoreRow.action || ''} · ${scoreRow.summary || ''}`
+                              : '',
+                          },
+                          scoreRow ? (scoreRow.error ? '—' : String(scoreRow.score)) : '',
+                        ),
+                        h(
                           'button',
                           {
                             className: 'sw-pick-add',
                             type: 'button',
                             disabled: watched.has(member.code) || !onAddStock,
                             title: watched.has(member.code) ? t('pick.addedWatch') : t('pick.addToWatch'),
+                            'aria-label': watched.has(member.code) ? t('pick.addedWatch') : t('pick.addToWatch'),
                             onClick: () => onAddStock && onAddStock(member.code),
                           },
-                          watched.has(member.code) ? t('pick.addedWatch') : `+ ${t('pick.addToWatch')}`,
+                          watched.has(member.code) ? '✓' : '+',
                         ),
                       )
                     }),

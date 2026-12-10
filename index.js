@@ -2223,6 +2223,78 @@ export function apply(ctx) {
     return codes
   }
 
+  // Temporary scoring for codes that are not in the watchlist (pick batch rows).
+  // Nothing is persisted: quotes/kline are only read, the advice is thrown away.
+  async function tempScore(codes) {
+    const list = (Array.isArray(codes) ? codes : [])
+      .map((code) => String(code || '').trim())
+      .filter((code) => /^\d{5,6}$/.test(code))
+    if (list.length === 0) throw new Error('请提供要计算评分的股票代码')
+    const target = list.slice(0, 50)
+    if (!state.market) await refreshMarket().catch(() => null)
+    const rows = []
+    await mapLimit(target, 2, async (code) => {
+      await new Promise((resolve) => setTimeout(resolve, 120))
+      const known = state.stocks.find((stock) => stock.code === code) || null
+      const secid = known ? known.secid : /^(5|6|9)/.test(code) ? `1.${code}` : `0.${code}`
+      const kind = known ? known.kind : /^5/.test(code) ? 'etf' : 'astock'
+      const stock = known || { code, secid, kind, name: code }
+      try {
+        const quoteResult = await sources.quotes([stock]).catch(() => ({ quotes: new Map() }))
+        const raw = (quoteResult.quotes && quoteResult.quotes.get(code)) || state.snapshots[code]?.quote || null
+        const quote = normalizeQuote(raw, kind)
+        if (!quote) {
+          rows.push({ code, error: '未获取到行情' })
+          return
+        }
+        const klineResult = await cached(`kline:${secid}`, KLINE_TTL, () => sources.kline(stock, 70)).catch(
+          () => ({ bars: [] }),
+        )
+        const trend = Market.computeTrend(klineResult.bars || [])
+        const boardResult = await cached(`boards:${secid}`, BOARD_TTL, () => sources.boards(stock)).catch(
+          () => ({ boards: [] }),
+        )
+        const boards = Array.isArray(boardResult.boards) ? boardResult.boards : []
+        const industry = boards.find((board) => board.kind === 'industry') || boards[0] || null
+        const [industryBars, peerResult] = await Promise.all([
+          industry
+            ? cached(`bkline:${industry.code}`, BOARD_TTL, () => sources.klineSecid(`90.${industry.code}`, 8)).catch(
+                () => ({ bars: [] }),
+              )
+            : Promise.resolve({ bars: [] }),
+          industry && kind !== 'hk' && kind !== 'us'
+            ? cached(`peers:${industry.code}`, BOARD_TTL, () => sources.peers(industry.code, 16)).catch(() => ({
+                peers: [],
+              }))
+            : Promise.resolve({ peers: [] }),
+        ])
+        const peers = (peerResult.peers || []).filter((peer) => peer.code !== code).slice(0, 6)
+        const advice = Market.analyze({
+          quote,
+          trend,
+          boards,
+          peers,
+          market: marketFor(kind),
+          industryTrend: Market.summarizeIndustry(industryBars.bars || []),
+          news: state.snapshots[code]?.news || null,
+        })
+        rows.push({
+          code,
+          name: quote.name || stock.name || code,
+          price: quote.price,
+          changePct: quote.changePct,
+          score: advice.score,
+          action: advice.action,
+          summary: advice.summary,
+          reasons: (advice.reasons || []).slice(0, 2),
+        })
+      } catch (error) {
+        rows.push({ code, error: error.message })
+      }
+    })
+    return { rows, at: Date.now() }
+  }
+
   async function scanAll(reason = 'manual', options = {}) {
     if (scanning) return { ok: false, error: '扫描正在进行中' }
     if (options.force === true) cache.clear()
@@ -3597,6 +3669,11 @@ export function apply(ctx) {
         persist()
         sendJSON(response, 200, { ok: true, data: publicPayload() })
         return
+      }
+      if (route === '/score' && request.method === 'POST') {
+        const body = await readBody(request)
+        const result = await tempScore(body.codes)
+        return sendJSON(response, 200, { ok: true, data: result })
       }
       if (route === '/picks/overview' && request.method === 'GET') {
         sendJSON(response, 200, { ok: true, data: await pickOverview() })
