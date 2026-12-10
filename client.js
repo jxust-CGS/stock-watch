@@ -493,6 +493,39 @@ window.__ModuleLoader__.load({
       'pick.adviceTighten': '收紧条件',
       'pick.adviceKeep': '维持',
       'pick.insufficient': '样本不足',
+      'pick.calibration': '评级校准',
+      'pick.calibHint': '用历史批次检验「评级越高、超额越高」是否成立',
+      'pick.gradeCol': '评级',
+      'pick.batchesCol': '批次',
+      'pick.ruleCol': '规则',
+      'pick.samplesCol': '样本',
+      'pick.calibExcess': '均值超额',
+      'pick.calibThin': '样本不足，先观察',
+      'pick.drift': '数据漂移',
+      'pick.driftHint': '候选池分布与上一期的 PSI，超过 0.25 时本期分数不宜与过去直接比较',
+      'pick.drift.stable': '稳定',
+      'pick.drift.watch': '需留意',
+      'pick.drift.alert': '显著漂移',
+      'pick.drift.unknown': '无数据',
+      'pick.ruleVersion': '规则版本',
+      'pick.ruleVersionHint': '同一规则改过阈值后按版本分开统计，旧版本结果不与新版混算',
+      'pick.versionCol': '版本',
+      'pick.exitPolicy': '出场策略',
+      'pick.exitPolicyHint': '同一批数据按四种出场规则重算，看止盈止损是否更优',
+      'pick.exit.hold': '持到窗口末',
+      'pick.exit.tp': '止盈 +12%',
+      'pick.exit.sl': '止损 −8%',
+      'pick.exit.both': '先触者',
+      'pick.factorIc': '因子 IC',
+      'pick.factorIcHint': '因子值与实现收益的秩相关，|t| ≥ 2 才算显著',
+      'pick.factor.trend': '趋势',
+      'pick.factor.volume': '量价',
+      'pick.factor.capital': '资金',
+      'pick.factor.amp': '振幅',
+      'pick.sensitivity': '敏感性',
+      'pick.topN': '取前 N 只',
+      'pick.significant': '显著',
+      'pick.notSignificant': '不显著',
       'pick.trackNow': '更新跟踪',
       'pick.autoHint': '交易日 15:10 自动筛选，15:25 更新跟踪',
       'pick.taskPrefix': '由「任务」页的定时任务执行：',
@@ -1463,6 +1496,39 @@ window.__ModuleLoader__.load({
       'pick.adviceTighten': 'Tighten',
       'pick.adviceKeep': 'Keep',
       'pick.insufficient': 'Too few samples',
+      'pick.calibration': 'Grade calibration',
+      'pick.calibHint': 'Checks whether higher grades really earned higher excess',
+      'pick.gradeCol': 'Grade',
+      'pick.batchesCol': 'Batches',
+      'pick.ruleCol': 'Rule',
+      'pick.samplesCol': 'Samples',
+      'pick.calibExcess': 'Avg excess',
+      'pick.calibThin': 'Too few samples',
+      'pick.drift': 'Data drift',
+      'pick.driftHint': 'PSI of the candidate pool vs the previous batch; above 0.25 the scores are not comparable',
+      'pick.drift.stable': 'stable',
+      'pick.drift.watch': 'watch',
+      'pick.drift.alert': 'drifted',
+      'pick.drift.unknown': 'no data',
+      'pick.ruleVersion': 'Rule version',
+      'pick.ruleVersionHint': 'Versions are scored separately once thresholds change',
+      'pick.versionCol': 'Ver',
+      'pick.exitPolicy': 'Exit policy',
+      'pick.exitPolicyHint': 'Re-runs the same batches under four exit rules',
+      'pick.exit.hold': 'Hold to window',
+      'pick.exit.tp': 'Take profit +12%',
+      'pick.exit.sl': 'Stop loss -8%',
+      'pick.exit.both': 'Either first',
+      'pick.factorIc': 'Factor IC',
+      'pick.factorIcHint': 'Rank correlation of factor vs realised return; |t| >= 2 is significant',
+      'pick.factor.trend': 'Trend',
+      'pick.factor.volume': 'Volume',
+      'pick.factor.capital': 'Capital',
+      'pick.factor.amp': 'Amplitude',
+      'pick.sensitivity': 'Sensitivity',
+      'pick.topN': 'Top N',
+      'pick.significant': 'significant',
+      'pick.notSignificant': 'not significant',
       'pick.trackNow': 'Update tracking',
       'pick.autoHint': 'Auto: screen at 15:10, track at 15:25 on trading days',
       'pick.taskPrefix': 'Runs as scheduled tasks: ',
@@ -12847,6 +12913,230 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             ),
           )
 
+          // P2：评级校准（评级是否真的能预测收益）与数据漂移（本期分数能否与过去比）。
+          const calibrationRows = perf && Array.isArray(perf.calibration) ? perf.calibration : []
+          const calibrationCols = '64px 52px 52px 80px 1fr'
+          const calibrationCard = calibrationRows.length
+            ? h(
+                'div',
+                { className: 'sw-pick-card' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card-head' },
+                  h('b', {}, t('pick.calibration')),
+                  h('span', { className: 'sw-hint' }, t('pick.calibHint')),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-pick-table' },
+                  h(
+                    'div',
+                    { className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: calibrationCols } },
+                    h('span', {}, t('pick.gradeCol')),
+                    h('span', {}, t('pick.batchesCol')),
+                    h('span', {}, t('pick.hit')),
+                    h('span', {}, t('pick.calibExcess')),
+                    h('span', {}, ''),
+                  ),
+                  ...calibrationRows.map((row) =>
+                    h(
+                      'div',
+                      { key: row.grade, className: 'sw-pick-trow', style: { gridTemplateColumns: calibrationCols } },
+                      h(
+                        'span',
+                        {},
+                        h('span', { className: 'sw-badge', 'data-tone': pickGradeTone(row.grade) }, row.grade),
+                      ),
+                      h('span', {}, pickNumber(row.batches)),
+                      h('span', {}, Number.isFinite(row.hitRate) ? `${row.hitRate}%` : '--'),
+                      h(
+                        'span',
+                        { className: Number.isFinite(row.avgExcess) ? toneOf(row.avgExcess) : '' },
+                        pickPercent(row.avgExcess),
+                      ),
+                      h(
+                        'span',
+                        { className: 'sw-hint', style: { fontSize: '10.5px', whiteSpace: 'nowrap' } },
+                        row.enough ? '' : t('pick.calibThin'),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : null
+
+          const driftInfo = perf && perf.drift ? perf.drift : null
+          const driftCard = driftInfo
+            ? h(
+                'div',
+                { className: 'sw-pick-card' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card-head' },
+                  h('b', {}, t('pick.drift')),
+                  h('span', { className: 'sw-hint' }, t('pick.driftHint')),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-hint' },
+                  `${driftInfo.from} → ${driftInfo.to} · PSI ${pickNumber(driftInfo.max, 2)} · ${t(
+                    `pick.drift.${driftInfo.level || 'unknown'}`,
+                  )} · 60 日 ${pickNumber(driftInfo.chg60, 2)} / 换手 ${pickNumber(driftInfo.turnoverRate, 2)} / 成交额 ${pickNumber(
+                    driftInfo.amount,
+                    2,
+                  )}`,
+                ),
+              )
+            : null
+
+          // P2 规则版本对比：同一条规则改过阈值后，按版本分开统计。
+          const versionRows = perf && Array.isArray(perf.ruleVersions) ? perf.ruleVersions : []
+          const versionCard = versionRows.length
+            ? h(
+                'div',
+                { className: 'sw-pick-card' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card-head' },
+                  h('b', {}, t('pick.ruleVersion')),
+                  h('span', { className: 'sw-hint' }, t('pick.ruleVersionHint')),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-pick-table' },
+                  h(
+                    'div',
+                    { className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: '96px 44px 52px 52px 52px 80px 1fr' } },
+                    h('span', {}, t('pick.ruleCol')),
+                    h('span', {}, t('pick.versionCol')),
+                    h('span', {}, t('pick.batchesCol')),
+                    h('span', {}, t('pick.samplesCol')),
+                    h('span', {}, t('pick.hit')),
+                    h('span', {}, t('pick.calibExcess')),
+                    h('span', {}, ''),
+                  ),
+                  ...versionRows.map((row) =>
+                    h(
+                      'div',
+                      {
+                        key: `${row.presetId}@${row.version}`,
+                        className: 'sw-pick-trow',
+                        style: { gridTemplateColumns: '96px 44px 52px 52px 52px 80px 1fr' },
+                      },
+                      h('span', {}, row.name),
+                      h('span', { className: 'sw-hint' }, `v${row.version}`),
+                      h('span', {}, pickNumber(row.batches)),
+                      h('span', {}, pickNumber(row.samples)),
+                      h('span', {}, Number.isFinite(row.hitRate) ? `${row.hitRate}%` : '--'),
+                      h(
+                        'span',
+                        { className: Number.isFinite(row.avgExcess) ? toneOf(row.avgExcess) : '' },
+                        pickPercent(row.avgExcess),
+                      ),
+                      h('span', {}, ''),
+                    ),
+                  ),
+                ),
+              )
+            : null
+
+          // P2：出场策略对比与因子 IC，同样是「已有批次」的切片，不重跑筛选。
+          const exitRows = perf && Array.isArray(perf.exitPolicies) ? perf.exitPolicies : []
+          const exitCard = exitRows.length
+            ? h(
+                'div',
+                { className: 'sw-pick-card' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card-head' },
+                  h('b', {}, t('pick.exitPolicy')),
+                  h('span', { className: 'sw-hint' }, t('pick.exitPolicyHint')),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-pick-table' },
+                  h(
+                    'div',
+                    { className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: '96px 52px 52px 80px 1fr' } },
+                    h('span', {}, t('pick.exitPolicy')),
+                    h('span', {}, t('pick.batchesCol')),
+                    h('span', {}, t('pick.hit')),
+                    h('span', {}, t('pick.calibExcess')),
+                    h('span', {}, ''),
+                  ),
+                  ...exitRows.map((row) =>
+                    h(
+                      'div',
+                      { key: row.id, className: 'sw-pick-trow', style: { gridTemplateColumns: '96px 52px 52px 80px 1fr' } },
+                      h('span', {}, t(`pick.exit.${row.id}`)),
+                      h('span', {}, pickNumber(row.batches)),
+                      h('span', {}, Number.isFinite(row.hitRate) ? `${row.hitRate}%` : '--'),
+                      h(
+                        'span',
+                        { className: Number.isFinite(row.avgExcess) ? toneOf(row.avgExcess) : '' },
+                        pickPercent(row.avgExcess),
+                      ),
+                      h('span', {}, ''),
+                    ),
+                  ),
+                ),
+              )
+            : null
+
+          const icRows = perf && Array.isArray(perf.factorIc) ? perf.factorIc : []
+          const sensitivityRows = perf && Array.isArray(perf.sensitivity) ? perf.sensitivity : []
+          const icCard = icRows.length
+            ? h(
+                'div',
+                { className: 'sw-pick-card' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card-head' },
+                  h('b', {}, t('pick.factorIc')),
+                  h('span', { className: 'sw-hint' }, t('pick.factorIcHint')),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-pick-table' },
+                  h(
+                    'div',
+                    { className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: '96px 52px 64px 56px 1fr' } },
+                    h('span', {}, t('pick.exitPolicy')),
+                    h('span', {}, t('pick.batchesCol')),
+                    h('span', {}, 'IC'),
+                    h('span', {}, 't'),
+                    h('span', {}, t('pick.sensitivity')),
+                  ),
+                  ...icRows.map((row) =>
+                    h(
+                      'div',
+                      { key: row.factor, className: 'sw-pick-trow', style: { gridTemplateColumns: '96px 52px 64px 56px 1fr' } },
+                      h('span', {}, t(`pick.factor.${row.factor}`)),
+                      h('span', {}, pickNumber(row.batches)),
+                      h('span', { className: Number.isFinite(row.ic) ? toneOf(row.ic) : '' }, pickNumber(row.ic, 3)),
+                      h('span', {}, row.significant ? t('pick.significant') : t('pick.notSignificant')),
+                      h('span', {}, ''),
+                    ),
+                  ),
+                  ...sensitivityRows.map((row) =>
+                    h(
+                      'div',
+                      { key: `top${row.topN}`, className: 'sw-pick-trow', style: { gridTemplateColumns: '96px 52px 64px 56px 1fr' } },
+                      h('span', {}, `${t('pick.topN')} ${row.topN}`),
+                      h('span', {}, pickNumber(row.batches)),
+                      h(
+                        'span',
+                        { className: Number.isFinite(row.avgExcess) ? toneOf(row.avgExcess) : '' },
+                        pickPercent(row.avgExcess),
+                      ),
+                      h('span', {}, Number.isFinite(row.hitRate) ? `${row.hitRate}%` : '--'),
+                      h('span', {}, ''),
+                    ),
+                  ),
+                ),
+              )
+            : null
+
           return h(
             'div',
             { className: 'sw-pick' },
@@ -12859,7 +13149,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               ? batchesView
               : sub === 'rules'
               ? rulesView
-              : scoreView,
+              : h('div', { className: 'sw-pick-main' }, scoreView, calibrationCard, versionCard, driftCard, exitCard, icCard),
           )
         }
 

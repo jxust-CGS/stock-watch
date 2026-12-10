@@ -61,6 +61,7 @@ import {
   SCORECARD_WEIGHTS,
 } from './lib/scoring.js'
 import { BENCHMARKS, batchId, computeScorecard, createPickStore } from './lib/picks.js'
+import { driftBetween } from './lib/drift.js'
 import { BACKTEST_DAYS, BACKTEST_WINDOWS, judgeLiveDecisions, loadSeries, replayRuleSet } from './lib/backtest.js'
 import { buildLedger, ledgerCsv } from './lib/ledger.js'
 import { analyzeRun, summarizeReports } from './lib/report.js'
@@ -1340,6 +1341,7 @@ export function apply(ctx) {
       markets: MARKETS.map((item) => item.id),
       presetIds: PRESETS.map((item) => item.id),
       templateId: 'ot-pick',
+      exitPolicy: 'hold',
       lastRunDay: '',
       lastTrackDay: '',
     }
@@ -1615,6 +1617,9 @@ export function apply(ctx) {
         .filter((item) => item.code && Number(item.price) > 0)
         .slice(0, 80)
         .map((item) => ({ code: item.code, secid: item.secid, close: Number(item.price) })),
+      // P2 漂移：固定切点下的候选池分布 + 与上一批的 PSI，用来判断分数是否还可比。
+      poolDistribution: result.poolDistribution || null,
+      drift: driftBetween(previous?.poolDistribution, result.poolDistribution),
       poolSize: result.poolSize,
       candidateCount: result.candidateCount,
       enrichedCount: result.enrichedCount,
@@ -1635,7 +1640,7 @@ export function apply(ctx) {
         },
       ],
     }
-    batch.scorecard = pickStore.computeScorecard(batch, { costPct: picksSettings().costPct })
+    batch.scorecard = pickStore.computeScorecard(batch, { costPct: picksSettings().costPct, exitPolicy: picksSettings().exitPolicy })
     attachPickReport(batch, templateId)
     await pickStore.saveBatch(batch).catch(() => null)
     await pickStore.prune().catch(() => {})
@@ -3790,6 +3795,9 @@ export function apply(ctx) {
         }
         if (typeof body.conceptOnly === 'boolean') cfg.conceptOnly = body.conceptOnly
         if (typeof body.excludeBearish === 'boolean') cfg.excludeBearish = body.excludeBearish
+        if (typeof body.exitPolicy === 'string' && ['hold', 'tp', 'sl', 'both'].includes(body.exitPolicy)) {
+          cfg.exitPolicy = body.exitPolicy
+        }
         if (Array.isArray(body.markets)) {
           cfg.markets = body.markets.filter((id) => MARKETS.some((item) => item.id === id))
         }
@@ -3928,7 +3936,7 @@ export function apply(ctx) {
           } else {
             // Recompute on read: the stored scorecard is a snapshot from the
             // last tracking run and would hide new windows (e.g. `current`).
-            const scorecard = computeScorecard(batch, { costPct: picksSettings().costPct })
+            const scorecard = computeScorecard(batch, { costPct: picksSettings().costPct, exitPolicy: picksSettings().exitPolicy })
             sendJSON(response, 200, { ok: true, data: { batch: { ...batch, scorecard }, summary: pickStore.summaryOf(batch) } })
           }
           return

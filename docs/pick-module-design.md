@@ -2043,3 +2043,133 @@ P2（原生 checkbox、空态与骨架屏统一、任务行五个同权重按钮
 ### 64.4 P1 完成情况
 P1-1 ~ P1-6 全部落地：趋势 20 日 + 方向分流、振幅负向因子、资金降权 + 净流出剔除、缺字段中性口径、市值中性分组、评分卡权重重定。
 下一步是 P2：IC/ICIR 权重自适应、分档校准、PSI 漂移监控、题材聚类，以及三件口径之外的事（新批次验证、口径盘点页、数据源单点风险）。
+
+---
+
+## 65. 设置页「查看评分标准」弹窗（v1.11.2 · 2026-12-10）
+
+- 入口：设置页「评分标准」行右侧按钮，打开对话框（与任务编辑弹窗同一套 `.sw-modal` 外壳）。
+- 形态选择：**以文本为主、配一条流程带**。理由——这里的规则是公式与阈值，流程图适合表达分支，公式适合文本；把两者拼在一起反而难核对。
+- 内容顺序（与计算顺序一致）：
+  1. 顶部流程带：硬门槛 → 分位化 → 行业中性 → 加权 → 题材加成 → 排序 → 精筛 → 模型复核；
+  2. 个股评分 0~100：`score = base + 8 × 题材分`、`base = 92 × Σ(w×f)/Σ(w)`，四个因子（trend / volume / capital / amp）各自的混合权重，缺字段按 0.5 中性计入并用 `totalWeight` 归一；
+  3. 题材加成：`热度 = 0.65 × 板块涨幅分位 + 0.35 × 上涨家数占比`，`题材分 = min(1, 最高 × 0.7 + 次高 × 0.3)`；
+  4. 批次评分卡：`score = 100 × (超额×0.55 + 命中×0.30 + 回撤×0.15)`（口径 v2，一致性仅展示）；
+  5. 大盘评分：`clamp(平均涨跌×18, ±45) + 站上 MA20 ? +18 : −18 + clamp(5日×4, ±20)`，档位 strong ≥30 / up ≥8 / flat ≥−8 / down ≥−30 / weak；
+  6. 个股技术面（−100~+100）：9 项加权（均线排列 16 / MACD 14 / RSI 12 / 量能 12 / MA20 偏离 10 / 动量 10 / 通道位置 10 / 资金 8 / 超跌反转 4），档位 看多 ≥55 / 偏多 ≥30 / 中性 ≥6 / 观望 ≥−5 / 偏空 ≥−29 / 看空 ≥−54 / 极空；
+  7. 各规则权重表：八条规则的 趋势/量价/资金/振幅 四列 + 持有窗口。
+- 实现：`index.js` 新增 `GET /scoring`，返回 `{ presets, rules, weights, blends, card, thresholds, market, tech, scorecard }`；前端 `ScoringDialog` 只做渲染，数字全部来自接口，以后改阈值不需要动前端。
+- 需要口径时先看这里，不要在代码里猜：`.sw-formula` 用 `--dsw-font-mono`，等宽显示便于对齐公式。
+
+---
+
+## 66. 批次表拆「排序分 / 技术面」两列（v1.12.1 · 2026-12-10）
+
+- 问题：批次表「评分」一列同时混着 0~100 的选股分与 −100~+100 的技术面分，两套量纲不同，排行看着会矛盾。
+- 改法：表头两行「排序分 / 技术面」，单元格上下两行：上行 `ruleScore`（选股排序分，主），下行 `techScore + 档位`（副，10px 次要色）；没有技术面分时只显示上行。
+- 数据链路：`screen.js` 的 `candidateView` 增加 `techScore`；`index.js` 建批次时把 `ruleScore`、`techScore`、`band` 一起存进成员对象，历史批次没有这两个字段时前端回退到 `score`。
+- 列宽：排序分列 38px → 52px，其余列不变；`.sw-pick-score-cell` 用 flex column + 1px gap，行高不变。
+
+---
+
+## 67. 评级校准与数据漂移（v2.0 · 2026-12-10）
+
+P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核对的输出。
+
+**评级校准**
+- `lib/picks.js` 的 `perf()` 增加 `calibration`：按 `scorecard.grade` 聚合批次数、命中率（hit/judged 汇总）、均值超额（各批 `windows[window].excess` 均值）。
+- 超额样本 ≥3 批才 `enough: true`；不足时 UI 显示「样本不足，先观察」，不用两批样本下结论。
+- 实测（`.tmp/p2-check.mjs` 构造 4 批）：A 档 2 批、命中 70%、均值超额 +2.50%。
+
+**数据漂移**
+- 新增 `lib/drift.js`：固定切点 PSI。**切点必须固定**——早期版本按当期分位数切桶，整体平移后计数依旧均匀、PSI 恒为 0（同分布与平移分布都返回 0，暴露后改掉）。
+- `EDGES`：`chg60 = [-50,-30,-20,-10,-5,0,5,10,20,30,50]`、`turnoverRate = [0,1,2,3,5,8,12,20,30,50,100]`、`amount = [1e7,3e7,1e8,3e8,1e9,3e9,1e10,3e10,1e11]`。
+- `distributionOf(rows)` 落库每批候选池计数；`driftBetween(base, curr)` 给各指标 PSI 与 `max`；`levelOf`：>0.25 alert、>0.1 watch、否则 stable。空桶按 0.5 样本平滑。
+- `screen.js` 的 `runScreen()` 返回 `poolDistribution`（对 `stageA` 的行计算）；`index.js` 的 `saveBatch()` 落库并用上一批算 `batch.drift`；`perf()` 取最近两批带分布的结果。
+- 实测：同分布 PSI = 0；整体平移 PSI = 3.589 判 alert；构造批次 `b3→b4` 被识别为漂移。
+
+**UI**
+- 成绩盘点页在「按规则的成绩」下追加两张卡：评级校准（A/B/C/D 四行）与数据漂移（from → to · PSI · 等级 · 三指标明细）。
+- 新增 i18n：`pick.calibration / calibHint / gradeCol / batchesCol / calibExcess / calibThin / drift / driftHint / drift.{stable,watch,alert,unknown}`（中英各一套）。
+
+**边界**
+- 漂移只比较「候选池分布」，不比较分数本身；分数口径变了（权重、阈值改动）时 PSI 未必告警，因为池子没变。
+- 校准依赖 `scorecard.windows[window]`，批次还没到窗口时不计入。
+
+**验收**：`node .tmp/p2-check.mjs` 全过；`npm test` 82/82、`npm run verify` 8/8；截图 `.tmp/shot-pick-score-{light,dark}.png`。
+
+
+---
+
+## 68. P2 第二批：出场策略 / 参数敏感性 / 因子 IC（v1.9.3 · 2026-12-10）
+
+### 68.1 出场策略（回答「该不该止盈」）
+
+`lib/picks.js` 新增模块级 `EXIT_POLICIES`：
+
+| id | 规则 |
+| --- | --- |
+| `hold` | 持到窗口末（现行口径） |
+| `tp` | 区间内收盘价首次 ≥ T+1 开盘价 × 1.12 时按该价出场 |
+| `sl` | 首次 ≤ 开盘价 × 0.92 时止损出场 |
+| `both` | 先触发者 |
+
+- `statsOf(point, { policy, series })` 逐票算 `exitPriceOf()`；触发则用触发价、否则用窗口末收盘价，统计里多出 `exited` / `exitedShare`。
+- `computeScorecard(batch, { exitPolicy })` 接受白名单值（默认 `hold`），批次评级也随策略变。
+- `perf()` 返回 `exitPolicies`：四种策略各重算一遍，给 `batches/samples/hitRate/avgExcess/best/worst`。
+- 设置项 `picks.exitPolicy` 默认 `hold`，`POST /picks/settings` 接受 `hold|tp|sl|both`。
+
+### 68.2 参数敏感性（只在已有批次内切）
+
+`perf().sensitivity`：对每批 `members.slice(0, topN)`（N=3/5/8/12）重算评分卡，聚合 `batches/hitRate/avgExcess`。
+限制：筛选时没存全量候选的成交额与量比，无法按「提高成交额门槛」重跑；能做的是**取前 N 只**这一维，且样本不足时 N 越大批次越少。
+
+### 68.3 因子 IC
+
+`perf().factorIc`：逐批算 `factorStats.members` 与窗口收益的 Spearman 秩相关，跨批聚合 `ic`（均值）、`t`（用批间标准差）、`significant`（|t| ≥ 2 且批数 ≥ 8）。
+用途是**监控**而非自动调权：样本 < 20 批时按 IC 改权重视为用噪声调参；当前 0~4 批，全部「不显著」是预期结果。
+
+### 68.4 前端
+
+成绩盘点页新增两张卡：「出场策略」（四行 × 批次/命中/均值超额）与「因子 IC」（趋势/量价/资金/振幅的 IC、显著性，及取前 N 只的敏感性）。i18n 中英各补 20 个键。
+
+### 68.5 验收
+
+- `node --check` 通过；`npm test` 82/82；`npm run verify` 8/8；i18n 键中英各存在两份（脚本 `check-keys` 校验 10 个关键键均为 2）。
+- 合成数据：A 先冲高 +13% 再回落，hold +18% / tp +13%（提前出场 `exited=1`）/ sl +18% / both +13%，说明触发价与窗口末价的取舍符合预期。
+- 预览截图：`.tmp/shot-pick-score-{light,dark}.png`。
+
+
+---
+
+## 69. 规则版本对比（v1.9.4 · 2026-12-10）
+
+设计文档 §22 早就写了「批次要记 `ruleVersions`，否则改阈值后旧成绩无法追溯」，但一直没有对应的统计。本节把它补上。
+
+### 69.1 数据来源
+
+`saveBatch()` 在创建批次时写入：
+
+- `batch.ruleVersions = { [presetId]: version }` —— 本次筛选用的规则快照版本；
+- `member.presetVersion` —— 每个成员命中的规则版本（用于展示/追溯）。
+
+规则每次编辑都会 `version + 1` 并把旧快照推进 `history`，所以「v2 的批次」与「v3 的批次」是可区分的。
+
+### 69.2 聚合口径
+
+`perf().ruleVersions`：按 `规则 + 版本` 分组，每组只取该批中**命中该规则**的成员，重跑一次 `computeScorecard({ ...batch, members: scoped })`，读 `current` 的 `judged / hit / excess`。这样得到的是「这条规则的这个版本单独看我赚了多少」，而不是把整个批次的成绩重复记账。
+
+输出字段：`presetId / version / name / batches / samples / judged / hitRate / avgExcess`，按规则名、版本号倒序排列。
+
+### 69.3 为什么值得单独做
+
+改一次阈值（例如把强势突破的涨幅上限从 8% 收到 7%）会让前后批次不可比。没有这张表时，「强势突破 4 批 61% 命中」混着 v1 和 v3 的数据，无法回答「这次收紧到底有没有用」。有了版本列，同一规则的历史版本可以并排对照。
+
+### 69.4 前端
+
+成绩盘点页在「评级校准」之后插入「规则版本」卡（规则/版本/批次/样本/命中/均值超额），`perf.ruleVersions` 为空时不渲染。i18n 中英各补 `pick.ruleVersion / pick.ruleVersionHint / pick.versionCol / pick.ruleCol / pick.samplesCol`。
+
+### 69.5 验收
+
+- `npm test` 82/82（含 i18n 全量键校验：zh 994 / en 994 / used 775，无缺失）。
+- `node --check` 通过；预览截图 `.tmp/shot-pick-score-{light,dark}.png` 中「强势突破 v3 → v2」两行并列，数值与 `perf()` 输出一致。
