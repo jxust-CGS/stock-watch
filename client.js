@@ -464,6 +464,8 @@ window.__ModuleLoader__.load({
       'pick.closed': '已结束',
       'pick.deleted': '已删除',
       'pick.noMembers': '这一批没有成员',
+      'pick.addToWatch': '加入自选',
+      'pick.addedWatch': '已在自选',
       'pick.bench': '基准',
       'pick.missingBench': '基准缺失 {count} 只，已从命中率分母中剔除',
       'pick.benchBoth': '基准 500 / 2000',
@@ -1389,6 +1391,8 @@ window.__ModuleLoader__.load({
       'pick.closed': 'Closed',
       'pick.deleted': 'Deleted',
       'pick.noMembers': 'No members in this batch',
+      'pick.addToWatch': 'Add to watchlist',
+      'pick.addedWatch': 'In watchlist',
       'pick.bench': 'Benchmark',
       'pick.missingBench': '{count} sample(s) skipped: benchmark data missing',
       'pick.benchBoth': 'Bench 500 / 2000',
@@ -2360,7 +2364,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-metric em{font-style:normal;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-metric b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
 .sw-pick-table{display:flex;flex-direction:column;gap:2px;font-size:12px}
-.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.15fr) 56px minmax(0,1fr) 40px 62px 118px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.15fr) 56px minmax(0,1fr) 40px 62px 118px 62px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-pick-add{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;padding:2px 6px;font:inherit;font-size:11px;line-height:1.4;white-space:nowrap;cursor:pointer;transition:border-color .12s ease,color .12s ease}
+.sw-pick-add:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
+.sw-pick-add:disabled{opacity:.45;cursor:default}
 .sw-pick-trow:nth-child(even){background:var(--dsw-alias-bg-layer-2)}
 .sw-pick-thead{color:var(--dsw-alias-label-secondary);font-size:11px;background:transparent!important}
 .sw-pick-name{display:flex;flex-direction:column;min-width:0}
@@ -10578,7 +10585,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       : tab === 'quality'
                       ? h(QualityPanel, { t, ruleSets: data?.ruleSets || [] })
                       : tab === 'picks'
-                      ? h(PickPanel, { data, settings: settings.picks, onChanged: applyData })
+                      ? h(PickPanel, { data, settings: settings.picks, onChanged: applyData, onAddStock: addStock })
                       : h(SettingsPage, {
                             settings,
                             sources: data ? data.sources : null,
@@ -10788,7 +10795,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }
         }
 
-        function PickPanel({ data, settings, onChanged }) {
+        function PickPanel({ data, settings, onChanged, onAddStock }) {
+          const watched = new Set(((data && data.stocks) || []).map((item) => item.code))
           const rules = (data && (data.pickRules || data.pickPresets)) || []
           // 筛选页只展示启用的规则；停用的规则保留在「规则」页里，历史批次仍带版本号
           const presets = rules.filter((item) => item.enabled !== false)
@@ -12089,6 +12097,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('span', {}, t('pick.entry')),
                       // 收益是「截至哪一天」的收盘价，不写日期容易被当成实时值
                       h('span', {}, card && card.current && card.current.d ? `${t('pick.return')} · ${pickDayLabel(card.current.d)}` : t('pick.return')),
+                      h('span', {}, ''),
                     ),
                     ...(batch.members || []).map((member, memberIndex) => {
                       const series = pickSeries(batch, member)
@@ -12143,6 +12152,17 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                                 ),
                               )
                             : null,
+                        ),
+                        h(
+                          'button',
+                          {
+                            className: 'sw-pick-add',
+                            type: 'button',
+                            disabled: watched.has(member.code) || !onAddStock,
+                            title: watched.has(member.code) ? t('pick.addedWatch') : t('pick.addToWatch'),
+                            onClick: () => onAddStock && onAddStock(member.code),
+                          },
+                          watched.has(member.code) ? t('pick.addedWatch') : `+ ${t('pick.addToWatch')}`,
                         ),
                       )
                     }),
