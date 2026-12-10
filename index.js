@@ -30,12 +30,15 @@ import { buildSchedule, normalizeSchedule } from './lib/schedule.js'
 import { createAnomalyMonitor } from './lib/anomaly.js'
 import { localDate, reviewRecords } from './lib/review.js'
 import {
+  COST_PCT,
   MARKETS,
   DEFAULT_LIMIT,
   PRESETS,
   TRACK_DAYS,
+  WINDOWS,
   cloneRule,
   createRule,
+  describeConditions,
   editRule,
   normalizeSelection,
   paramsHash,
@@ -47,6 +50,16 @@ import {
   setRuleEnabled,
 } from './lib/presets.js'
 import { runScreen } from './lib/screen.js'
+import {
+  BASE_SCORE,
+  CONCEPT_BONUS_MAX,
+  CONCEPT_HEAT,
+  ENRICH,
+  FACTOR_BLEND,
+  REGIME,
+  SCORECARD,
+  SCORECARD_WEIGHTS,
+} from './lib/scoring.js'
 import { BENCHMARKS, batchId, computeScorecard, createPickStore } from './lib/picks.js'
 import { BACKTEST_DAYS, BACKTEST_WINDOWS, judgeLiveDecisions, loadSeries, replayRuleSet } from './lib/backtest.js'
 import { buildLedger, ledgerCsv } from './lib/ledger.js'
@@ -3909,6 +3922,43 @@ export function apply(ctx) {
           }
           return
         }
+      }
+      if (route === '/scoring' && request.method === 'GET') {
+        // 评分口径的唯一来源：数字来自 lib/scoring.js，规则权重实时读用户注册表，
+        // 这样设置页的「查看评分标准」不会与代码脱节。
+        const presets = pickRules()
+          .slice()
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((rule) => ({
+            id: rule.id,
+            name: rule.name,
+            enabled: rule.enabled !== false,
+            version: rule.version || 1,
+            weight: rule.weight,
+            holdDays: rule.holdDays,
+            window: rule.window,
+            invert: rule.invert || [],
+            conditions: describeConditions(rule),
+          }))
+        sendJSON(response, 200, {
+          ok: true,
+          data: {
+            baseScore: BASE_SCORE,
+            conceptBonusMax: CONCEPT_BONUS_MAX,
+            factorBlend: FACTOR_BLEND,
+            conceptHeat: CONCEPT_HEAT,
+            scorecardWeights: SCORECARD_WEIGHTS,
+            scorecard: SCORECARD,
+            regime: REGIME,
+            enrich: ENRICH,
+            windows: WINDOWS,
+            costPct: COST_PCT,
+            noiseBand: 0.3,
+            trackDays: TRACK_DAYS,
+            presets,
+          },
+        })
+        return
       }
       if (route === '/tasks' && request.method === 'GET') {
         sendJSON(response, 200, {

@@ -882,6 +882,42 @@ window.__ModuleLoader__.load({
       'settings.newsScope.watch': '仅自选',
       'settings.saved': '设置已保存',
       'settings.title': '设置',
+      'settings.scoringOpen': '查看评分标准',
+      'scoring.title': '评分标准',
+      'scoring.lead': '当前版本实际生效的口径，数字随规则编辑实时变化',
+      'scoring.step.gate': '硬门槛',
+      'scoring.step.percentile': '分位化',
+      'scoring.step.industry': '行业中性',
+      'scoring.step.weight': '加权',
+      'scoring.step.bonus': '题材加成',
+      'scoring.step.rank': '排序',
+      'scoring.step.enrich': '精筛',
+      'scoring.step.review': '模型复核',
+      'scoring.stockTitle': '个股评分（0~100）',
+      'scoring.stockHint': '只在通过硬门槛的候选里排序，不做过滤',
+      'scoring.trend': '趋势',
+      'scoring.volume': '量价',
+      'scoring.capital': '资金',
+      'scoring.missing': '缺字段的因子剔除后重新归一，不按中位数顶替，缺项记在 partial 里。',
+      'scoring.bonusTitle': '题材加成',
+      'scoring.bonusHint': '最多加满 8 分，用于同分区间微调',
+      'scoring.cardTitle': '批次评分卡',
+      'scoring.cardHint': '建仓后每交易日记一个点，主窗口默认 T+5',
+      'scoring.excess': '超额收益',
+      'scoring.hitRate': '命中率',
+      'scoring.drawdown': '回撤',
+      'scoring.consistency': '多窗口一致性',
+      'scoring.cardMeta': '成本 {cost}% 双边 · 超额噪声带 {noise}pp · 跟踪 {track} 个交易日',
+      'scoring.grades': '等级',
+      'scoring.regimeTitle': '大盘评分',
+      'scoring.regimeHint': '不参与个股排序，只影响弱势降级与冲突检测',
+      'scoring.rulesTitle': '各规则权重',
+      'scoring.rulesHint': '改规则即改这里，悬停可看门槛',
+      'scoring.colName': '规则',
+      'scoring.colWeight': '趋势 / 量价 / 资金',
+      'scoring.colHold': '持有',
+      'scoring.note': '分数只在同一批内可比：分位化按当批候选池算，行业不足 3 只时退回全池；数据源不同（东财 / 新浪兜底）会改变基数，跨批次比较需谨慎。',
+      'scoring.loading': '加载中…',
       'settings.subtitle': '通用 · 消息通道 · 数据通道',
       'settings.general': '通用',
       'settings.detailLayout': '详情面板布局',
@@ -1813,6 +1849,42 @@ window.__ModuleLoader__.load({
       'settings.quotesEvery': 'Interval',
       'settings.saved': 'Settings saved',
       'settings.title': 'Settings',
+      'settings.scoringOpen': 'Scoring rules',
+      'scoring.title': 'Scoring rules',
+      'scoring.lead': 'The rules currently in force; numbers track your rule edits',
+      'scoring.step.gate': 'Hard gates',
+      'scoring.step.percentile': 'Percentile',
+      'scoring.step.industry': 'Industry neutral',
+      'scoring.step.weight': 'Weighted',
+      'scoring.step.bonus': 'Theme bonus',
+      'scoring.step.rank': 'Rank',
+      'scoring.step.enrich': 'Shortlist',
+      'scoring.step.review': 'LLM review',
+      'scoring.stockTitle': 'Stock score (0-100)',
+      'scoring.stockHint': 'Ranks candidates that already passed the gates; never filters',
+      'scoring.trend': 'Trend',
+      'scoring.volume': 'Volume',
+      'scoring.capital': 'Capital',
+      'scoring.missing': 'Missing factors are dropped and the rest re-normalised; nothing is filled with a median, and gaps are listed in partial.',
+      'scoring.bonusTitle': 'Theme bonus',
+      'scoring.bonusHint': 'Up to 8 points, only to break ties',
+      'scoring.cardTitle': 'Batch scorecard',
+      'scoring.cardHint': 'One point per trading day; primary window defaults to T+5',
+      'scoring.excess': 'Excess return',
+      'scoring.hitRate': 'Hit rate',
+      'scoring.drawdown': 'Drawdown',
+      'scoring.consistency': 'Window consistency',
+      'scoring.cardMeta': 'round-trip cost {cost}% · noise band {noise}pp · tracked {track} trading days',
+      'scoring.grades': 'Grades',
+      'scoring.regimeTitle': 'Market score',
+      'scoring.regimeHint': 'Does not rank stocks; drives the weak-market downgrade and conflict checks',
+      'scoring.rulesTitle': 'Weights per rule',
+      'scoring.rulesHint': 'Editing a rule changes this table; hover for its gates',
+      'scoring.colName': 'Rule',
+      'scoring.colWeight': 'Trend / Volume / Capital',
+      'scoring.colHold': 'Hold',
+      'scoring.note': 'Scores are only comparable inside one batch: percentiles are computed on that batch pool, falling back to the whole pool when an industry has fewer than 3 names; a different data source (eastmoney vs sina fallback) shifts the base, so cross-batch comparison is approximate.',
+      'scoring.loading': 'Loading…',
       'settings.subtitle': 'General · Push channels · Data sources',
       'settings.general': 'General',
       'settings.detailLayout': 'Detail panel layout',
@@ -2246,6 +2318,26 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-proposal-foot{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .sw-proposal-foot>span{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-tertiary)}
 .sw-proposal-hint{flex:1;min-height:0;overflow:auto;padding:18px 14px;font-size:13px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
+.sw-scoring-card{width:min(760px,100%)}
+.sw-scoring-body{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.sw-scoring-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sw-scoring-step{padding:2px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.sw-scoring-arrow{color:var(--dsw-alias-label-tertiary);font-size:11px}
+.sw-scoring-sec{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
+.sw-scoring-sec>header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sw-scoring-sec h4{margin:0;font-size:12.5px;font-weight:650;color:var(--dsw-alias-label-primary)}
+.sw-formula{margin:0;padding:8px 10px;border-radius:8px;border:1px dashed var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);font:11.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+.sw-scoring-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.sw-stack{display:flex;height:10px;border-radius:999px;overflow:hidden;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base)}
+.sw-stack>span{display:block;height:100%}
+.sw-stack-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.sw-grade{display:flex;gap:6px;flex-wrap:wrap}
+.sw-grade>span{padding:2px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.sw-scoring-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.sw-scoring-table th,.sw-scoring-table td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-weight:400}
+.sw-scoring-table th{color:var(--dsw-alias-label-tertiary);font-weight:500}
+.sw-scoring-table tr:last-child td{border-bottom:0}
+.sw-scoring-table td:first-child{color:var(--dsw-alias-label-primary)}
 
 /* Pick module -------------------------------------------------------- */
 .sw-pick{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
@@ -2608,7 +2700,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-layout-handle{cursor:grab;color:var(--dsw-alias-label-tertiary);font-size:12px;letter-spacing:1px;user-select:none}
 .sw-layout-name{flex:0 0 auto;max-width:22%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--dsw-alias-label-primary)}
 .sw-layout-badge{flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-tertiary)}
-.sw-layout-badge[data-half='true']{border-color:var(--dsw-alias-state-info-primary);color:var(--dsw-alias-state-info-primary)}
+.sw-layout-badge[data-half='true']{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .sw-layout-sample{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-layout-actions{display:flex;gap:4px;margin-left:auto}
 .sw-layout-actions .sw-btn{min-width:24px;padding:0 6px}
@@ -2738,6 +2830,25 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       if (Math.abs(n) >= 1e8) return `${(n / 1e8).toFixed(2)} 亿`
       if (Math.abs(n) >= 1e4) return `${(n / 1e4).toFixed(2)} 万`
       return n.toFixed(0)
+    }
+
+    // 与 Host 的 SCORE_BANDS 保持同一张表；客户端本地算档位，避免旧快照里没有 band
+    // 字段或后端热更新滞后时整屏都是「平盘」。
+    const SCORE_BANDS = [
+      { min: 55, zh: '强烈看多', en: 'Strong bullish' },
+      { min: 30, zh: '看多', en: 'Bullish' },
+      { min: 6, zh: '观望偏多', en: 'Lean bullish' },
+      { min: -5, zh: '平盘', en: 'Flat' },
+      { min: -29, zh: '观望偏空', en: 'Lean bearish' },
+      { min: -54, zh: '看空', en: 'Bearish' },
+      { min: -Infinity, zh: '强烈看空', en: 'Strong bearish' },
+    ]
+
+    function bandOf(score) {
+      const n = Number(score)
+      if (!Number.isFinite(n)) return SCORE_BANDS[3]
+      const clamped = Math.max(-100, Math.min(100, n))
+      return SCORE_BANDS.find((band) => clamped >= band.min) || SCORE_BANDS[SCORE_BANDS.length - 1]
     }
 
     function toneOf(value) {
@@ -3101,7 +3212,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               'div',
               { className: 'sw-hero-side' },
               advice ? h(ActionPill, { action: advice.action }) : null,
-              advice && advice.band ? h('span', { className: 'sw-band' }, advice.band.zh) : null,
+              advice ? h('span', { className: 'sw-band' }, bandOf(advice.score).zh) : null,
               h(
                 'div',
                 { className: 'sw-score-row' },
@@ -4560,6 +4671,316 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return h('span', { className: 'sw-title-info', title: text, 'aria-label': text, tabIndex: 0 }, '!')
         }
 
+        const SCORING_FLOW = [
+          'gate',
+          'percentile',
+          'industry',
+          'weight',
+          'bonus',
+          'rank',
+          'enrich',
+          'review',
+        ]
+
+        function scoringShare(value) {
+          return `${Math.round((Number(value) || 0) * 100)}%`
+        }
+
+        function scoringFormula(value) {
+          const number = Number(value)
+          if (!Number.isFinite(number)) return '--'
+          return number.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')
+        }
+
+        function ScoringDialog({ onClose }) {
+          const [spec, setSpec] = useState(null)
+          const [error, setError] = useState('')
+          const [busy, setBusy] = useState(true)
+
+          useEffect(() => {
+            let alive = true
+            api('/scoring')
+              .then((value) => {
+                if (alive) setSpec(value)
+              })
+              .catch((err) => {
+                if (alive) setError(err && err.message ? err.message : String(err))
+              })
+              .finally(() => {
+                if (alive) setBusy(false)
+              })
+            return () => {
+              alive = false
+            }
+          }, [])
+
+          const blend = (spec && spec.factorBlend) || {}
+          const heat = (spec && spec.conceptHeat) || {}
+          const weights = (spec && spec.scorecardWeights) || {}
+          const card = (spec && spec.scorecard) || {}
+          const regime = (spec && spec.regime) || {}
+          const presets = (spec && spec.presets) || []
+          const grades = card.gradeCuts || {}
+          const windows = (spec && spec.windows) || []
+
+          const stack = [
+            ['excess', weights.excess, 0.85],
+            ['hitRate', weights.hitRate, 0.62],
+            ['drawdown', weights.drawdown, 0.42],
+            ['consistency', weights.consistency, 0.24],
+          ].filter((item) => Number.isFinite(item[1]) && item[1] > 0)
+
+          const stockFormula = [
+            `score = base + ${scoringFormula(spec && spec.conceptBonusMax)} × 题材分`,
+            `base  = ${scoringFormula(spec && spec.baseScore)} × Σ(w × f) / Σ(w)`,
+            '',
+            `trend    = ${scoringShare(blend.trendChg60)} × 60日涨幅分位 + ${scoringShare(blend.trendMa20)} × MA20 偏离分位`,
+            `volume   = ${scoringShare(blend.volumeRatio)} × 量比分位 + ${scoringShare(blend.turnover)} × 换手分位`,
+            `capital  = ${scoringShare(blend.mainPct)} × 主力净占比分位 + ${scoringShare(blend.net3)} × 3日主力净额/流通市值分位`,
+          ].join('\n')
+
+          const heatFormula = [
+            `热度 = ${scoringFormula(heat.changeWeight)} × 板块涨幅分位 + ${scoringFormula(heat.breadthWeight)} × 上涨家数占比`,
+            `热门 = 热度 ≥ ${scoringFormula(heat.hotThreshold)}`,
+            `题材分 = min(1, 最高热度 × ${scoringFormula(heat.primary)} + 次高 × ${scoringFormula(heat.secondary)})`,
+          ].join('\n')
+
+          const cardFormula = [
+            'score = 100 × ( 超额 × w1 + 命中率 × w2 + 回撤 × w3 + 一致性 × w4 )',
+            '',
+            `超额分 = clamp01((超额pp + ${scoringFormula(card.excessScale)}) / ${scoringFormula((card.excessScale || 3) * 2)})`,
+            `回撤分 = 1 − min(1, |最大回撤| / ${scoringFormula(card.drawdownNorm)})`,
+            `一致性 = T+${windows.join(' / T+')} 里超额为正的窗口占比`,
+          ].join('\n')
+
+          const regimeFormula = [
+            'score = clamp(指数平均涨跌 × ' + scoringFormula(regime.changeScale) + `, ±${scoringFormula(regime.changeCap)})`,
+            `      + 站上 MA20 ? +${scoringFormula(regime.ma20Bonus)} : −${scoringFormula(regime.ma20Bonus)}`,
+            `      + clamp(5 日涨幅 × ${scoringFormula(regime.fiveDayScale)}, ±${scoringFormula(regime.fiveDayCap)})`,
+          ].join('\n')
+
+          return h(
+            'div',
+            { className: 'sw-proposal' },
+            h(
+              'div',
+              { className: 'sw-proposal-card sw-scoring-card' },
+              h(
+                'div',
+                { className: 'sw-proposal-head' },
+                h(
+                  'div',
+                  null,
+                  h('b', null, t('scoring.title')),
+                  h('span', { className: 'sw-hint' }, t('scoring.lead')),
+                ),
+                h(
+                  'button',
+                  { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: onClose },
+                  '✕',
+                ),
+              ),
+              h(
+                'div',
+                { className: 'sw-scoring-body' },
+                busy ? h('div', { className: 'sw-skel', style: { height: 120 } }) : null,
+                error ? h('div', { className: 'sw-error' }, error) : null,
+                spec
+                  ? h(
+                      React.Fragment,
+                      null,
+                      h(
+                        'div',
+                        { className: 'sw-scoring-flow' },
+                        SCORING_FLOW.map((step, index) =>
+                          h(
+                            React.Fragment,
+                            { key: step },
+                            index > 0 ? h('span', { className: 'sw-scoring-arrow' }, '→') : null,
+                            h('span', { className: 'sw-scoring-step' }, t(`scoring.step.${step}`)),
+                          ),
+                        ),
+                      ),
+                      h(
+                        'section',
+                        { className: 'sw-scoring-sec' },
+                        h(
+                          'header',
+                          null,
+                          h('h4', null, t('scoring.stockTitle')),
+                          h('span', { className: 'sw-hint' }, t('scoring.stockHint')),
+                        ),
+                        h('div', { className: 'sw-formula' }, stockFormula),
+                        h(
+                          'div',
+                          { className: 'sw-scoring-legend' },
+                          h('span', null, `${t('scoring.trend')} w₁`),
+                          h('span', null, `${t('scoring.volume')} w₂`),
+                          h('span', null, `${t('scoring.capital')} w₃`),
+                        ),
+                        h('div', { className: 'sw-hint' }, t('scoring.missing')),
+                      ),
+                      h(
+                        'section',
+                        { className: 'sw-scoring-sec' },
+                        h(
+                          'header',
+                          null,
+                          h('h4', null, t('scoring.bonusTitle')),
+                          h('span', { className: 'sw-hint' }, t('scoring.bonusHint')),
+                        ),
+                        h('div', { className: 'sw-formula' }, heatFormula),
+                      ),
+                      h(
+                        'section',
+                        { className: 'sw-scoring-sec' },
+                        h(
+                          'header',
+                          null,
+                          h('h4', null, t('scoring.cardTitle')),
+                          h('span', { className: 'sw-hint' }, t('scoring.cardHint')),
+                        ),
+                        h('div', { className: 'sw-formula' }, cardFormula),
+                        h(
+                          'div',
+                          { className: 'sw-stack' },
+                          stack.map(([key, value, alpha]) =>
+                            h('span', {
+                              key,
+                              style: {
+                                width: `${Math.max(2, Math.round(value * 100))}%`,
+                                background: `color-mix(in srgb, var(--dsw-alias-brand-primary) ${Math.round(
+                                  alpha * 100,
+                                )}%, transparent)`,
+                              },
+                            }),
+                          ),
+                        ),
+                        h(
+                          'div',
+                          { className: 'sw-stack-legend' },
+                          [
+                            [t('scoring.excess'), weights.excess],
+                            [t('scoring.hitRate'), weights.hitRate],
+                            [t('scoring.drawdown'), weights.drawdown],
+                            [t('scoring.consistency'), weights.consistency],
+                          ].map(([label, value]) =>
+                            h('span', { key: label }, `${label} ${scoringShare(value)}`),
+                          ),
+                        ),
+                        h(
+                          'div',
+                          { className: 'sw-grade' },
+                          [
+                            ['A', grades.A],
+                            ['B', grades.B],
+                            ['C', grades.C],
+                            ['D', null],
+                          ].map(([grade, cut]) =>
+                            h(
+                              'span',
+                              { key: grade },
+                              cut === null
+                                ? `${grade} < ${scoringFormula(grades.C)}`
+                                : `${grade} ≥ ${scoringFormula(cut)}`,
+                            ),
+                          ),
+                        ),
+                        h(
+                          'div',
+                          { className: 'sw-hint' },
+                          t('scoring.cardMeta')
+                            .replace('{cost}', scoringFormula(spec.costPct))
+                            .replace('{noise}', scoringFormula(spec.noiseBand))
+                            .replace('{track}', String(spec.trackDays)),
+                        ),
+                      ),
+                      h(
+                        'section',
+                        { className: 'sw-scoring-sec' },
+                        h(
+                          'header',
+                          null,
+                          h('h4', null, t('scoring.regimeTitle')),
+                          h('span', { className: 'sw-hint' }, t('scoring.regimeHint')),
+                        ),
+                        h('div', { className: 'sw-formula' }, regimeFormula),
+                        h(
+                          'div',
+                          { className: 'sw-grade' },
+                          (regime.bands || []).map((band) =>
+                            h(
+                              'span',
+                              { key: band.regime },
+                              band.min === null || band.min === undefined
+                                ? `${band.regime}`
+                                : `${band.regime} ≥ ${scoringFormula(band.min)}`,
+                            ),
+                          ),
+                        ),
+                      ),
+                      h(
+                        'section',
+                        { className: 'sw-scoring-sec' },
+                        h(
+                          'header',
+                          null,
+                          h('h4', null, t('scoring.rulesTitle')),
+                          h('span', { className: 'sw-hint' }, t('scoring.rulesHint')),
+                        ),
+                        h(
+                          'table',
+                          { className: 'sw-scoring-table' },
+                          h(
+                            'thead',
+                            null,
+                            h(
+                              'tr',
+                              null,
+                              h('th', null, t('scoring.colName')),
+                              h('th', null, t('scoring.colWeight')),
+                              h('th', null, t('scoring.colHold')),
+                            ),
+                          ),
+                          h(
+                            'tbody',
+                            null,
+                            presets.map((preset) =>
+                              h(
+                                'tr',
+                                { key: preset.id, style: preset.enabled ? undefined : { opacity: 0.55 } },
+                                h(
+                                  'td',
+                                  { title: (preset.conditions || []).join(' · ') },
+                                  `${preset.name}${preset.enabled ? '' : ' (停用)'}`,
+                                ),
+                                h(
+                                  'td',
+                                  null,
+                                  [
+                                    scoringShare((preset.weight || {}).trend),
+                                    scoringShare((preset.weight || {}).volume),
+                                    scoringShare((preset.weight || {}).capital),
+                                  ].join(' / '),
+                                ),
+                                h(
+                                  'td',
+                                  null,
+                                  `${(preset.holdDays || [])[0] ?? '--'}~${(preset.holdDays || [])[1] ?? '--'} 日`,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      h('div', { className: 'sw-hint' }, t('scoring.note')),
+                    )
+                  : null,
+              ),
+            ),
+          )
+        }
+
         function SettingsPage(props) {
           const settings = props.settings || {}
           const [holdScanEveryMin, setHoldScanEveryMin] = useState(Number(settings.holdScanEveryMin) || 60)
@@ -4582,6 +5003,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [pushMessage, setPushMessage] = useState('')
           const [pushOk, setPushOk] = useState(true)
           const [layoutOpen, setLayoutOpen] = useState(false)
+          const [scoringOpen, setScoringOpen] = useState(false)
 
           const CHANNEL_FIELDS = {
             dingtalk: [['webhook', 'push.webhook'], ['secret', 'push.secret']],
@@ -4827,6 +5249,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return h(
             'div',
             { className: 'sw-import' },
+            scoringOpen ? h(ScoringDialog, { onClose: () => setScoringOpen(false) }) : null,
             h(
               'div',
               { className: 'sw-import-head' },
@@ -4834,6 +5257,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 'span',
                 { style: { fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 } },
                 t('settings.title'),
+              ),
+              h(
+                'button',
+                {
+                  className: 'sw-btn sw-btn-sm',
+                  type: 'button',
+                  style: { marginLeft: 'auto' },
+                  onClick: () => setScoringOpen(true),
+                },
+                t('settings.scoringOpen'),
               ),
               props.onClose
                   ? h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', style: { marginLeft: 'auto' }, onClick: props.onClose }, '✕')
@@ -12222,7 +12655,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                               ? '—'
                               : [
                                   h('b', { key: 's' }, `${Number(shown.score) > 0 ? '+' : ''}${shown.score}`),
-                                  h('em', { key: 'a' }, shown.band ? shown.band.zh : t(`action.${shown.action || 'flat'}`)),
+                                  h('em', { key: 'a' }, bandOf(shown.score).zh),
                                 ]
                             : '',
                         ),
