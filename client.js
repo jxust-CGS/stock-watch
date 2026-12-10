@@ -917,7 +917,7 @@ window.__ModuleLoader__.load({
       'scoring.rulesTitle': '各规则权重',
       'scoring.rulesHint': '改规则即改这里，悬停可看门槛',
       'scoring.colName': '规则',
-      'scoring.colWeight': '趋势 / 量价 / 资金',
+      'scoring.colWeight': '趋势 / 量价 / 资金 / 振幅',
       'scoring.colHold': '持有',
       'scoring.note': '分数只在同一批内可比：分位化按当批候选池算，行业不足 3 只时退回全池；数据源不同（东财 / 新浪兜底）会改变基数，跨批次比较需谨慎。',
       'scoring.loading': '加载中…',
@@ -1887,7 +1887,7 @@ window.__ModuleLoader__.load({
       'scoring.rulesTitle': 'Weights per rule',
       'scoring.rulesHint': 'Editing a rule changes this table; hover for its gates',
       'scoring.colName': 'Rule',
-      'scoring.colWeight': 'Trend / Volume / Capital',
+      'scoring.colWeight': 'Trend / Volume / Capital / Amp',
       'scoring.colHold': 'Hold',
       'scoring.note': 'Scores are only comparable inside one batch: percentiles are computed on that batch pool, falling back to the whole pool when an industry has fewer than 3 names; a different data source (eastmoney vs sina fallback) shifts the base, so cross-batch comparison is approximate.',
       'scoring.loading': 'Loading…',
@@ -4746,9 +4746,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             `score = base + ${scoringFormula(spec && spec.conceptBonusMax)} × 题材分`,
             `base  = ${scoringFormula(spec && spec.baseScore)} × Σ(w × f) / Σ(w)`,
             '',
-            `trend    = ${scoringShare(blend.trendChg60)} × 60日涨幅分位 + ${scoringShare(blend.trendMa20)} × MA20 偏离分位`,
+            `trend    = ${scoringShare(blend.trendChg20)} × 20日涨幅分位 + ${scoringShare(blend.trendMa20)} × MA20 偏离分位`,
             `volume   = ${scoringShare(blend.volumeRatio)} × 量比分位 + ${scoringShare(blend.turnover)} × 换手分位`,
             `capital  = ${scoringShare(blend.mainPct)} × 主力净占比分位 + ${scoringShare(blend.net3)} × 3日主力净额/流通市值分位`,
+            'amp      = 1 − 20日振幅分位（振幅越低越好）',
           ].join('\n')
 
           const heatFormula = [
@@ -4758,11 +4759,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           ].join('\n')
 
           const cardFormula = [
-            'score = 100 × ( 超额 × w1 + 命中率 × w2 + 回撤 × w3 + 一致性 × w4 )',
+            weights.consistency > 0
+              ? 'score = 100 × ( 超额 × w1 + 命中率 × w2 + 回撤 × w3 + 一致性 × w4 )'
+              : `score = 100 × ( 超额 × w1 + 命中率 × w2 + 回撤 × w3 )  ·  口径 v${card.version || 1}`,
             '',
             `超额分 = clamp01((超额pp + ${scoringFormula(card.excessScale)}) / ${scoringFormula((card.excessScale || 3) * 2)})`,
             `回撤分 = 1 − min(1, |最大回撤| / ${scoringFormula(card.drawdownNorm)})`,
-            `一致性 = T+${windows.join(' / T+')} 里超额为正的窗口占比`,
+            `一致性 = T+${windows.join(' / T+')} 里超额为正的窗口占比${weights.consistency > 0 ? '' : '（仅展示，不计分）'}`,
           ].join('\n')
 
           const regimeFormula = [
@@ -4973,6 +4976,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                                     scoringShare((preset.weight || {}).trend),
                                     scoringShare((preset.weight || {}).volume),
                                     scoringShare((preset.weight || {}).capital),
+                                    scoringShare((preset.weight || {}).amp),
                                   ].join(' / '),
                                 ),
                                 h(

@@ -36,7 +36,7 @@ check('个股满分 = 基数 + 题材加成', () => {
 })
 
 check('因子配比各自成对相加为 1', () => {
-  assert.ok(Math.abs(FACTOR_BLEND.trendChg60 + FACTOR_BLEND.trendMa20 - 1) < 1e-9)
+  assert.ok(Math.abs(FACTOR_BLEND.trendChg20 + FACTOR_BLEND.trendMa20 - 1) < 1e-9)
   assert.ok(Math.abs(FACTOR_BLEND.volumeRatio + FACTOR_BLEND.turnover - 1) < 1e-9)
   assert.ok(Math.abs(FACTOR_BLEND.mainPct + FACTOR_BLEND.net3 - 1) < 1e-9)
 })
