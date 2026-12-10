@@ -2240,6 +2240,21 @@ export function apply(ctx) {
       const kind = known ? known.kind : /^5/.test(code) ? 'etf' : 'astock'
       const stock = known || { code, secid, kind, name: code }
       try {
+        const fresh = state.snapshots[code]
+        if (fresh && fresh.advice && fresh.quote) {
+          rows.push({
+            code,
+            name: fresh.name || stock.name || code,
+            price: fresh.quote.price,
+            changePct: fresh.quote.changePct,
+            score: fresh.advice.score,
+            action: fresh.advice.action,
+            summary: fresh.advice.summary,
+            reasons: (fresh.advice.reasons || []).slice(0, 2),
+            fromSnapshot: true,
+          })
+          return
+        }
         const quoteResult = await sources.quotes([stock]).catch(() => ({ quotes: new Map() }))
         const raw = (quoteResult.quotes && quoteResult.quotes.get(code)) || state.snapshots[code]?.quote || null
         const quote = normalizeQuote(raw, kind)
@@ -2256,7 +2271,7 @@ export function apply(ctx) {
         )
         const boards = Array.isArray(boardResult.boards) ? boardResult.boards : []
         const industry = boards.find((board) => board.kind === 'industry') || boards[0] || null
-        const [industryBars, peerResult] = await Promise.all([
+        const [industryBars, peerResult, newsResult] = await Promise.all([
           industry
             ? cached(`bkline:${industry.code}`, BOARD_TTL, () => sources.klineSecid(`90.${industry.code}`, 8)).catch(
                 () => ({ bars: [] }),
@@ -2267,6 +2282,9 @@ export function apply(ctx) {
                 peers: [],
               }))
             : Promise.resolve({ peers: [] }),
+          cached(`news:${code}`, NEWS_TTL, () => sources.news(quote.name || stock.name, 6)).catch(() => ({
+            news: null,
+          })),
         ])
         const peers = (peerResult.peers || []).filter((peer) => peer.code !== code).slice(0, 6)
         const advice = Market.analyze({
@@ -2276,7 +2294,7 @@ export function apply(ctx) {
           peers,
           market: marketFor(kind),
           industryTrend: Market.summarizeIndustry(industryBars.bars || []),
-          news: state.snapshots[code]?.news || null,
+          news: newsResult.news || state.snapshots[code]?.news || null,
         })
         rows.push({
           code,

@@ -466,6 +466,7 @@ window.__ModuleLoader__.load({
       'pick.noMembers': '这一批没有成员',
       'pick.addToWatch': '加入自选',
       'pick.computeScore': '计算评分',
+      'pick.computeScoreHint': '按盯盘同一套规则临时打分（−100 ~ +100，结论为加仓 / 持有 / 观望 / 减仓 / 回避），不写入自选与历史',
       'pick.computing': '计算中…',
       'pick.addedWatch': '已在自选',
       'pick.bench': '基准',
@@ -1395,6 +1396,7 @@ window.__ModuleLoader__.load({
       'pick.noMembers': 'No members in this batch',
       'pick.addToWatch': 'Add to watchlist',
       'pick.computeScore': 'Compute score',
+      'pick.computeScoreHint': 'Temporary score using the same rules as the watchlist (−100 to +100, action add / hold / watch / trim / avoid). Not saved to watchlist or history.',
       'pick.computing': 'Computing…',
       'pick.addedWatch': 'In watchlist',
       'pick.bench': 'Benchmark',
@@ -2372,7 +2374,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-pick-score-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;padding:2px 4px;font:inherit;font-size:10.5px;line-height:1.4;cursor:pointer;white-space:nowrap}
 .sw-pick-score-btn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .sw-pick-score-btn:disabled{opacity:.5;cursor:default}
-.sw-pick-myscore{font-size:12px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.sw-pick-myscore{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
+.sw-pick-myscore em{font-style:normal;font-size:9.5px;font-weight:400;color:var(--dsw-alias-label-tertiary)}
 .sw-pick-add{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;width:24px;height:24px;padding:0;font:inherit;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .12s ease,color .12s ease}
 .sw-pick-add:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .sw-pick-add:disabled{opacity:.45;cursor:default}
@@ -12135,7 +12138,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           className: 'sw-pick-score-btn',
                           type: 'button',
                           disabled: scoreBusy,
-                          title: t('pick.computeScore'),
+                          title: t('pick.computeScoreHint'),
                           onClick: () => computeScores(batch.members),
                         },
                         scoreBusy ? t('pick.computing') : t('pick.computeScore'),
@@ -12205,10 +12208,17 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                             title: scoreRow
                               ? scoreRow.error
                                 ? scoreRow.error
-                                : `${scoreRow.action || ''} · ${scoreRow.summary || ''}`
+                                : `${scoreRow.action ? t(`action.${scoreRow.action}`) : ''} · ${scoreRow.summary || ''}`
                               : '',
                           },
-                          scoreRow ? (scoreRow.error ? '—' : String(scoreRow.score)) : '',
+                          scoreRow
+                            ? scoreRow.error
+                              ? '—'
+                              : [
+                                  h('b', { key: 's' }, `${Number(scoreRow.score) > 0 ? '+' : ''}${scoreRow.score}`),
+                                  h('em', { key: 'a' }, t(`action.${scoreRow.action || 'watch'}`)),
+                                ]
+                            : '',
                         ),
                         h(
                           'button',
