@@ -466,7 +466,7 @@ window.__ModuleLoader__.load({
       'pick.noMembers': '这一批没有成员',
       'pick.addToWatch': '加入自选',
       'pick.computeScore': '计算评分',
-      'pick.computeScoreHint': '按盯盘同一套规则临时打分（−100 ~ +100，结论为加仓 / 持有 / 观望 / 减仓 / 回避），不写入自选与历史',
+      'pick.computeScoreHint': '与自选详情同一套 ±100 技术面评分；批次里已有分数时直接显示，不再重复请求',
       'pick.computing': '计算中…',
       'pick.addedWatch': '已在自选',
       'pick.bench': '基准',
@@ -846,7 +846,8 @@ window.__ModuleLoader__.load({
       'action.hold': '持有',
       'action.watch': '观望',
       'action.trim': '减仓',
-      'action.avoid': '回避',
+      'action.flat': '平盘',
+  'action.avoid': '回避',
       'news.pos': '偏多',
       'news.neg': '偏空',
       'news.neutral': '中性',
@@ -1396,7 +1397,7 @@ window.__ModuleLoader__.load({
       'pick.noMembers': 'No members in this batch',
       'pick.addToWatch': 'Add to watchlist',
       'pick.computeScore': 'Compute score',
-      'pick.computeScoreHint': 'Temporary score using the same rules as the watchlist (−100 to +100, action add / hold / watch / trim / avoid). Not saved to watchlist or history.',
+      'pick.computeScoreHint': 'Same ±100 technical score as the watchlist detail; uses the stored batch score when present',
       'pick.computing': 'Computing…',
       'pick.addedWatch': 'In watchlist',
       'pick.bench': 'Benchmark',
@@ -1776,7 +1777,8 @@ window.__ModuleLoader__.load({
       'action.hold': 'Hold',
       'action.watch': 'Wait',
       'action.trim': 'Trim',
-      'action.avoid': 'Avoid',
+      'action.flat': 'Flat',
+  'action.avoid': 'Avoid',
       'news.pos': 'Positive',
       'news.neg': 'Negative',
       'news.neutral': 'Neutral',
@@ -2466,6 +2468,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-fc-reason span{color:var(--dsw-alias-label-secondary)}
 .sw-fc-empty{font-size:11px;color:var(--dsw-alias-label-tertiary);padding:4px 0}
 .sw-fc-score-note{margin-top:10px;font-size:10px;color:var(--dsw-alias-label-tertiary)}
+.sw-band{font-size:11px;color:var(--dsw-alias-label-secondary);letter-spacing:.02em}
 .sw-score-row{display:flex;align-items:flex-end;justify-content:flex-end;gap:14px}
 .sw-position{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-bottom:8px}
 .sw-position-label{font-size:10px;color:var(--dsw-alias-label-tertiary)}
@@ -2683,7 +2686,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 @media (max-width:900px){.sw-body{grid-template-columns:1fr}.sw-col-left{border-right:none;border-bottom:1px solid var(--dsw-alias-border-l1);max-height:42vh}.sw-cards{grid-template-columns:1fr}.sw-hero{flex-direction:column;gap:12px}.sw-hero-side{align-items:flex-start;min-width:0}}
 `
 
-    const ACTIONS = ['add', 'hold', 'watch', 'trim', 'avoid']
+    const ACTIONS = ['add', 'hold', 'watch', 'flat', 'trim', 'avoid']
     const ACTION_CLASS = {
       add: 'sw-pill-up',
       hold: 'sw-pill-warn',
@@ -3098,6 +3101,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               'div',
               { className: 'sw-hero-side' },
               advice ? h(ActionPill, { action: advice.action }) : null,
+              advice && advice.band ? h('span', { className: 'sw-band' }, advice.band.zh) : null,
               h(
                 'div',
                 { className: 'sw-score-row' },
@@ -12150,6 +12154,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       const last = series.length ? series[series.length - 1] : null
                       const latest = last ? last.p : null
                       const scoreRow = scores[member.code] || null
+                      const own = Number.isFinite(member.score) ? member : null
+                      const shown = own ? { score: member.score, action: member.action, band: member.band } : scoreRow
                       const gross =
                         Number.isFinite(latest) && Number.isFinite(member.entryPrice) && member.entryPrice > 0
                           ? (latest / member.entryPrice - 1) * 100
@@ -12204,19 +12210,19 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           'span',
                           {
                             className: 'sw-pick-myscore',
-                            style: scoreTone(scoreRow && scoreRow.score),
-                            title: scoreRow
-                              ? scoreRow.error
-                                ? scoreRow.error
-                                : `${scoreRow.action ? t(`action.${scoreRow.action}`) : ''} · ${scoreRow.summary || ''}`
+                            style: scoreTone(shown && shown.score),
+                            title: shown
+                              ? shown.error
+                                ? shown.error
+                                : `${shown.band ? shown.band.zh : shown.action ? t(`action.${shown.action}`) : ''}${shown.summary ? ` · ${shown.summary}` : ''}`
                               : '',
                           },
-                          scoreRow
-                            ? scoreRow.error
+                          shown
+                            ? shown.error
                               ? '—'
                               : [
-                                  h('b', { key: 's' }, `${Number(scoreRow.score) > 0 ? '+' : ''}${scoreRow.score}`),
-                                  h('em', { key: 'a' }, t(`action.${scoreRow.action || 'watch'}`)),
+                                  h('b', { key: 's' }, `${Number(shown.score) > 0 ? '+' : ''}${shown.score}`),
+                                  h('em', { key: 'a' }, shown.band ? shown.band.zh : t(`action.${shown.action || 'flat'}`)),
                                 ]
                             : '',
                         ),

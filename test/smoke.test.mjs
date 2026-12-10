@@ -10,7 +10,7 @@ import { parseCron, cronMatches, minuteKey } from '../lib/cron.js'
 import { resolveDependencies } from '../lib/deps.js'
 import { inferKind, KINDS } from '../lib/discovery.js'
 import { extractCodes } from '../lib/importer.js'
-import { computeTrend } from '../lib/market.js'
+import { computeTrend, scoreBand } from '../lib/market.js'
 import { builtinOutputTemplates, previewTemplate } from '../lib/render.js'
 import { inferSecid, parseDecisions } from '../lib/report.js'
 import { reviewRecords } from '../lib/review.js'
@@ -77,6 +77,20 @@ test('rule evaluation and output template preview work offline', () => {
   assert.ok(preview && typeof preview.output === 'string' && preview.output.length > 0)
   assert.ok(typeof preview.pushText === 'string' && preview.pushText.length > 0)
   assert.ok(typeof preview.html === 'string' && preview.html.includes('<!doctype html>'))
+})
+
+test('score bands map to the seven-level Chinese conclusion ladder', () => {
+  assert.equal(scoreBand(95).id, 'strong-bull')
+  assert.equal(scoreBand(95).action, 'add')
+  assert.equal(scoreBand(70).id, 'bull')
+  assert.equal(scoreBand(40).id, 'lean-bull')
+  assert.equal(scoreBand(0).id, 'flat')
+  assert.equal(scoreBand(0).action, 'flat')
+  assert.equal(scoreBand(-40).id, 'lean-bear')
+  assert.equal(scoreBand(-70).id, 'bear')
+  assert.equal(scoreBand(-95).id, 'strong-bear')
+  assert.equal(scoreBand(-95).zh, '强烈看空')
+  assert.equal(scoreBand(120).id, 'strong-bull')
 })
 
 test('computeTrend calculates indicators from deterministic bars', () => {
