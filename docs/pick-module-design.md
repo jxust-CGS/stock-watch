@@ -2275,4 +2275,16 @@ P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核�
   4. 按成交额降序取前 `size` 只，返回结构与原来一致（code/name/price/changePct/marketCap）。
 - 实测（真实网络）：食品饮料 → 会稽山 -5.22%、东鹏饮料 +1.33%、古井贡酒 -3.56%；银行 → 农业银行 +0.94%、兴业银行 -0.21%；白酒 → 五粮液 -2.41%、泸州老窖 -2.01%。单次 220–410ms。
 - 校验：`node --check` 通过，`npm test` 87/87，`npm run verify` 8/8。
-- 遗留：`marketBoards`（领涨概念）仍是 clist 单源，待补 datacenter 概念板块涨幅榜。
+- 遗留（已修，见 §75）：`marketBoards`（领涨概念）曾为 clist 单源，现回退新浪板块榜。
+
+
+---
+
+## 75. 领涨概念：clist 被阻断时回退新浪板块榜（v1.9.9 · 2026-12-11）
+
+- 现象：「市场情绪」下方的领涨概念恒为空，与「同类个股」同根——本机到 `push2.eastmoney.com` 的 clist/ulist 被阻断（同域 slist、stock/get 正常）。
+- 探测结论：`vip.stock.finance.sina.com.cn/q/view/newFLJK.php?param=class` 返回 GBK 的 `var S_Finance_bankuai_class = {"gn_hwqc":"gn_hwqc,华为汽车,97,…,−3.1479,…"}`，字段 0=code、1=name、5=changePct，正是概念板块涨幅榜；`param=gn` 给的其实是行业（`hangye_ZA01`），`newSinaHy.php` 也是行业；EM `datacenter reportName=RPT_BK_LIST` 不存在（code 9501）。故选新浪 class 榜。
+- 实现（`lib/sources.js`）：`marketBoards` adapter 先试 clist，异常或空结果时 `return sinaMarketBoards(size)`。`sinaMarketBoards(size)` 拉 `param=class`、`TextDecoder('gbk')` 解码、截取首个 `{` 到末个 `}` 再 `JSON.parse`、映射为 `{ code, name, changePct, up: null, down: null }`、按 changePct 降序取前 size。
+- 影响：消费方 `flow.js` 已用 `(board.up || 0)` 保护；但新源没有上涨/下跌家数，概念热度里「上涨家数占比」那半权重会退化为 0，热度分数主要由板块涨幅决定——抓取层不做假数据，宁缺勿造。
+- 实测：`marketBoards(8)` → 水产品 1.76 / 振兴沈阳 1.76 / 内贸规划 1.74 / 生物燃料 1.58…，492ms（含 clist 失败）。重载后跑一次 `scan`，`~/.dsh/stock-watch/state.json` 的 `market.topBoards` 变为新源 12 条且 `stale=false`、`source=live`。
+- 提交：`c9bb19c 领涨概念：clist 被阻断时用新浪板块榜兜底（GBK 解码 + JSON 映射）`。
