@@ -2978,14 +2978,17 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
     // - 强烈看多 / 看多 / 看空 / 强烈看空：沿用原来的彩色 pill（涨红跌绿），不动；
     // - 观望偏多 → 偏多、平盘 → 平盘、观望偏空 → 偏空：三档灰色递进，越深越不看好。
     // 原先 lean-bull 与 lean-bear 都映射到 action=watch，列表里都显示「观望」，分不出来。
+    // 彩色四档显示动作词（加仓/持有/减仓/回避），灰色三档显示方向词（偏多/平盘/偏空）。
+    // 用户给的口径：强烈看多→加仓、看多→持有、观望偏多→偏多、平盘→平盘、
+    //              观望偏空→偏空、看空→减仓、强烈看空→回避。
     const RATING_OF_BAND = {
-      'strong-bull': { cls: 'sw-pill-up' },
-      bull: { cls: 'sw-pill-warn' },
+      'strong-bull': { cls: 'sw-pill-up', action: 'add' },
+      bull: { cls: 'sw-pill-warn', action: 'hold' },
       'lean-bull': { cls: 'sw-rating', level: 'bull' },
       flat: { cls: 'sw-rating', level: 'flat' },
       'lean-bear': { cls: 'sw-rating', level: 'bear' },
-      bear: { cls: 'sw-pill-down' },
-      'strong-bear': { cls: 'sw-pill-down' },
+      bear: { cls: 'sw-pill-down', action: 'trim' },
+      'strong-bear': { cls: 'sw-pill-down', action: 'avoid' },
     }
 
     function ratingOf(advice, translate) {
@@ -3002,7 +3005,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
         }
       }
       if (hit) {
-        return { level: null, cls: hit.cls, label: band.zh || '', title: band.zh || '' }
+        return {
+          level: null,
+          cls: hit.cls,
+          label: translate(`action.${hit.action}`),
+          title: band.zh || '',
+        }
       }
       // 没有档位（老数据）：按分数退回三档灰
       const score = Number(advice.score)
