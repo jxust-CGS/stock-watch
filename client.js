@@ -2179,14 +2179,16 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .sw-row-advice{display:flex;align-items:center;gap:6px;min-width:0;justify-content:flex-end}
 .sw-row-advice .sw-pill{cursor:default}
-.sw-rating{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:600;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:default}
-.sw-rating[data-band='strong-bull']{color:#fff;background:#C62828}
-.sw-rating[data-band='bull']{color:#3E0000;background:#FF5252}
-.sw-rating[data-band='lean-bull']{color:#7F1D1D;background:#FFCDD2}
-.sw-rating[data-band='flat']{color:#1A1A1A;background:#9E9E9E}
-.sw-rating[data-band='lean-bear']{color:#0B2E0D;background:#C8E6C9}
-.sw-rating[data-band='bear']{color:#0B2E0D;background:#4CAF50}
-.sw-rating[data-band='strong-bear']{color:#fff;background:#1B5E20}
+/* 评级：统一中性底 + 左侧色点，颜色只做方向提示，不跟行情涨跌色抢 */
+.sw-rating{display:inline-flex;align-items:center;gap:5px;height:16px;padding:0 8px 0 6px;border-radius:5px;font-size:10px;font-weight:600;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:default;color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
+.sw-rating::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--rating-dot);box-shadow:0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary) 14%,transparent)}
+.sw-rating[data-band='strong-bull']{--rating-dot:#C62828}
+.sw-rating[data-band='bull']{--rating-dot:#EF5350}
+.sw-rating[data-band='lean-bull']{--rating-dot:#FF8A80}
+.sw-rating[data-band='flat']{--rating-dot:#9E9E9E}
+.sw-rating[data-band='lean-bear']{--rating-dot:#A5D6A7}
+.sw-rating[data-band='bear']{--rating-dot:#4CAF50}
+.sw-rating[data-band='strong-bear']{--rating-dot:#1B5E20}
 .sw-row-advice-text{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .sw-row-price{font-size:13px;font-weight:600}
 .sw-row-pct{font-size:11px}
