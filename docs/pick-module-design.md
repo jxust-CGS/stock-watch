@@ -2173,3 +2173,52 @@ P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核�
 
 - `npm test` 82/82（含 i18n 全量键校验：zh 994 / en 994 / used 775，无缺失）。
 - `node --check` 通过；预览截图 `.tmp/shot-pick-score-{light,dark}.png` 中「强势突破 v3 → v2」两行并列，数值与 `perf()` 输出一致。
+
+
+---
+
+## 70. 两套评分的口径对齐（v1.10.1 · 2026-12-10）
+
+系统里有两种「分数」，此前只在名称上区分（排序分 / 技术面），用户仍会把它们当成同一件事。本节把关系讲清楚，并补一个跨尺度的可比量。
+
+### 70.1 两把尺子是什么
+
+| | 排序分（0~100） | 技术面分（±100） |
+| --- | --- | --- |
+| 来源 | `lib/screen.js` 的 `scoreCandidates()` | `lib/market.js` 的 `analyze()` |
+| 含义 | 在本批候选中的相对强弱（分位加权） | 单票多空信号的加权和 |
+| 用途 | **决定入选与排序**、影响批次评级 | 只在批次表、详情页展示，**不参与排序** |
+| 稳定性 | 依赖本批截面，换一批就变 | 依赖该票自身历史，跨批可比 |
+
+关键点：排序分是**相对**的（同一只票在不同批次里分数不同），技术面分是**绝对**的（同一只票在任何批次里分数一致）。把它们混着比较没有意义。
+
+### 70.2 新增：批内技术面分位
+
+`runScreen()` 在返回前对候选列表算一次分位（候选 ≥5 只且有技术面分时才做）：
+
+- `candidate.techPct` / `member.techPct` = 本批中技术面分**低于**该票的比例（0~100，越小越强）；
+- 回填到 `members`（members 在 candidateView 之前构建，按代码对齐）；
+- 前端只在悬停时显示「技术面 20% 分位（本批越小越强）」，不占版面。
+
+这样「同一批里技术面算强还是弱」有了可比口径，同时明确它不改变入选次序。
+
+### 70.3 弹窗与文档
+
+「查看评分标准」弹窗的「个股评分」段末尾新增一行提示：0~100 决定入选次序，±100 只展示不排序。旧的批次没有 `techPct`，前端自动退回到通用说明，不会显示错的值。
+
+### 70.4 验收
+
+`npm test` 82/82（含 i18n 全量键校验）、`node --check` 通过；新批次（本次改动之后生成）才会带 `techPct`。
+
+
+---
+
+## 71. P3-3 口径盘点（v1.9.5 · 2026-12-11）
+
+- 结论先行：「同池等权基准」在 P0-4 就已经落地，不需要重做——`saveBatch()` 把当批候选（`price>0`，封顶 `POOL_SAMPLE`）写入 `batch.poolCodes`，`picks.js` 的 `poolReturnOf/poolExcessOf` 逐日算等权净值并进入 `statsOf` 的 `poolReturn/poolExcess`，批次卡片已显示「同池等权 +x%」。
+- 因此 P3 剩下的只有「口径盘点」。实现方式：不新开页面，扩展现有的「设置 → 查看评分标准」弹窗（`ScoringDialog`），在末尾新增「阈值与数据」段：
+  - 表结构与「各规则权重」一致（`.sw-scoring-table`），五行分别是行情刷新、异动监控、资讯刷新、批次任务、推送；
+  - 数值直接取自当前 `settings`（`autoQuotes/autoQuoteMin`、`anomaly.intervalSec/jumpPct/volumeRatio/cooldownMin`、`newsEnabled/newsEveryMin`、`push.enabled/maxPerDay`），改设置即时反映，避免文档与实现漂移；
+  - 批次任务一行是固定事实文案：选股 15:10 / 跟踪 15:25 · 交易日 · 批次保留 30 个交易日、运行历史保留 200 条。
+- 实现细节：`SettingsPage` 调用处补传 `settings`；`ScoringDialog({ onClose, settings })` 内新增 `dataRows()`；i18n 新增 15 个 `scoring.data.*` 键（中英各一份；EN 块最初误插进 ZH 字典，靠 `npm test` 的「ZH/EN 键集合一致」用例发现并修好）。
+- 验收：`node --check` 通过；`npm test` 82/82（含 i18n 覆盖与键集合一致性）；`npm run verify` 8/8；预览页 `.tmp/shot-scoring-light.png` 与 `.tmp/crop-gates.png` 确认新段与既有段在字号、行高、分隔线上完全一致。

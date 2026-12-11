@@ -448,6 +448,7 @@ window.__ModuleLoader__.load({
       'pick.sortScore': '排序分',
       'pick.techFace': '技术面',
       'pick.techHint': '技术面为 ±100 的绝对形态分，只作参考，不参与排序与入选',
+      'pick.techPct': '技术面 {pct}% 分位（本批越小越强）',
       'pick.grade': '评级',
       'pick.excess': '超额',
       'pick.members': '入选',
@@ -935,6 +936,7 @@ window.__ModuleLoader__.load({
       'scoring.volume': '量价',
       'scoring.capital': '资金',
       'scoring.missing': '缺字段的因子剔除后重新归一，不按中位数顶替，缺项记在 partial 里。',
+      'scoring.twoScales': '注意两把尺子：这个 0~100 决定入选次序；技术面是另一套 ±100 分，只在批次表与详情展示，不参与排序，批次内另有分位可横向比较。',
       'scoring.bonusTitle': '题材加成',
       'scoring.bonusHint': '最多加满 8 分，用于同分区间微调',
       'scoring.cardTitle': '批次评分卡',
@@ -953,6 +955,23 @@ window.__ModuleLoader__.load({
       'scoring.colWeight': '趋势 / 量价 / 资金 / 振幅',
       'scoring.colHold': '持有',
       'scoring.note': '分数只在同一批内可比：分位化按当批候选池算，行业不足 3 只时退回全池；数据源不同（东财 / 新浪兜底）会改变基数，跨批次比较需谨慎。',
+
+      'scoring.dataTitle': '阈值与数据',
+      'scoring.dataHint': '取自当前设置，改设置即时生效',
+      'scoring.data.quotes': '行情刷新',
+      'scoring.data.anomaly': '异动监控',
+      'scoring.data.news': '资讯刷新',
+      'scoring.data.batch': '批次任务',
+      'scoring.data.push': '推送',
+      'scoring.data.every': '每',
+      'scoring.data.minutes': '分钟',
+      'scoring.data.items': '条',
+      'scoring.data.off': '已关闭',
+      'scoring.data.jump': '涨幅',
+      'scoring.data.volumeRatio': '量比',
+      'scoring.data.cooldown': '冷却',
+      'scoring.data.dailyMax': '每日 ≤',
+      'scoring.data.batchValue': '选股 15:10 / 跟踪 15:25 · 交易日 · 批次保留 30 个交易日、运行历史保留 200 条',
       'scoring.loading': '加载中…',
       'settings.subtitle': '通用 · 消息通道 · 数据通道',
       'settings.general': '通用',
@@ -1451,6 +1470,7 @@ window.__ModuleLoader__.load({
       'pick.sortScore': 'Rank score',
       'pick.techFace': 'Tech',
       'pick.techHint': 'Tech score is an absolute ±100 pattern score for reference only; it does not affect ranking',
+      'pick.techPct': 'Tech score at {pct}th percentile (lower is stronger)',
       'pick.grade': 'Grade',
       'pick.excess': 'Excess',
       'pick.members': 'Picks',
@@ -1938,6 +1958,7 @@ window.__ModuleLoader__.load({
       'scoring.volume': 'Volume',
       'scoring.capital': 'Capital',
       'scoring.missing': 'Missing factors are dropped and the rest re-normalised; nothing is filled with a median, and gaps are listed in partial.',
+      'scoring.twoScales': 'Two rulers: this 0-100 decides the ranking; the technical score is a separate +/-100 scale shown in the batch table and detail only, never used for ranking.',
       'scoring.bonusTitle': 'Theme bonus',
       'scoring.bonusHint': 'Up to 8 points, only to break ties',
       'scoring.cardTitle': 'Batch scorecard',
@@ -1956,6 +1977,22 @@ window.__ModuleLoader__.load({
       'scoring.colWeight': 'Trend / Volume / Capital / Amp',
       'scoring.colHold': 'Hold',
       'scoring.note': 'Scores are only comparable inside one batch: percentiles are computed on that batch pool, falling back to the whole pool when an industry has fewer than 3 names; a different data source (eastmoney vs sina fallback) shifts the base, so cross-batch comparison is approximate.',
+      'scoring.dataTitle': 'Gates & data',
+      'scoring.dataHint': 'Read from current settings; changes apply immediately',
+      'scoring.data.quotes': 'Quote refresh',
+      'scoring.data.anomaly': 'Anomaly watch',
+      'scoring.data.news': 'News refresh',
+      'scoring.data.batch': 'Batch tasks',
+      'scoring.data.push': 'Push',
+      'scoring.data.every': 'every',
+      'scoring.data.minutes': 'min',
+      'scoring.data.items': 'items',
+      'scoring.data.off': 'off',
+      'scoring.data.jump': 'change',
+      'scoring.data.volumeRatio': 'vol ratio',
+      'scoring.data.cooldown': 'cooldown',
+      'scoring.data.dailyMax': 'daily ≤',
+      'scoring.data.batchValue': 'screen 15:10 / track 15:25 on trading days · batches kept 30 days, runs kept 200',
       'scoring.loading': 'Loading…',
       'settings.subtitle': 'General · Push channels · Data sources',
       'settings.general': 'General',
@@ -4770,7 +4807,44 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return number.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')
         }
 
-        function ScoringDialog({ onClose }) {
+        function ScoringDialog({ onClose, settings }) {
+          // 口径盘点：把散落在设置页的刷新节奏、阈值与保留策略收在一处，
+          // 数字直接取自当前设置，避免文档与实现漂移。
+          const dataRows = () => {
+            const cfg = settings || {}
+            const anomaly = cfg.anomaly || {}
+            const push = cfg.push || {}
+            const minutes = (value) => (Number.isFinite(Number(value)) ? `${Number(value)}` : '--')
+            return [
+              {
+                label: t('scoring.data.quotes'),
+                value: cfg.autoQuotes
+                  ? `${t('scoring.data.every')} ${minutes(cfg.autoQuoteMin)} ${t('scoring.data.minutes')}`
+                  : t('scoring.data.off'),
+              },
+              {
+                label: t('scoring.data.anomaly'),
+                value: `${minutes(anomaly.intervalSec)}s · ${t('scoring.data.jump')} ≥ ${Number(anomaly.jumpPct) || 0}% · ${t('scoring.data.volumeRatio')} ≥ ${Number(anomaly.volumeRatio) || 0} · ${t('scoring.data.cooldown')} ${minutes(anomaly.cooldownMin)} ${t('scoring.data.minutes')}`,
+              },
+              {
+                label: t('scoring.data.news'),
+                value: cfg.newsEnabled
+                  ? `${t('scoring.data.every')} ${minutes(cfg.newsEveryMin)} ${t('scoring.data.minutes')}`
+                  : t('scoring.data.off'),
+              },
+              {
+                label: t('scoring.data.batch'),
+                value: t('scoring.data.batchValue'),
+              },
+              {
+                label: t('scoring.data.push'),
+                value: push.enabled
+                  ? `${t('scoring.data.dailyMax')} ${minutes(push.maxPerDay)} ${t('scoring.data.items')}`
+                  : t('scoring.data.off'),
+              },
+            ]
+          }
+
           const [spec, setSpec] = useState(null)
           const [error, setError] = useState('')
           const [busy, setBusy] = useState(true)
@@ -4900,6 +4974,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           h('span', null, `${t('scoring.capital')} w₃`),
                         ),
                         h('div', { className: 'sw-hint' }, t('scoring.missing')),
+                        h('div', { className: 'sw-hint' }, t('scoring.twoScales')),
                       ),
                       h(
                         'section',
@@ -5051,6 +5126,27 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                                   `${(preset.holdDays || [])[0] ?? '--'}~${(preset.holdDays || [])[1] ?? '--'} 日`,
                                 ),
                               ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      h(
+                        'section',
+                        { className: 'sw-scoring-sec' },
+                        h(
+                          'header',
+                          null,
+                          h('h4', null, t('scoring.dataTitle')),
+                          h('span', { className: 'sw-hint' }, t('scoring.dataHint')),
+                        ),
+                        h(
+                          'table',
+                          { className: 'sw-scoring-table' },
+                          h(
+                            'tbody',
+                            null,
+                            ...dataRows().map((row) =>
+                              h('tr', { key: row.label }, h('td', null, row.label), h('td', null, row.value)),
                             ),
                           ),
                         ),
@@ -5331,7 +5427,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return h(
             'div',
             { className: 'sw-import' },
-            scoringOpen ? h(ScoringDialog, { onClose: () => setScoringOpen(false) }) : null,
+            scoringOpen ? h(ScoringDialog, { onClose: () => setScoringOpen(false), settings }) : null,
             h(
               'div',
               { className: 'sw-import-head' },
@@ -12728,7 +12824,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           Number.isFinite(member.techScore)
                             ? h(
                                 'span',
-                                { className: 'sw-pick-score-sub', title: t('pick.techHint') },
+                                {
+                                  className: 'sw-pick-score-sub',
+                                  title: Number.isFinite(member.techPct)
+                                    ? t('pick.techPct').replace('{pct}', String(100 - member.techPct))
+                                    : t('pick.techHint'),
+                                },
                                 `${pickNumber(member.techScore)}${member.band ? ` ${member.band.zh}` : ''}`,
                               )
                             : null,
