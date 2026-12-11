@@ -2192,6 +2192,31 @@ export function apply(ctx) {
   }
 
   /**
+   * News for a stock is looked up by current name, former names and the code.
+   * After a rename the provider usually indexes articles under the old name,
+   * so a single-name query silently returns nothing.
+   */
+  function newsKeywords(stock, quote) {
+    const list = [quote && quote.name, stock && stock.name, ...((stock && stock.aliases) || []), stock && stock.code]
+      .map((item) => String(item || '').trim())
+      .filter(Boolean)
+    return [...new Set(list)]
+  }
+
+  /** Keeps the watchlist name in sync with the quote and remembers former names. */
+  function trackRename(stock, quote) {
+    if (!stock || !quote) return false
+    const from = String(stock.name || '').trim()
+    const to = String(quote.name || '').trim()
+    if (!from || !to || from === to) return false
+    stock.aliases = [...new Set([...(stock.aliases || []), from])].slice(-6)
+    stock.name = to
+    state.renames = [...(state.renames || []), { code: stock.code, from, to, at: Date.now() }].slice(-30)
+    cache.delete(`news:${stock.code}`)
+    return true
+  }
+
+  /**
    * Manual news refresh: bypasses the fetch cache so the button always talks to
    * the provider. `codes` narrows it to one stock (detail view), otherwise the
    * whole watchlist is refreshed.
@@ -2206,9 +2231,8 @@ export function apply(ctx) {
     let updated = 0
     await mapLimit(targets, 3, async (stock) => {
       const snapshot = state.snapshots[stock.code] || {}
-      const name = snapshot.quote?.name || snapshot.name || stock.name
       try {
-        const result = await sources.news(name, 6)
+        const result = await sources.news(newsKeywords(stock, snapshot.quote), 6)
         if (result?.news) {
           const next = { ...snapshot, news: result.news, newsAt: Date.now() }
           state.snapshots[stock.code] = next
@@ -2325,7 +2349,7 @@ export function apply(ctx) {
                 peers: [],
               }))
             : Promise.resolve({ peers: [] }),
-          cached(`news:${code}`, NEWS_TTL, () => sources.news(quote.name || stock.name, 6)).catch(() => ({
+          cached(`news:${code}`, NEWS_TTL, () => sources.news(newsKeywords(stock, quote), 6)).catch(() => ({
             news: null,
           })),
         ])
@@ -2397,6 +2421,7 @@ export function apply(ctx) {
         await new Promise((resolve) => setTimeout(resolve, 120))
         const raw = quoteResult.quotes.get(stock.code) || state.snapshots[stock.code]?.quote || null
         const quote = normalizeQuote(raw, stock.kind)
+        trackRename(stock, quote)
         const klineResult = await cached(`kline:${stock.secid}`, KLINE_TTL, () => sources.kline(stock, 70)).catch(
           () => ({ bars: [], source: null }),
         )
@@ -2421,7 +2446,7 @@ export function apply(ctx) {
               }))
             : Promise.resolve({ peers: [], source: null }),
           newsAgenda && newsAgenda.has(stock.code) && quote
-            ? cached(`news:${stock.code}`, NEWS_TTL, () => sources.news(quote.name || stock.name, 6)).catch(() => ({
+            ? cached(`news:${stock.code}`, NEWS_TTL, () => sources.news(newsKeywords(stock, quote), 6)).catch(() => ({
                 news: null,
                 source: null,
               }))
