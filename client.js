@@ -2974,31 +2974,40 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       avoid: 'sw-pill-down',
     }
 
-    // 七档结论收敛成三档评级：偏多 / 平盘 / 偏空。
-    // 原先 lean-bull 与 lean-bear 都映射到 action=watch，列表里都是「观望」，分不出来。
+    // 评级列按七档结论渲染：
+    // - 强烈看多 / 看多 / 看空 / 强烈看空：沿用原来的彩色 pill（涨红跌绿），不动；
+    // - 观望偏多 → 偏多、平盘 → 平盘、观望偏空 → 偏空：三档灰色递进，越深越不看好。
+    // 原先 lean-bull 与 lean-bear 都映射到 action=watch，列表里都显示「观望」，分不出来。
     const RATING_OF_BAND = {
-      'strong-bull': 'bull',
-      bull: 'bull',
-      'lean-bull': 'bull',
-      flat: 'flat',
-      'lean-bear': 'bear',
-      bear: 'bear',
-      'strong-bear': 'bear',
+      'strong-bull': { cls: 'sw-pill-up' },
+      bull: { cls: 'sw-pill-warn' },
+      'lean-bull': { cls: 'sw-rating', level: 'bull' },
+      flat: { cls: 'sw-rating', level: 'flat' },
+      'lean-bear': { cls: 'sw-rating', level: 'bear' },
+      bear: { cls: 'sw-pill-down' },
+      'strong-bear': { cls: 'sw-pill-down' },
     }
 
     function ratingOf(advice, translate) {
       if (!advice) return null
-      const bandId = advice.band && advice.band.id
-      let level = RATING_OF_BAND[bandId]
-      if (!level) {
-        const score = Number(advice.score)
-        level = !Number.isFinite(score) ? 'flat' : score >= 6 ? 'bull' : score <= -5 ? 'bear' : 'flat'
+      const band = advice.band || null
+      const hit = band && RATING_OF_BAND[band.id]
+      const level = hit && hit.level
+      if (level) {
+        return {
+          level,
+          cls: 'sw-rating',
+          label: translate(`rating.${level}`),
+          title: band.zh || '',
+        }
       }
-      return {
-        level,
-        label: translate(`rating.${level}`),
-        title: advice.band && advice.band.zh ? advice.band.zh : '',
+      if (hit) {
+        return { level: null, cls: hit.cls, label: band.zh || '', title: band.zh || '' }
       }
+      // 没有档位（老数据）：按分数退回三档灰
+      const score = Number(advice.score)
+      const fallback = !Number.isFinite(score) ? 'flat' : score >= 6 ? 'bull' : score <= -5 ? 'bear' : 'flat'
+      return { level: fallback, cls: 'sw-rating', label: translate(`rating.${fallback}`), title: '' }
     }
 
     function fmt(value, digits = 2) {
@@ -11221,7 +11230,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           className: 'sw-row-advice',
                           title: [rating.title, advice.summary].filter(Boolean).join(' · ') || undefined,
                         },
-                        h('span', { className: 'sw-rating', 'data-level': rating.level }, rating.label),
+                        rating.level
+                          ? h('span', { className: 'sw-rating', 'data-level': rating.level }, rating.label)
+                          : h(Pill, { className: rating.cls }, rating.label),
                       )
                     })()
                   : h('span', { className: 'sw-row-advice-text' }, '—'),
