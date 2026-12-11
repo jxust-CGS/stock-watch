@@ -2986,7 +2986,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       'strong-bear': 'bear',
     }
 
-    function ratingOf(advice) {
+    function ratingOf(advice, translate) {
       if (!advice) return null
       const bandId = advice.band && advice.band.id
       let level = RATING_OF_BAND[bandId]
@@ -2996,7 +2996,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       }
       return {
         level,
-        label: t(`rating.${level}`),
+        label: translate(`rating.${level}`),
         title: advice.band && advice.band.zh ? advice.band.zh : '',
       }
     }
@@ -11211,7 +11211,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 ),
                 advice
                   ? (() => {
-                      const rating = ratingOf(advice)
+                      const rating = ratingOf(advice, t)
                       if (!rating) {
                         return h('span', { className: 'sw-row-advice-text' }, '—')
                       }
