@@ -4636,6 +4636,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           }, [onClose])
           const cell = (label, value, detail) =>
             h('div', { className: 'sw-risk-card' }, h('span', { className: 'sw-risk-label' }, label), h('strong', {}, value), detail ? h('span', { className: 'sw-risk-detail' }, detail) : null)
+          // 协议字段缺一块也不允许把整个弹窗打崩：一律降级成 '—'
+          const fmtNum = (value, digits = 2) => (Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : '—')
+          const single = (risk && risk.single) || {}
+          const industry = (risk && risk.industry) || {}
+          const correlation = (risk && risk.correlation) || {}
+          const stats = (risk && risk.stats) || {}
+          const showRisk = Boolean(risk && !risk.empty)
           return h(
             ModalShell,
             { title: t('hold.riskTitle'), onClose: props.onClose },
@@ -4645,22 +4652,22 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               error ? h('div', { className: 'sw-error' }, error) : null,
               !risk && !error ? h('div', { className: 'sw-hint' }, t('hold.loading')) : null,
               risk && risk.empty ? h('div', { className: 'sw-hold-empty' }, t('hold.emptyRisk')) : null,
-              risk && !risk.empty
+              showRisk
                 ? h(
                     'div',
                     { className: 'sw-risk-grid' },
-                    cell(t('hold.single'), risk.single.hhi === null ? '—' : risk.single.hhi.toFixed(3), t('hold.effectiveN').replace('{n}', String(risk.single.effectiveN ?? '—'))),
-                    cell(t('hold.industry'), risk.industry.hhi === null ? '—' : risk.industry.hhi.toFixed(3), (risk.industry.top || []).slice(0, 3).map((item) => `${item.name} ${item.weight}%`).join(' · ')),
-                    cell(t('hold.correlation'), risk.correlation.avg === null ? '—' : risk.correlation.avg.toFixed(3), t('hold.maxCorr').replace('{n}', String(risk.correlation.max ?? '—'))),
-                    cell(t('hold.drawdown'), risk.drawdown === null ? '—' : `${risk.drawdown}%`, ''),
-                    cell(t('hold.volatility'), risk.volatility === null ? '—' : `${risk.volatility}%`, ''),
-                    cell(t('hold.tradeStats'), String(risk.stats?.count || 0), t('hold.avgDeviation').replace('{n}', String(risk.stats?.avgDeviation ?? '—'))),
+                    cell(t('hold.single'), fmtNum(single.hhi, 3), t('hold.effectiveN').replace('{n}', fmtNum(single.effectiveN, 1))),
+                    cell(t('hold.industry'), fmtNum(industry.hhi, 3), (Array.isArray(industry.top) ? industry.top : []).slice(0, 3).map((item) => `${item.name || '—'} ${fmtNum(item.weight, 1)}%`).join(' · ')),
+                    cell(t('hold.correlation'), fmtNum(correlation.avg, 3), t('hold.maxCorr').replace('{n}', fmtNum(correlation.max, 3))),
+                    cell(t('hold.drawdown'), fmtNum(risk.drawdown, 2) === '—' ? '—' : `${fmtNum(risk.drawdown, 2)}%`, ''),
+                    cell(t('hold.volatility'), fmtNum(risk.volatility, 2) === '—' ? '—' : `${fmtNum(risk.volatility, 2)}%`, ''),
+                    cell(t('hold.tradeStats'), String(stats.count || 0), t('hold.avgDeviation').replace('{n}', fmtNum(stats.avgDeviation, 2))),
                   )
                 : null,
-              risk && !risk.empty ? h('div', { className: 'sw-sub-title' }, t('hold.top')) : null,
-              risk && !risk.empty
-                ? risk.single.top.map((item) =>
-                    h('div', { className: 'sw-trade-row', key: item.code }, h('span', {}, item.name || item.code), h('span', { className: 'sw-risk-weight' }, `${item.weight}%`)),
+              showRisk ? h('div', { className: 'sw-sub-title' }, t('hold.top')) : null,
+              showRisk
+                ? (Array.isArray(single.top) ? single.top : []).map((item) =>
+                    h('div', { className: 'sw-trade-row', key: item.code }, h('span', {}, item.name || item.code), h('span', { className: 'sw-risk-weight' }, `${fmtNum(item.weight, 1)}%`)),
                   )
                 : null,
               trades.length ? h('div', { className: 'sw-sub-title' }, t('hold.trades')) : null,

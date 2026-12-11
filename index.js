@@ -2009,19 +2009,24 @@ export function apply(ctx) {
     const payload = publicPayload()
     const held = payload.stocks.filter((stock) => stock.holding)
     const barsByCode = {}
+    // 单只最多等 6s：上游 k 线慢或挂住时，组合风险宁可先出权重/行业/相关性（无数据如下降），
+    // 也不能让整个弹窗等到请求超时。
+    const timeout = (ms) => new Promise((resolve) => setTimeout(() => resolve([]), ms))
     await Promise.all(
       held.map(async (stock) => {
         const key = `risk:${stock.secid}`
         if (force) cache.delete(key)
-        const bars = await cached(key, KLINE_TTL, async () => {
+        const load = cached(key, KLINE_TTL, async () => {
           const result = await sources.klineSecid(stock.secid, 70).catch(() => ({ bars: [] }))
           return Array.isArray(result?.bars) ? result.bars : []
         }).catch(() => [])
+        const bars = await Promise.race([load, timeout(6000)])
         barsByCode[stock.code] = Array.isArray(bars) ? bars : []
       }),
     )
-    const risk = computeRisk({ stocks: payload.stocks, portfolio: state.portfolio, barsByCode })
-    return { ...risk, stats: tradeStats(state.portfolio), summary: payload.portfolio.summary }
+    const book = normalizePortfolio(state.portfolio)
+    const risk = computeRisk({ stocks: payload.stocks, portfolio: book, barsByCode })
+    return { ...risk, stats: tradeStats(book), summary: payload.portfolio.summary }
   }
 
   function publicSettings() {
