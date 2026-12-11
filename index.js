@@ -516,6 +516,21 @@ export function apply(ctx) {
       changed = true
     }
 
+    // Older releases shipped 1600-token budgets for the built-in agents, which
+    // truncate long intraday prompts on reasoning models. Raise only records that
+    // still sit at the old defaults so manual tuning is preserved.
+    for (const agent of state.agents || []) {
+      if (!agent.builtin) continue
+      const fresh = agents.get(agent.id)
+      if (!fresh) continue
+      const current = Number(agent.maxTokens)
+      const legacyBudget = current === 1600 || current === 2000 || current === 700
+      if (legacyBudget && fresh.maxTokens > current) {
+        agent.maxTokens = fresh.maxTokens
+        changed = true
+      }
+    }
+
     const templates = new Map(builtinOutputTemplates().map((item) => [item.id, item]))
     for (const template of state.outputTemplates || []) {
       if (!template.builtin) continue
