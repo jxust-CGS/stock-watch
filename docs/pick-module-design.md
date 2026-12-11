@@ -2260,3 +2260,19 @@ P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核�
 - 布局设置里该块恢复，名称从「持仓与仓位建议」改为「持仓入口」，与内容一致。
 - 列表侧回滚：删除上一版加在持仓行 hover 的 ✎ / ⇄ 图标（及 `RadarPage` 的 `editing/trading` 状态与对话框挂载），行内仍只有 `↓ 退回自选 / ↑ 升级为持仓 / 删除`。
 - 验收：`node --check` 通过；`npm test` 85/85；`npm run verify` 8/8。
+
+
+---
+
+## 74. 同类个股的二级数据源（v2.2.1 · 2026-12-11）
+
+- 现象：所有个股详情的「同类个股」都显示「暂无同类数据」。
+- 根因（实测）：本机到 `push2.eastmoney.com` 的 **clist / ulist 被阻断**（`fetch failed`），而同域名的 slist / stock/get 正常。`sources.peers` 走的是 `clist?fs=b:BKxxxx`，于是恒为空；同一原因也影响「市场情绪 → 领涨概念」（`marketBoards` 同样用 clist）。
+- 兜底实现（`lib/sources.js`）：
+  1. `clist` 保留为首选，成功且非空直接返回；
+  2. 失败时改用 `datacenter-web.eastmoney.com/api/data/v1/get` 的 `RPT_F10_CORETHEME_BOARDTYPE`，用 `boardNumericCode()` 把 `BK0438` 还原成 `438` 再 `filter=(BOARD_CODE="438")`（用 BK 前缀筛恒为空，实测如此）；
+  3. 报表只给代码与名称，新增 `sinaQuoteMap()` 用 `hq.sinajs.cn/list=` 批量取价（GBK 解码，字段 3=现价、2=昨收、9=成交额），算出涨跌幅；
+  4. 按成交额降序取前 `size` 只，返回结构与原来一致（code/name/price/changePct/marketCap）。
+- 实测（真实网络）：食品饮料 → 会稽山 -5.22%、东鹏饮料 +1.33%、古井贡酒 -3.56%；银行 → 农业银行 +0.94%、兴业银行 -0.21%；白酒 → 五粮液 -2.41%、泸州老窖 -2.01%。单次 220–410ms。
+- 校验：`node --check` 通过，`npm test` 87/87，`npm run verify` 8/8。
+- 遗留：`marketBoards`（领涨概念）仍是 clist 单源，待补 datacenter 概念板块涨幅榜。
