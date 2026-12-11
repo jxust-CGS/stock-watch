@@ -2201,7 +2201,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-hover .sw-row-icon:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
 .sw-row-hover .sw-row-icon.sw-row-icon-danger{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);opacity:.75}
 .sw-row-hover .sw-row-icon.sw-row-icon-danger:hover{opacity:1;border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary);background:transparent}
-.sw-row-holding span{margin-left:8px}
 .sw-section-pnl-wrap{display:flex;align-items:center;gap:8px;margin-left:auto}
 .sw-section-pnl-wrap .sw-section-risk{margin-left:0}
 .sw-row:hover .sw-row-remove{opacity:1}
@@ -2345,7 +2344,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-section-hold{margin-top:4px;border-top:1px solid var(--dsw-alias-border-l1)}
 .sw-section-risk{margin-left:auto;height:22px;padding:0 8px;font-size:11px;text-transform:none;letter-spacing:0}
 .sw-section-pnl + .sw-section-risk{margin-left:8px}
-.sw-row-holding{display:flex;align-items:center;gap:8px;padding:1px 0 0 0;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-row-pnl{margin-left:auto;font-weight:600}
 .sw-hold-card{margin:0}
 .sw-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -11242,14 +11240,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     })()
                   : h('span', { className: 'sw-row-advice-text' }, '—'),
               ),
-              stock.holding
-                ? h(
-                    'div',
-                    { className: 'sw-row-holding' },
-                    `${t('hold.qty')} ${stock.holding.qty}`,
-                    h('span', { className: toneOf(stock.holding.pnlPct) }, `${money(stock.holding.pnl)} (${pct(stock.holding.pnlPct)})`),
-                  )
-                : null
             )
           }
 
