@@ -899,6 +899,13 @@ window.__ModuleLoader__.load({
       'settings.autoQuotesHint': '交易时段按设定间隔批量更新股价与涨跌幅，不重新计算建议',
       'settings.scanName': '定时全量扫描',
       'settings.scanDesc': '按设定频率刷新全部自选，重新计算建议、预测与板块数据；关闭后只能手动扫描。',
+      'settings.model': '默认模型',
+      'settings.modelHint': '任务里的智能体没单独指定模型时，用这里的默认模型；留空则跟随 DSH 当前默认。',
+      'settings.modelProvider': '服务商',
+      'settings.modelName': '模型',
+      'settings.modelFollow': '跟随 DSH 默认',
+      'settings.modelDefault': 'DSH 当前默认',
+      'settings.modelDefaultNone': 'DSH 尚未选择默认模型',
       'settings.scanEvery': '扫描间隔',
       'settings.scanEveryHint': '交易时段（09:30–11:30、13:00–16:00）内按此间隔自动全量扫描；最小 5 分钟。',
       'settings.holdScan': '持有每',
@@ -935,7 +942,7 @@ window.__ModuleLoader__.load({
       'scoring.trend': '趋势',
       'scoring.volume': '量价',
       'scoring.capital': '资金',
-      'scoring.missing': '缺字段的因子剔除后重新归一，不按中位数顶替，缺项记在 partial 里。',
+      'scoring.missing': '缺字段的因子按中性 0.5 计入并保留权重（保证跨票可比）；缺 2 个及以上不入选，候选不足时下游会回退保留。缺项记在 partial 里。',
       'scoring.twoScales': '注意两把尺子：这个 0~100 决定入选次序；技术面是另一套 ±100 分，只在批次表与详情展示，不参与排序，批次内另有分位可横向比较。',
       'scoring.bonusTitle': '题材加成',
       'scoring.bonusHint': '最多加满 8 分，用于同分区间微调',
@@ -971,9 +978,9 @@ window.__ModuleLoader__.load({
       'scoring.data.volumeRatio': '量比',
       'scoring.data.cooldown': '冷却',
       'scoring.data.dailyMax': '每日 ≤',
-      'scoring.data.batchValue': '选股 15:10 / 跟踪 15:25 · 交易日 · 批次保留 30 个交易日、运行历史保留 200 条',
+      'scoring.data.batchValue': '选股 15:10 / 16:00 / 17:30、跟踪 15:25 / 16:05 / 17:35 · 交易日 · 批次保留 30 个交易日、运行历史保留 200 条',
       'scoring.loading': '加载中…',
-      'settings.subtitle': '通用 · 消息通道 · 数据通道',
+      'settings.subtitle': '通用 · 默认模型 · 消息通道 · 数据通道',
       'settings.general': '通用',
       'settings.detailLayout': '详情面板布局',
       'settings.detailLayoutHint': '点击「编辑布局」在弹窗里拖拽排序、隐藏或加回首页详情组件；布局会保存到插件状态，换端口也不丢。',
@@ -1921,6 +1928,13 @@ window.__ModuleLoader__.load({
       'settings.autoQuotesHint': 'Batch-updates prices during trading hours; does not recompute advice',
       'settings.scanName': 'Scheduled full scan',
       'settings.scanDesc': 'Refreshes every watchlist item on schedule and recomputes advice, forecast and boards; disable to scan manually.',
+      'settings.model': 'Default model',
+      'settings.modelHint': 'Used by task agents that do not pin a model. Leave empty to follow the DSH default.',
+      'settings.modelProvider': 'Provider',
+      'settings.modelName': 'Model',
+      'settings.modelFollow': 'Follow DSH default',
+      'settings.modelDefault': 'DSH default',
+      'settings.modelDefaultNone': 'No DSH default model selected',
       'settings.scanEvery': 'Scan interval',
       'settings.scanEveryHint': 'Full scan repeats at this interval during trading hours (09:30–11:30, 13:00–16:00); minimum 5 minutes.',
       'settings.holdScan': 'Holdings every',
@@ -1957,7 +1971,7 @@ window.__ModuleLoader__.load({
       'scoring.trend': 'Trend',
       'scoring.volume': 'Volume',
       'scoring.capital': 'Capital',
-      'scoring.missing': 'Missing factors are dropped and the rest re-normalised; nothing is filled with a median, and gaps are listed in partial.',
+      'scoring.missing': 'A missing factor enters at a neutral 0.5 and keeps its weight so scores stay comparable; two or more missing drops the stock, with a downstream fallback when candidates are scarce. Gaps are listed in partial.',
       'scoring.twoScales': 'Two rulers: this 0-100 decides the ranking; the technical score is a separate +/-100 scale shown in the batch table and detail only, never used for ranking.',
       'scoring.bonusTitle': 'Theme bonus',
       'scoring.bonusHint': 'Up to 8 points, only to break ties',
@@ -1992,9 +2006,9 @@ window.__ModuleLoader__.load({
       'scoring.data.volumeRatio': 'vol ratio',
       'scoring.data.cooldown': 'cooldown',
       'scoring.data.dailyMax': 'daily ≤',
-      'scoring.data.batchValue': 'screen 15:10 / track 15:25 on trading days · batches kept 30 days, runs kept 200',
+      'scoring.data.batchValue': 'screen 15:10 / 16:00 / 17:30, track 15:25 / 16:05 / 17:35 on trading days · batches kept 30 days, runs kept 200',
       'scoring.loading': 'Loading…',
-      'settings.subtitle': 'General · Push channels · Data sources',
+      'settings.subtitle': 'General · Model · Push channels · Data sources',
       'settings.general': 'General',
       'settings.detailLayout': 'Detail panel layout',
       'settings.detailLayoutHint': 'Open "Edit layout" to drag, hide or restore detail blocks; the layout is stored in plugin state and survives port changes.',
@@ -5182,6 +5196,31 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [pushOk, setPushOk] = useState(true)
           const [layoutOpen, setLayoutOpen] = useState(false)
           const [scoringOpen, setScoringOpen] = useState(false)
+          const [modelProvider, setModelProvider] = useState((settings.model || {}).provider || '')
+          const [modelName, setModelName] = useState((settings.model || {}).model || '')
+          const [modelList, setModelList] = useState({ providers: [], default: null })
+          const [modelError, setModelError] = useState('')
+          const [modelBusy, setModelBusy] = useState(false)
+          const [modelMsg, setModelMsg] = useState('')
+          const [modelFailed, setModelFailed] = useState(false)
+
+          useEffect(() => {
+            let alive = true
+            api('/llm/models')
+              .then((result) => {
+                if (!alive) return
+                setModelList({
+                  providers: Array.isArray(result?.providers) ? result.providers : [],
+                  default: result?.default || null,
+                })
+              })
+              .catch((error) => {
+                if (alive) setModelError(error && error.message ? error.message : String(error))
+              })
+            return () => {
+              alive = false
+            }
+          }, [])
 
           const CHANNEL_FIELDS = {
             dingtalk: [['webhook', 'push.webhook'], ['secret', 'push.secret']],
@@ -5311,8 +5350,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             }
           }
 
-          const filledChannel = () => {
-            const filled = {}
+          const filledChannel = () => {            const filled = {}
             for (const field of CHANNEL_FIELDS[pushChannel]) {
               const value = String(pushForm[pushChannel]?.[field[0]] || '').trim()
               if (value) filled[field[0]] = value
@@ -5423,6 +5461,113 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 ),
               ),
             )
+
+          const modelCard = () => {            const providers = modelList.providers || []
+            const current = providers.find((item) => item.id === modelProvider)
+            const models = current ? current.models || [] : []
+            const fallback = modelList.default
+            return h(
+              'div',
+              { className: 'sw-card' },
+              h('div', { className: 'sw-card-title' }, t('settings.model'), hintDot(t('settings.modelHint'))),
+              h(
+                'div',
+                { className: 'sw-setting' },
+                h(
+                  'div',
+                  { className: 'sw-setting-head' },
+                  h(
+                    'div',
+                    { className: 'sw-setting-title' },
+                    h('div', { className: 'sw-setting-name' }, t('settings.modelProvider')),
+                  ),
+                  h(
+                    'select',
+                    {
+                      className: 'sw-select',
+                      value: modelProvider,
+                      onChange: (event) => {
+                        const next = event.target.value
+                        setModelProvider(next)
+                        const hit = providers.find((item) => item.id === next)
+                        setModelName(hit && hit.models && hit.models.length ? hit.models[0].id : '')
+                      },
+                    },
+                    h('option', { value: '' }, t('settings.modelFollow')),
+                    ...providers.map((item) => h('option', { key: item.id, value: item.id }, item.name)),
+                  ),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'sw-setting' },
+                h(
+                  'div',
+                  { className: 'sw-setting-head' },
+                  h(
+                    'div',
+                    { className: 'sw-setting-title' },
+                    h('div', { className: 'sw-setting-name' }, t('settings.modelName')),
+                  ),
+                  h(
+                    'select',
+                    {
+                      className: 'sw-select',
+                      value: modelName,
+                      disabled: !modelProvider,
+                      onChange: (event) => setModelName(event.target.value),
+                    },
+                    modelName && !models.some((item) => item.id === modelName)
+                      ? h('option', { value: modelName }, modelName)
+                      : null,
+                    ...models.map((item) => h('option', { key: item.id, value: item.id }, item.name)),
+                  ),
+                ),
+              ),
+              h(
+                'span',
+                { className: 'sw-hint' },
+                fallback
+                  ? `${t('settings.modelDefault')}：${fallback.provider} / ${fallback.model}`
+                  : t('settings.modelDefaultNone'),
+              ),
+              current && current.error
+                ? h('span', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, current.error)
+                : null,
+              h(
+                'div',
+                { className: 'sw-import-foot' },
+                h(
+                  'button',
+                  {
+                    className: 'sw-btn sw-btn-sm',
+                    type: 'button',
+                    disabled: modelBusy,
+                    onClick: async () => {
+                      setModelBusy(true)
+                      setModelMsg('')
+                      setModelFailed(false)
+                      try {
+                        await props.onSave({ model: { provider: modelProvider, model: modelName } })
+                        setModelMsg(t('settings.saved'))
+                      } catch (error) {
+                        setModelFailed(true)
+                        setModelMsg(error && error.message ? error.message : String(error))
+                      } finally {
+                        setModelBusy(false)
+                      }
+                    },
+                  },
+                  modelBusy ? t('app.saving') : t('app.save'),
+                ),
+                modelFailed
+                  ? h('span', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-error-primary)' } }, modelMsg)
+                  : modelMsg
+                    ? h('span', { className: 'sw-hint' }, modelMsg)
+                    : null,
+              ),
+            )
+          }
 
           return h(
             'div',
@@ -5616,6 +5761,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       : null,
                 ),
               ),
+                modelCard(),
                 h(
                   'div',
                   { className: 'sw-card sw-card-sources' },

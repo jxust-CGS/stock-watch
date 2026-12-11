@@ -60,7 +60,7 @@ import {
   SCORECARD,
   SCORECARD_WEIGHTS,
 } from './lib/scoring.js'
-import { BENCHMARKS, batchId, computeScorecard, createPickStore } from './lib/picks.js'
+import { BENCHMARKS, NOISE_BAND, batchId, computeScorecard, createPickStore } from './lib/picks.js'
 import { driftBetween } from './lib/drift.js'
 import { BACKTEST_DAYS, BACKTEST_WINDOWS, judgeLiveDecisions, loadSeries, replayRuleSet } from './lib/backtest.js'
 import { buildLedger, ledgerCsv } from './lib/ledger.js'
@@ -2808,6 +2808,12 @@ export function apply(ctx) {
         .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 24)
         .slice(0, 20)
     }
+    if (patch.model && typeof patch.model === 'object') {
+      const provider = typeof patch.model.provider === 'string' ? patch.model.provider.trim() : ''
+      const model = typeof patch.model.model === 'string' ? patch.model.model.trim() : ''
+      if (provider && !model) throw new Error('请选择模型，或把服务商一并留空以跟随 DSH 默认模型')
+      state.settings.model = { provider: provider.slice(0, 60), model: model.slice(0, 120) }
+    }
     persist()
     return { settings: publicSettings() }
   }
@@ -3987,7 +3993,7 @@ export function apply(ctx) {
             enrich: ENRICH,
             windows: WINDOWS,
             costPct: picksSettings().costPct,
-            noiseBand: 0.3,
+            noiseBand: NOISE_BAND,
             trackDays: TRACK_DAYS,
             presets,
           },
