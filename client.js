@@ -779,6 +779,7 @@ window.__ModuleLoader__.load({
   'hold.noteHint': '选填，例如：突破买入 / 补仓',
   'hold.edit': '编辑持仓',
   'hold.trade': '记录买卖',
+  'hold.entryHint': '成本、数量以「编辑持仓」维护；浮动盈亏与仓位建议随行情实时更新。',
   'hold.save': '保存',
   'hold.cancel': '取消',
   'hold.remove': '清空持仓',
@@ -1815,6 +1816,7 @@ window.__ModuleLoader__.load({
   'hold.noteHint': 'Optional, e.g. breakout buy',
   'hold.edit': 'Edit holding',
   'hold.trade': 'Record trade',
+  'hold.entryHint': 'Keep cost and quantity in Edit holding; P&L and position advice update with quotes.',
   'hold.save': 'Save',
   'hold.cancel': 'Cancel',
   'hold.remove': 'Clear holding',
@@ -2232,6 +2234,17 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-source-row{display:flex;align-items:center;gap:8px;font-size:12px}
 .sw-source-row .sw-check{flex:1;min-width:0}
 .sw-source-row .sw-hint{flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-health{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:210px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.sw-health-dot{flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb, currentColor 18%, transparent)}
+.sw-health-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-health[data-tone='ok']{color:var(--dsw-alias-state-success-primary)}
+.sw-health[data-tone='warn']{color:var(--dsw-alias-state-warn-primary)}
+.sw-health[data-tone='fail']{color:var(--dsw-alias-state-error-primary)}
+.sw-health[data-tone='idle']{color:var(--dsw-alias-label-tertiary)}
+.sw-health-rate{flex:none;font-variant-numeric:tabular-nums;font-size:11px;line-height:16px;padding:0 6px;border-radius:999px;background:color-mix(in srgb, currentColor 14%, transparent);color:var(--dsw-alias-label-secondary)}
+.sw-health-rate[data-tone='ok']{color:var(--dsw-alias-state-success-primary)}
+.sw-health-rate[data-tone='warn']{color:var(--dsw-alias-state-warn-primary)}
+.sw-health-rate[data-tone='fail']{color:var(--dsw-alias-state-error-primary)}
 .sw-divider{height:1px;background:var(--dsw-alias-border-l1);margin:2px 0}
 .sw-import{display:flex;flex-direction:column;gap:12px;padding:14px 16px 20px;flex:1;min-height:0;overflow-y:auto}
 .sw-tab-body .sw-import,.sw-tab-body>.sw-task-body,.sw-tab-body>.sw-pick,.sw-tab-body>.sw-catalog{padding:0}
@@ -2327,6 +2340,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-hold-cell span{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-hold-cell strong{font-size:14px}
 .sw-hold-empty{padding:12px 14px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.sw-hold-head{display:flex;align-items:center;gap:8px}
+.sw-hold-head .sw-hold-actions{margin-left:auto}
+.sw-hold-entry-hint{padding:0;margin:6px 0 0}
 .sw-hold-plan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .sw-plan-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid transparent}
 .sw-pill-up{color:var(--sw-up);border-color:var(--sw-up)}
@@ -4000,10 +4016,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
-        const DETAIL_BLOCKS = ['advice', 'forecast', 'reasons', 'technical', 'concepts', 'peers', 'news']
+        const DETAIL_BLOCKS = ['advice', 'forecast', 'holding', 'reasons', 'technical', 'concepts', 'peers', 'news']
         const DETAIL_BLOCK_KEYS = {
           advice: 'layout.advice',
           forecast: 'layout.forecast',
+          holding: 'layout.holding',
           reasons: 'layout.reasons',
           technical: 'layout.technical',
           concepts: 'layout.concepts',
@@ -4264,6 +4281,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             flushCards()
             if (id === 'advice') blocks.push(h(AdviceHero, { stock, key: 'advice' }))
             else if (id === 'forecast') blocks.push(h(ForecastPanel, { stock, key: 'forecast' }))
+            else if (id === 'holding') blocks.push(h(HoldingEntry, { stock, key: 'holding', onEdit: () => setDialog('position'), onTrade: () => setDialog('trade') }))
             else if (id === 'reasons') blocks.push(h(ReasonsCard, { advice: stock.advice, key: 'reasons' }))
           }
           flushCards()
@@ -4292,85 +4310,24 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return `${n > 0 ? '+' : ''}${n.toFixed(digits)}`
         }
 
-        function HoldingCard(props) {
+        function HoldingEntry(props) {
           const stock = props.stock
-          const holding = stock && stock.holding
-          const plan = stock && stock.plan
-          const planText = (() => {
-            if (!plan) return ''
-            if (plan.side === 'add') return t('hold.planAdd').replace('{n}', String(plan.shares))
-            if (plan.side === 'reduce') return t('hold.planReduce').replace('{n}', String(plan.shares))
-            return t('hold.planHold')
-          })()
+          if (!stock || !stock.holding) return null
           return h(
-            'section',
-            { className: 'sw-card sw-hold-card' },
+            'div',
+            { className: 'sw-card sw-card-wide sw-hold-card' },
             h(
               'div',
-              { className: 'sw-card-head' },
-              h('h3', {}, t('hold.title')),
+              { className: 'sw-card-title sw-hold-head' },
+              h('span', {}, t('hold.title')),
               h(
-                'div',
+                'span',
                 { className: 'sw-hold-actions' },
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onEdit }, t('hold.edit')),
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onTrade }, t('hold.trade')),
               ),
             ),
-            holding
-              ? h(
-                  'div',
-                  { className: 'sw-hold-grid' },
-                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.qty')), h('strong', {}, `${holding.qty}`)),
-                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.cost')), h('strong', {}, fmt(holding.cost, 3))),
-                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.value')), h('strong', {}, fmt(holding.value))),
-                  h(
-                    'div',
-                    { className: 'sw-hold-cell' },
-                    h('span', {}, t('hold.pnl')),
-                    h('strong', { className: toneOf(holding.pnlPct) }, `${money(holding.pnl)} (${pct(holding.pnlPct)})`),
-                  ),
-                  h(
-                    'div',
-                    { className: 'sw-hold-cell' },
-                    h('span', {}, t('hold.weight')),
-                    h('strong', {}, holding.weight === null ? '—' : `${fmt(holding.weight, 1)}%`),
-                  ),
-                )
-              : h('div', { className: 'sw-hold-empty' }, t('hold.none')),
-            plan
-              ? h(
-                  'div',
-                  { className: 'sw-hold-plan' },
-                  h('span', { className: `sw-plan-pill ${plan.side === 'add' ? 'sw-pill-up' : plan.side === 'reduce' ? 'sw-pill-down' : 'sw-pill-quiet'}` }, planText),
-                  plan.invalidationText ? h('span', { className: 'sw-hold-invalidation' }, `${t('hold.invalidation')} · ${plan.invalidationText}`) : null,
-                  plan.sellable !== undefined && stock.kind !== 'hk' && stock.kind !== 'us'
-                    ? h('span', { className: 'sw-hold-sellable' }, t('hold.sellable').replace('{n}', String(plan.sellable)))
-                    : null,
-                )
-              : null,
-          )
-        }
-
-        function ModalShell(props) {
-          return h(
-            'div',
-            { className: 'sw-modal', role: 'dialog', 'aria-modal': 'true' },
-            h(
-              'div',
-              { className: 'sw-modal-card' },
-              h(
-                'div',
-                { className: 'sw-modal-head' },
-                h(
-                  'div',
-                  { className: 'sw-modal-titles' },
-                  h('strong', {}, props.title),
-                  props.subtitle ? h('span', { className: 'sw-modal-sub' }, props.subtitle) : null,
-                ),
-                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, '✕'),
-              ),
-              props.children,
-            ),
+            h('div', { className: 'sw-hint sw-hold-entry-hint' }, t('hold.entryHint')),
           )
         }
 
@@ -4789,23 +4746,40 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const statusOf = (id) => {
             const tested = results[id]
             if (tested) {
-              return tested.ok
-                ? `${t('sources.ok')} · ${latencyLabel(tested.latencyMs)}`
-                : `${t('sources.fail')}：${tested.error || ''}`
+              return {
+                tone: tested.ok ? 'ok' : 'fail',
+                text: tested.ok
+                  ? `${t('sources.ok')} · ${latencyLabel(tested.latencyMs)}`
+                  : `${t('sources.fail')}：${tested.error || ''}`,
+              }
             }
             const entry = health[id]
             if (entry && entry.lastOkAt) {
-              return `${t('sources.ok')} · ${latencyLabel(entry.lastLatencyMs ?? entry.avgLatencyMs)}`
+              return {
+                tone: Number(entry.consecutiveFailures) > 0 ? 'warn' : 'ok',
+                text: `${t('sources.ok')} · ${latencyLabel(entry.lastLatencyMs ?? entry.avgLatencyMs)}`,
+              }
             }
-            if (entry && entry.lastFailAt) return `${t('sources.fail')}：${entry.lastError || ''}`
-            return t('sources.never')
+            if (entry && entry.lastFailAt) {
+              return { tone: 'fail', text: `${t('sources.fail')}：${entry.lastError || ''}` }
+            }
+            return { tone: 'idle', text: t('sources.never') }
+          }
+
+          const rateOf = (id) => {
+            const entry = health[id]
+            const rate = Number(entry && entry.successRate)
+            if (!Number.isFinite(rate) || rate < 0) return null
+            return { value: rate, tone: rate >= 0.95 ? 'ok' : rate >= 0.8 ? 'warn' : 'fail' }
           }
 
           return h(
             'div',
             { className: 'sw-settings-row' },
-            ...['eastmoney', 'tencent'].map((id) =>
-              h(
+            ...['eastmoney', 'tencent'].map((id) => {
+              const status = statusOf(id)
+              const rate = rateOf(id)
+              return h(
                 'div',
                 { className: 'sw-source-row', key: id },
                 h(
@@ -4818,7 +4792,19 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   }),
                   h('span', {}, `${labels[id] || id}${sources.primary === id ? ` · ${t('sources.primary')}` : ''}`),
                 ),
-                h('span', { className: 'sw-hint', title: statusOf(id) }, statusOf(id)),
+                h(
+                  'span',
+                  { className: 'sw-health', 'data-tone': status.tone, title: status.text, 'aria-label': status.text },
+                  h('span', { className: 'sw-health-dot' }),
+                  h('span', { className: 'sw-health-text' }, status.text),
+                  rate
+                    ? h(
+                        'span',
+                        { className: 'sw-health-rate', 'data-tone': rate.tone },
+                        `${Math.round(rate.value * 100)}%`,
+                      )
+                    : null,
+                ),
                 sources.primary !== id && enabled[id] !== false
                   ? h(
                       'button',
@@ -4831,8 +4817,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   { className: 'sw-btn sw-btn-sm', type: 'button', disabled: busyId === id, onClick: () => test(id) },
                   busyId === id ? t('sources.testing') : t('sources.test'),
                 ),
-              ),
-            ),
+              )
+            }),
           )
         }
 
@@ -10774,8 +10760,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [selected, setSelected] = useState(null)
           const [tab, setTab] = useState('watchlist')
           const [importOpen, setImportOpen] = useState(false)
-          const [editing, setEditing] = useState(null)
-          const [trading, setTrading] = useState(null)
           const [watchOpen, setWatchOpen] = useState(true)
           const [holdOpen, setHoldOpen] = useState(true)
           const [sortMode, setSortMode] = useState(() => {
@@ -11063,53 +11047,20 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   'span',
                   { className: 'sw-row-hover' },
                   stock.holding
-                    ? [
-                        h(
-                          'button',
-                          {
-                            className: 'sw-btn sw-btn-sm sw-row-icon',
-                            key: 'trade',
-                            type: 'button',
-                            title: t('hold.trade'),
-                            'aria-label': t('hold.trade'),
-                            onClick: (event) => {
-                              event.stopPropagation()
-                              setTrading(stock)
-                            },
+                    ? h(
+                        'button',
+                        {
+                          className: 'sw-btn sw-btn-sm sw-row-icon' + (demoting === stock.code ? ' sw-row-icon-danger' : ''),
+                          type: 'button',
+                          title: demoting === stock.code ? t('hold.demoteConfirm') : t('hold.demoteHint'),
+                          'aria-label': t('hold.demote'),
+                          onClick: (event) => {
+                            event.stopPropagation()
+                            demoteStock(stock)
                           },
-                          '⇄',
-                        ),
-                        h(
-                          'button',
-                          {
-                            className: 'sw-btn sw-btn-sm sw-row-icon',
-                            key: 'edit',
-                            type: 'button',
-                            title: t('hold.edit'),
-                            'aria-label': t('hold.edit'),
-                            onClick: (event) => {
-                              event.stopPropagation()
-                              setEditing(stock)
-                            },
-                          },
-                          '✎',
-                        ),
-                        h(
-                          'button',
-                          {
-                            className: 'sw-btn sw-btn-sm sw-row-icon' + (demoting === stock.code ? ' sw-row-icon-danger' : ''),
-                            key: 'demote',
-                            type: 'button',
-                            title: demoting === stock.code ? t('hold.demoteConfirm') : t('hold.demoteHint'),
-                            'aria-label': t('hold.demote'),
-                            onClick: (event) => {
-                              event.stopPropagation()
-                              demoteStock(stock)
-                            },
-                          },
-                          '↓',
-                        ),
-                      ]
+                        },
+                        '↓',
+                      )
                     : [
                         h(
                           'button',
@@ -11427,26 +11378,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     : sections,
                 ),
                 riskOpen ? h(RiskDialog, { onClose: () => setRiskOpen(false) }) : null,
-                trading
-                  ? h(TradeDialog, {
-                      stock: trading,
-                      onClose: () => setTrading(null),
-                      onChanged: (next) => {
-                        applyData(next)
-                        setTrading(null)
-                      },
-                    })
-                  : null,
-                editing
-                  ? h(HoldingDialog, {
-                      stock: editing,
-                      onClose: () => setEditing(null),
-                      onChanged: (next) => {
-                        applyData(next)
-                        setEditing(null)
-                      },
-                    })
-                  : null,
           upgrade
             ? h(UpgradeDialog, {
                 stock: upgrade,

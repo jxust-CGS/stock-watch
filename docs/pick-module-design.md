@@ -2236,3 +2236,14 @@ P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核�
 - 滚动：内容包进既有 `.sw-scoring-body`（`flex:1;min-height:0;overflow:auto`），长文案在弹窗内滚动，不再被 `.sw-proposal-card` 的 `overflow:hidden` 截断。
 - 新增 i18n 7 个键（`scoring.tab.*` ×4、`scoring.mode.pro/plain`、`scoring.modeHint`），中英齐备；文案主体走 `SCORING_COPY`，避免把长段落塞进 i18n 字典。
 - 验收：`node --check` 通过；`npm test` 85/85（含 i18n 键集合一致性与 t() 覆盖率）；`npm run verify` 8/8；预览页 `.tmp/shot-scoringv2-{pro,plain}-light.png`、`-pro-dark.png` 确认页签下划线、流程卡、分段开关与段落排版在浅深两色下一致。
+
+
+---
+
+## 73. 自选详情的「持仓」区块移除（v2.1.0 · 2026-12-11）
+
+- 需求：个股详情不再展示持仓信息。
+- 改动：从 `DETAIL_BLOCKS` 移除 `holding`，同步删掉 `DETAIL_BLOCK_KEYS.holding` 与 `Detail` 里的 `HoldingCard` 分支，并删除 `HoldingCard` 组件（82 行）。布局设置里因此不再出现「持仓与仓位建议」开关；历史保存在 `localStorage` 的 `sw.detailLayout` 里若含 `holding`，会被 `normalizeDetailOrder/normalizeDetailHidden` 按新白名单自动过滤，不会残留空位。
+- 能力不丢：原来只能从详情卡进入的两个入口，迁到自选列表的持仓行 hover 图标——`✎ 编辑持仓`（`HoldingDialog`）与 `⇄ 记录买卖`（`TradeDialog`），保存后 `applyData` 刷新；`↓ 退回自选`、`↑ 升级为持仓` 与组合风控按钮保持原位。
+- 保留：「建议仓位」属于分析结论（`detail.position`），与个人持仓无关，仍在详情卡里。
+- 验收：`node --check` 通过；`npm test` 85/85；`npm run verify` 8/8。
