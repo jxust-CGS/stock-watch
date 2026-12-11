@@ -882,6 +882,9 @@ window.__ModuleLoader__.load({
       'action.add': '加仓',
       'action.hold': '持有',
       'action.watch': '观望',
+      'rating.bull': '偏多',
+      'rating.flat': '平盘',
+      'rating.bear': '偏空',
       'action.trim': '减仓',
       'action.flat': '平盘',
   'action.avoid': '回避',
@@ -1918,6 +1921,9 @@ window.__ModuleLoader__.load({
       'action.add': 'Add',
       'action.hold': 'Hold',
       'action.watch': 'Wait',
+      'rating.bull': 'Bullish',
+      'rating.flat': 'Flat',
+      'rating.bear': 'Bearish',
       'action.trim': 'Trim',
       'action.flat': 'Flat',
   'action.avoid': 'Avoid',
@@ -2173,6 +2179,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .sw-row-advice{display:flex;align-items:center;gap:6px;min-width:0;justify-content:flex-end}
 .sw-row-advice .sw-pill{cursor:default}
+.sw-rating{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:5px;font-size:10px;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:default}
+.sw-rating[data-level='bull']{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent)}
+.sw-rating[data-level='flat']{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent)}
+.sw-rating[data-level='bear']{color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 28%,transparent)}
 .sw-row-advice-text{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .sw-row-price{font-size:13px;font-weight:600}
 .sw-row-pct{font-size:11px}
@@ -2340,7 +2350,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-hold-cell span{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-hold-cell strong{font-size:14px}
 .sw-hold-empty{padding:12px 14px;font-size:12px;color:var(--dsw-alias-label-secondary)}
-.sw-hold-head{display:flex;align-items:center;gap:8px}
+.sw-hold-head{display:flex;align-items:center;gap:8px}
 .sw-hold-plan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .sw-plan-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid transparent}
 .sw-pill-up{color:var(--sw-up);border-color:var(--sw-up)}
@@ -2962,6 +2972,33 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
       watch: 'sw-pill-quiet',
       trim: 'sw-pill-down',
       avoid: 'sw-pill-down',
+    }
+
+    // 七档结论收敛成三档评级：偏多 / 平盘 / 偏空。
+    // 原先 lean-bull 与 lean-bear 都映射到 action=watch，列表里都是「观望」，分不出来。
+    const RATING_OF_BAND = {
+      'strong-bull': 'bull',
+      bull: 'bull',
+      'lean-bull': 'bull',
+      flat: 'flat',
+      'lean-bear': 'bear',
+      bear: 'bear',
+      'strong-bear': 'bear',
+    }
+
+    function ratingOf(advice) {
+      if (!advice) return null
+      const bandId = advice.band && advice.band.id
+      let level = RATING_OF_BAND[bandId]
+      if (!level) {
+        const score = Number(advice.score)
+        level = !Number.isFinite(score) ? 'flat' : score >= 6 ? 'bull' : score <= -5 ? 'bear' : 'flat'
+      }
+      return {
+        level,
+        label: t(`rating.${level}`),
+        title: advice.band && advice.band.zh ? advice.band.zh : '',
+      }
     }
 
     function fmt(value, digits = 2) {
@@ -11173,14 +11210,20 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     : null,
                 ),
                 advice
-                  ? h(
-                      'span',
-                      {
-                        className: 'sw-row-advice',
-                        title: advice.summary || undefined,
-                      },
-                      h(Pill, { className: ACTION_CLASS[advice.action] || 'sw-pill-quiet' }, t(`action.${advice.action}`)),
-                    )
+                  ? (() => {
+                      const rating = ratingOf(advice)
+                      if (!rating) {
+                        return h('span', { className: 'sw-row-advice-text' }, '—')
+                      }
+                      return h(
+                        'span',
+                        {
+                          className: 'sw-row-advice',
+                          title: [rating.title, advice.summary].filter(Boolean).join(' · ') || undefined,
+                        },
+                        h('span', { className: 'sw-rating', 'data-level': rating.level }, rating.label),
+                      )
+                    })()
                   : h('span', { className: 'sw-row-advice-text' }, '—'),
               ),
               stock.holding
