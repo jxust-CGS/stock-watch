@@ -592,6 +592,35 @@ export function apply(ctx) {
       }
     }
 
+    // 播报类输出随自选数量增长，3200 的 maxTokens 在 13 只自选时必然截断。
+    // 只对「交易员」智能体做一次性抬升（用户手动调到更大的值不会被改小）。
+    {
+      const trader = (state.agents || []).find((agent) => agent.id === 'agent-trader')
+      if (trader && Number(trader.maxTokens || 0) < 6000) {
+        trader.maxTokens = 6000
+        touched = true
+      }
+    }
+
+    // 老版本的「盯盘助手 · 大模型」把多角色超时设成了 45s，合成结论要输出数千 token
+    // 的 JSON，必然被 abort。这里把它的多角色/合成预算抬到 120s（只迁移旧值，不覆盖用户手动调大过的）。
+    {
+      const llmTask = state.tasks.find((task) => task.id === 'task-llm-watch')
+      const multi = llmTask?.pipeline?.analyze?.multi
+      if (multi) {
+        const timeout = Number(multi.timeoutMs) || 0
+        if (timeout < 90_000) {
+          multi.timeoutMs = 120_000
+          touched = true
+        }
+        const budget = Number(multi.budgetTokens) || 0
+        if (budget < 6_000) {
+          multi.budgetTokens = 6_000
+          touched = true
+        }
+      }
+    }
+
     if (!state.tasks.some((task) => task.id === 'task-intraday-watch')) {
       state.tasks.push(
         taskEngine.normalizeTask({
