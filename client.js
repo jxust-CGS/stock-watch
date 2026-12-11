@@ -963,6 +963,13 @@ window.__ModuleLoader__.load({
       'scoring.colHold': '持有',
       'scoring.note': '分数只在同一批内可比：分位化按当批候选池算，行业不足 3 只时退回全池；数据源不同（东财 / 新浪兜底）会改变基数，跨批次比较需谨慎。',
 
+      'scoring.tab.stock': '个股评分',
+      'scoring.tab.batch': '批次评分卡',
+      'scoring.tab.regime': '大盘评分',
+      'scoring.tab.rules': '规则与阈值',
+      'scoring.mode.pro': '专业口径',
+      'scoring.mode.plain': '通俗解释',
+      'scoring.modeHint': '同一件事的两种讲法，数字一致',
       'scoring.dataTitle': '阈值与数据',
       'scoring.dataHint': '取自当前设置，改设置即时生效',
       'scoring.data.quotes': '行情刷新',
@@ -1991,6 +1998,13 @@ window.__ModuleLoader__.load({
       'scoring.colWeight': 'Trend / Volume / Capital / Amp',
       'scoring.colHold': 'Hold',
       'scoring.note': 'Scores are only comparable inside one batch: percentiles are computed on that batch pool, falling back to the whole pool when an industry has fewer than 3 names; a different data source (eastmoney vs sina fallback) shifts the base, so cross-batch comparison is approximate.',
+      'scoring.tab.stock': 'Stock score',
+      'scoring.tab.batch': 'Batch scorecard',
+      'scoring.tab.regime': 'Market score',
+      'scoring.tab.rules': 'Rules & gates',
+      'scoring.mode.pro': 'Technical',
+      'scoring.mode.plain': 'Plain',
+      'scoring.modeHint': 'Same facts, two ways to say them',
       'scoring.dataTitle': 'Gates & data',
       'scoring.dataHint': 'Read from current settings; changes apply immediately',
       'scoring.data.quotes': 'Quote refresh',
@@ -2446,6 +2460,23 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-scoring-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .sw-scoring-step{padding:2px 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}
 .sw-scoring-arrow{color:var(--dsw-alias-label-tertiary);font-size:11px}
+.sw-scoring-tabs{display:flex;gap:2px;flex:none;align-items:flex-end;border-bottom:1px solid var(--dsw-alias-border-l1);margin:0 0 12px}
+.sw-scoring-tab{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;padding:8px 12px;margin-bottom:-1px;font:inherit;font-size:12.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}
+.sw-scoring-tab:hover{color:var(--dsw-alias-label-primary)}
+.sw-scoring-tab[data-active='true']{color:var(--dsw-alias-label-primary);font-weight:600;border-bottom-color:var(--dsw-alias-brand-primary)}
+.sw-scoring-grid{display:grid;grid-template-columns:minmax(0,236px) minmax(0,1fr);gap:16px;align-items:start}
+.sw-scoring-text{min-width:0;display:flex;flex-direction:column;gap:10px}
+.sw-scoring-textbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.sw-scoring-text p{margin:0;font-size:12.5px;line-height:1.8;color:var(--dsw-alias-label-secondary)}
+.sw-scoring-stack{display:flex;flex-direction:column;gap:12px}
+.sw-mode{display:inline-flex;padding:2px;border-radius:7px;background:var(--dsw-alias-bg-layer-2);flex:none}
+.sw-mode button{appearance:none;border:0;background:transparent;padding:4px 10px;border-radius:5px;font:inherit;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.sw-mode button[data-active='true']{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sw-flow{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sw-flow-step{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:6px;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l1);font-size:12px;line-height:1.5;color:var(--dsw-alias-label-primary)}
+.sw-flow-idx{flex:none;width:16px;height:16px;border-radius:50%;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground);font-size:10px;line-height:16px;text-align:center;font-weight:600}
+.sw-flow-arrow{text-align:center;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.2}
+@media (max-width:720px){.sw-scoring-grid{grid-template-columns:1fr}}
 .sw-scoring-sec{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .sw-scoring-sec>header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sw-scoring-sec h4{margin:0;font-size:12.5px;font-weight:650;color:var(--dsw-alias-label-primary)}
@@ -2738,7 +2769,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-ta{width:100%;min-height:64px;resize:vertical;line-height:1.6;font-family:inherit}
 .sw-tabs-wrap{flex-wrap:wrap}
 .sw-dot{display:inline-block;width:6px;height:6px;border-radius:4px;background:var(--dsw-alias-state-success-primary);margin-left:6px;vertical-align:middle}
-.sw-select{appearance:none;padding-right:24px}
+.sw-select{appearance:none;-webkit-appearance:none;height:30px;min-width:0;padding:0 26px 0 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background-color:var(--dsw-alias-bg-layer-1);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8f98' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:10px 6px;color:var(--dsw-alias-label-primary);font-size:13px;line-height:28px;outline:none;cursor:pointer;transition:border-color .15s}
+.sw-select:focus{border-color:var(--dsw-alias-brand-primary)}
+.sw-select:disabled{opacity:.6;cursor:not-allowed}
+.sw-select option{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}
 .sw-settings-flow{display:flex;align-items:flex-start;gap:14px}
 .sw-settings-col{display:flex;flex-direction:column;gap:14px;flex:1 1 0;min-width:0}
 .sw-settings-flow .sw-card{margin:0}
@@ -3966,11 +4000,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
-        const DETAIL_BLOCKS = ['advice', 'forecast', 'holding', 'reasons', 'technical', 'concepts', 'peers', 'news']
+        const DETAIL_BLOCKS = ['advice', 'forecast', 'reasons', 'technical', 'concepts', 'peers', 'news']
         const DETAIL_BLOCK_KEYS = {
           advice: 'layout.advice',
           forecast: 'layout.forecast',
-          holding: 'layout.holding',
           reasons: 'layout.reasons',
           technical: 'layout.technical',
           concepts: 'layout.concepts',
@@ -4231,7 +4264,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             flushCards()
             if (id === 'advice') blocks.push(h(AdviceHero, { stock, key: 'advice' }))
             else if (id === 'forecast') blocks.push(h(ForecastPanel, { stock, key: 'forecast' }))
-            else if (id === 'holding') blocks.push(h(HoldingCard, { stock, key: 'holding', onEdit: () => setDialog('position'), onTrade: () => setDialog('trade') }))
             else if (id === 'reasons') blocks.push(h(ReasonsCard, { advice: stock.advice, key: 'reasons' }))
           }
           flushCards()
@@ -4527,6 +4559,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               alive = false
             }
           }, [])
+
+          useEffect(() => {
+            const onKey = (event) => {
+              if (event.key === 'Escape') onClose()
+            }
+            window.addEventListener('keydown', onKey)
+            return () => window.removeEventListener('keydown', onKey)
+          }, [onClose])
           const cell = (label, value, detail) =>
             h('div', { className: 'sw-risk-card' }, h('span', { className: 'sw-risk-label' }, label), h('strong', {}, value), detail ? h('span', { className: 'sw-risk-detail' }, detail) : null)
           return h(
@@ -4821,47 +4861,118 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return number.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')
         }
 
-        function ScoringDialog({ onClose, settings }) {
-          // 口径盘点：把散落在设置页的刷新节奏、阈值与保留策略收在一处，
-          // 数字直接取自当前设置，避免文档与实现漂移。
-          const dataRows = () => {
-            const cfg = settings || {}
-            const anomaly = cfg.anomaly || {}
-            const push = cfg.push || {}
-            const minutes = (value) => (Number.isFinite(Number(value)) ? `${Number(value)}` : '--')
-            return [
-              {
-                label: t('scoring.data.quotes'),
-                value: cfg.autoQuotes
-                  ? `${t('scoring.data.every')} ${minutes(cfg.autoQuoteMin)} ${t('scoring.data.minutes')}`
-                  : t('scoring.data.off'),
-              },
-              {
-                label: t('scoring.data.anomaly'),
-                value: `${minutes(anomaly.intervalSec)}s · ${t('scoring.data.jump')} ≥ ${Number(anomaly.jumpPct) || 0}% · ${t('scoring.data.volumeRatio')} ≥ ${Number(anomaly.volumeRatio) || 0} · ${t('scoring.data.cooldown')} ${minutes(anomaly.cooldownMin)} ${t('scoring.data.minutes')}`,
-              },
-              {
-                label: t('scoring.data.news'),
-                value: cfg.newsEnabled
-                  ? `${t('scoring.data.every')} ${minutes(cfg.newsEveryMin)} ${t('scoring.data.minutes')}`
-                  : t('scoring.data.off'),
-              },
-              {
-                label: t('scoring.data.batch'),
-                value: t('scoring.data.batchValue'),
-              },
-              {
-                label: t('scoring.data.push'),
-                value: push.enabled
-                  ? `${t('scoring.data.dailyMax')} ${minutes(push.maxPerDay)} ${t('scoring.data.items')}`
-                  : t('scoring.data.off'),
-              },
-            ]
-          }
+        // 评分标准的两种讲法。文案里的数字由 ctx 注入，保持与后端常量同源。
+        const SCORING_COPY = {
+          zh: {
+            flow: {
+              stock: ['硬门槛过滤', '行业内分位化', '四因子加权', '题材加成', '排序与精筛', '模型复核'],
+              batch: ['建仓当日记录', '每交易日收盘追加', '算超额与命中', '四因子合成', '分数分档'],
+              regime: ['取主要指数当日涨跌', 'MA20 与 5 日修正', '截断到 ±100', '映射行情档位', '影响降级与冲突'],
+            },
+            stock: {
+              pro: [
+                (c) => `候选先过规则里的硬门槛（涨幅、换手、量比、成交额、概念归属等），不过的直接淘汰；门槛只做筛选，不产生分数。`,
+                (c) => `通过门槛的候选按行业分组做截面分位：同行业 ≥3 只时用行业池，否则退回当批全池。趋势 = ${c.trendA} × 20 日涨幅分位 + ${c.trendB} × MA20 偏离分位；量价 = ${c.volumeA} × 量比分位 + ${c.volumeB} × 换手分位；资金 = ${c.capitalA} × 主力净占比分位 + ${c.capitalB} × 3 日主力净额/流通市值分位；振幅 = 1 − 20 日振幅分位。`,
+                (c) => `四个因子按规则权重加权：base = ${c.base} × Σ(w × f) / Σ(w)。某只票缺字段时，该因子按中性 0.5 计入并保留权重，保证同批内可比；缺 2 个及以上不入选，候选不足时下游会回退保留。`,
+                (c) => `题材：热度 = ${c.hotChange} × 板块涨幅分位 + ${c.hotBreadth} × 上涨家数占比，热度 ≥ ${c.hotLine} 视为热门；题材分 = min(1, 最高热度 × ${c.hotPrimary} + 次高 × ${c.hotSecondary})。最终 score = base + ${c.bonus} × 题材分。`,
+                (c) => `按 score 降序取「数量 × 4」进入精筛（至少 60 只），补查资金、概念、新闻后交大模型复核。模型只做减法（剔除追高、封板、异动等），不会提分或换人。`,
+              ],
+              plain: [
+                (c) => `先按规则设的硬性条件把不合格的票筛掉——涨太多、换手太低、成交太小的都不进候选。这一步只做淘汰，不打分。`,
+                (c) => `剩下的票会被拿去和「同类票」比。比四件事：最近涨得好不好、量能活不活跃、资金愿不愿意买、波动大不大（越小越好）。每件事都换算成 0~100 的分位，再按规则配的比例加权。`,
+                (c) => `四项加权后会得到一个基础分（满分 ${c.base}）。如果某只票缺了某项数据，就当它这项「中等」来算，不会因为缺数据被埋没；但缺两项以上的不入选，宁可少选也不瞎猜。`,
+                (c) => `如果它同时还属于当前的热门板块，会再加一点分（最多 ${c.bonus} 分）。热度不是拍脑袋，是「板块涨得多不多 + 里面有多少只在涨」算出来的。`,
+                (c) => `最后按分数从高到低排，取需要数量的 4 倍去看细节，再让大模型过一遍：它能看出「今天已经涨了 42%」「一字板买不进」这种分数看不出的坑，只会往下砍，不会往上提。`,
+              ],
+            },
+            batch: {
+              pro: [
+                (c) => `建仓当日记第一个点（入场价按 T+1 开盘，取不到时退回收盘），此后每个交易日收盘追加一个点，最多 ${c.track} 个交易日。`,
+                (c) => `逐点计算：扣费后收益 = 收盘 / 入场 − 1 − ${c.cost}%（双边成本），超额 = 扣费后收益 − 基准收益（中证 500 为主、国证 2000 为辅）；超额超过噪声带 ${c.noise}pp 记为一次命中。`,
+                (c) => `窗口取 T+1/3/5/10/20/30，主窗口默认 T+5，另给一个「当前」窗口（建仓至今）。超额分 = clamp01((超额 pp + ${c.excessScale}) / 6)，回撤分 = 1 − min(1, |最大回撤| / ${c.drawNorm})。`,
+                (c) => `score = 100 × (${c.wExcess} × 超额分 + ${c.wHit} × 命中率 + ${c.wDraw} × 回撤分)；多窗口一致性当前权重 ${c.wConsist}，只展示不计分。口径版本 v${c.version}。`,
+                (c) => `分档：A ≥ ${c.cutA}、B ≥ ${c.cutB}、C ≥ ${c.cutC}、其余 D。样本少于 8 只或基准缺失时只提示、不评级。`,
+              ],
+              plain: [
+                (c) => `一批票选出来之后的第二天开始算成绩：买进去，然后每天收盘记一次账，最多记 ${c.track} 个交易日。`,
+                (c) => `每天算两件事：一是赚了还是亏了（扣掉 ${c.cost}% 的买卖成本），二是比大盘多赚还是少赚。比大盘多赚超过 ${c.noise} 个百分点，才算「赢了一次」。`,
+                (c) => `同时会看最惨的时候回撤了多少——赚得多但中途腰斩的，分数会被扣。`,
+                (c) => `三样合成百分制：超额占 ${c.wExcess}、赢的次数占 ${c.wHit}、回撤控制占 ${c.wDraw}。${c.cutA} 分以上 A，${c.cutB} 分以上 B，${c.cutC} 分以上 C，再低是 D。`,
+                (c) => `如果一批里只有三五只，样本太小，系统只给数字不下结论——这是故意的，避免拿运气当能力。`,
+              ],
+            },
+            regime: {
+              pro: [
+                (c) => `取主要指数当日平均涨跌 × ${c.rScale}（截断 ±${c.rCap}），加上站上 MA20 的 ±${c.rMa}，再加 clamp(5 日涨幅 × ${c.rFive}, ±${c.rFiveCap})，得到 −100 ~ +100 的市场分。`,
+                (c) => `按分档判定：强 ≥ ${c.bandStrong}、偏多 ≥ ${c.bandUp}、平盘 ≥ ${c.bandFlat}、偏空 ≥ ${c.bandDown}、其余为弱。`,
+                (c) => `它不参与个股排序，只影响两件事：弱势行情下的降级规则（只留抗跌、资金净流入的标的），以及筛选前的规则冲突检测。`,
+              ],
+              plain: [
+                (c) => `用一个「市场温度」概括今天大盘：几个主要指数平均涨了多少、有没有站上 20 日均线、这五天累计怎么样，三样加起来。`,
+                (c) => `温度 ≥ ${c.bandStrong} 是很强，≥ ${c.bandUp} 偏多，${c.bandFlat} 到 ${c.bandUp} 之间算平盘，≤ ${c.bandDown} 是弱市。`,
+                (c) => `它不给个股打分，但弱市时会提醒你「现在只留抗跌的」，也会在开跑前检查规则有没有互相打架。`,
+              ],
+            },
+          },
+          en: {
+            flow: {
+              stock: ['Hard gates', 'Industry percentiles', 'Weighted factors', 'Theme bonus', 'Rank & shortlist', 'Model review'],
+              batch: ['Entry snapshot', 'Daily close points', 'Excess & hit rate', 'Score blend', 'Grade A–D'],
+              regime: ['Index moves', 'MA20 & 5-day', 'Clamp to ±100', 'Regime band', 'Downgrade & conflict checks'],
+            },
+            stock: {
+              pro: [
+                (c) => `Candidates must pass the rule's hard gates (change, turnover, volume ratio, amount, theme membership). Gates filter only; they add no score.`,
+                (c) => `Survivors are percentiled inside their industry (industry pool when ≥3 peers, otherwise the batch pool). Trend = ${c.trendA} × 20-day change percentile + ${c.trendB} × MA20 deviation percentile; volume = ${c.volumeA} × volume-ratio + ${c.volumeB} × turnover; capital = ${c.capitalA} × main net ratio + ${c.capitalB} × 3-day net / float cap; amplitude = 1 − 20-day amplitude percentile.`,
+                (c) => `Factors are weighted by the rule: base = ${c.base} × Σ(w × f) / Σ(w). A missing factor enters at a neutral 0.5 with its weight kept, so scores stay comparable; two or more missing drops the stock, with a downstream fallback when candidates are scarce.`,
+                (c) => `Theme: heat = ${c.hotChange} × sector change percentile + ${c.hotBreadth} × breadth, hot when heat ≥ ${c.hotLine}; theme score = min(1, best × ${c.hotPrimary} + second × ${c.hotSecondary}). Final score = base + ${c.bonus} × theme.`,
+                (c) => `Top N × 4 (at least 60) go to enrichment (capital, concepts, news) and the model review, which only removes names (chasing, limit-up, abnormal moves) and never adds or reorders.`,
+              ],
+              plain: [
+                (c) => `First the hard rule conditions knock out names that obviously do not fit — too much of a move, too little turnover, too thin a market. This step only eliminates.`,
+                (c) => `The rest are compared with similar stocks on four things: recent strength, trading activity, whether money is flowing in, and how wild the swings are (calmer is better). Each becomes a 0–100 percentile and gets weighted by the rule.`,
+                (c) => `The weighted blend gives a base score out of ${c.base}. If a value is missing it counts as "average" instead of being guessed; two or more missing and the stock is dropped — better to pick fewer than to invent data.`,
+                (c) => `Belonging to a hot sector adds up to ${c.bonus} points. Heat is measured, not guessed: how much the sector rose plus how many of its names are up.`,
+                (c) => `Finally names are ranked, the top 4× count is inspected in detail, and the model takes one last pass — it can spot "already up 42%" or "sealed limit-up" that a score cannot, and only cuts.`,
+              ],
+            },
+            batch: {
+              pro: [
+                (c) => `The entry point is recorded on day 0 (T+1 open, falling back to close), then one point per trading-day close for up to ${c.track} days.`,
+                (c) => `Each point: net return = close / entry − 1 − ${c.cost}% (round-trip cost); excess = net return − benchmark (CSI 500 primary, CNI 2000 secondary). Excess above the ${c.noise}pp noise band counts as a hit.`,
+                (c) => `Windows are T+1/3/5/10/20/30 (default T+5) plus a rolling "current" window. Excess score = clamp01((excess pp + ${c.excessScale}) / 6); drawdown score = 1 − min(1, |max drawdown| / ${c.drawNorm}).`,
+                (c) => `score = 100 × (${c.wExcess} × excess + ${c.wHit} × hit rate + ${c.wDraw} × drawdown). Multi-window consistency currently weighs ${c.wConsist} and is display-only. Scorecard version v${c.version}.`,
+                (c) => `Grades: A ≥ ${c.cutA}, B ≥ ${c.cutB}, C ≥ ${c.cutC}, else D. Fewer than 8 names or a missing benchmark gives numbers but no grade.`,
+              ],
+              plain: [
+                (c) => `Starting the day after a batch is picked, the system books a result every trading-day close for up to ${c.track} days.`,
+                (c) => `Two things are tracked daily: did it make money after ${c.cost}% round-trip cost, and did it beat the market? Beating it by more than ${c.noise} percentage points counts as a win.`,
+                (c) => `The worst drawdown along the way also counts — big gains with a violent dip get marked down.`,
+                (c) => `The three combine into a 0–100 grade: excess ${c.wExcess}, win rate ${c.wHit}, drawdown control ${c.wDraw}. Above ${c.cutA} is A, ${c.cutB} B, ${c.cutC} C, otherwise D.`,
+                (c) => `With only a handful of names the numbers are shown but no verdict is given — small samples mostly measure luck.`,
+              ],
+            },
+            regime: {
+              pro: [
+                (c) => `Average index change × ${c.rScale} (capped ±${c.rCap}), plus ±${c.rMa} for trading above MA20, plus clamp(5-day change × ${c.rFive}, ±${c.rFiveCap}) gives a −100…+100 market score.`,
+                (c) => `Bands: strong ≥ ${c.bandStrong}, up ≥ ${c.bandUp}, flat ≥ ${c.bandFlat}, down ≥ ${c.bandDown}, otherwise weak.`,
+                (c) => `It never ranks stocks. It only drives the weak-market downgrade (keep resilient names with inflows) and the pre-run conflict check.`,
+              ],
+              plain: [
+                (c) => `A single "market temperature" for today: how much the main indices moved on average, whether they are above the 20-day line, and how the last five days went.`,
+                (c) => `${c.bandStrong}+ is very strong, ${c.bandUp}+ bullish, between ${c.bandFlat} and ${c.bandUp} flat, at or below ${c.bandDown} weak.`,
+                (c) => `It does not score stocks, but in a weak tape it reminds you to keep only resilient names, and it checks whether your rules contradict each other before a run.`,
+              ],
+            },
+          },
+        }
 
+        function ScoringDialog({ onClose, settings }) {
           const [spec, setSpec] = useState(null)
           const [error, setError] = useState('')
           const [busy, setBusy] = useState(true)
+          const [tab, setTab] = useState('stock')
+          const [mode, setMode] = useState('pro')
 
           useEffect(() => {
             let alive = true
@@ -4880,294 +4991,301 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             }
           }, [])
 
-          const blend = (spec && spec.factorBlend) || {}
-          const heat = (spec && spec.conceptHeat) || {}
+          const share = (value) => `${Math.round((Number(value) || 0) * 100)}%`
+          const num = (value, fallback = '--') => {
+            const number = Number(value)
+            if (!Number.isFinite(number)) return fallback
+            return String(number).replace(/\.00$/, '')
+          }
+
           const weights = (spec && spec.scorecardWeights) || {}
           const card = (spec && spec.scorecard) || {}
+          const blend = (spec && spec.factorBlend) || {}
+          const heat = (spec && spec.conceptHeat) || {}
           const regime = (spec && spec.regime) || {}
-          const presets = (spec && spec.presets) || []
-          const grades = card.gradeCuts || {}
-          const windows = (spec && spec.windows) || []
+          const cuts = card.gradeCuts || {}
+          const bands = regime.bands || []
+          const presets = ((spec && spec.presets) || []).slice()
+          const costPct = spec ? spec.costPct : null
+          const noiseBand = spec ? spec.noiseBand : null
+          const trackDays = spec ? spec.trackDays : null
+          const isEn = t('scoring.title') !== '评分标准'
+          const copy = (isEn ? SCORING_COPY.en : SCORING_COPY.zh)
 
-          const stack = [
-            ['excess', weights.excess, 0.85],
-            ['hitRate', weights.hitRate, 0.62],
-            ['drawdown', weights.drawdown, 0.42],
-            ['consistency', weights.consistency, 0.24],
-          ].filter((item) => Number.isFinite(item[1]) && item[1] > 0)
+          const ctx = {
+            base: num(spec && spec.baseScore),
+            bonus: num(spec && spec.conceptBonusMax),
+            trendA: share(blend.trendChg20),
+            trendB: share(blend.trendMa20),
+            volumeA: share(blend.volumeRatio),
+            volumeB: share(blend.turnover),
+            capitalA: share(blend.mainPct),
+            capitalB: share(blend.net3),
+            hotChange: share(heat.changeWeight),
+            hotBreadth: share(heat.breadthWeight),
+            hotLine: num(heat.hotThreshold),
+            hotPrimary: share(heat.primary),
+            hotSecondary: share(heat.secondary),
+            wExcess: share(weights.excess),
+            wHit: share(weights.hitRate),
+            wDraw: share(weights.drawdown),
+            wConsist: share(weights.consistency),
+            cutA: num(cuts.A),
+            cutB: num(cuts.B),
+            cutC: num(cuts.C),
+            excessScale: num(card.excessScale),
+            drawNorm: num(card.drawdownNorm),
+            version: num(card.version),
+            cost: costPct == null ? '--' : String(Math.round(Number(costPct) * 100) / 100),
+            noise: noiseBand == null ? '--' : String(noiseBand),
+            track: num(trackDays),
+            rScale: num(regime.changeScale),
+            rCap: num(regime.changeCap),
+            rMa: num(regime.ma20Bonus),
+            rFive: num(regime.fiveDayScale),
+            rFiveCap: num(regime.fiveDayCap),
+            bandStrong: num((bands.find((b) => b.regime === 'strong') || {}).min),
+            bandUp: num((bands.find((b) => b.regime === 'up') || {}).min),
+            bandFlat: num((bands.find((b) => b.regime === 'flat') || {}).min),
+            bandDown: num((bands.find((b) => b.regime === 'down') || {}).min),
+          }
 
-          const stockFormula = [
-            `score = base + ${scoringFormula(spec && spec.conceptBonusMax)} × 题材分`,
-            `base  = ${scoringFormula(spec && spec.baseScore)} × Σ(w × f) / Σ(w)`,
-            '',
-            `trend    = ${scoringShare(blend.trendChg20)} × 20日涨幅分位 + ${scoringShare(blend.trendMa20)} × MA20 偏离分位`,
-            `volume   = ${scoringShare(blend.volumeRatio)} × 量比分位 + ${scoringShare(blend.turnover)} × 换手分位`,
-            `capital  = ${scoringShare(blend.mainPct)} × 主力净占比分位 + ${scoringShare(blend.net3)} × 3日主力净额/流通市值分位`,
-            'amp      = 1 − 20日振幅分位（振幅越低越好）',
-          ].join('\n')
+          const dataRows = () => {
+            const cfg = settings || {}
+            const anomaly = cfg.anomaly || {}
+            const push = cfg.push || {}
+            return [
+              {
+                label: t('scoring.data.quotes'),
+                value: cfg.autoQuotes
+                  ? `${t('scoring.data.every')} ${num(cfg.autoQuoteMin)} ${t('scoring.data.minutes')}`
+                  : t('scoring.data.off'),
+              },
+              {
+                label: t('scoring.data.anomaly'),
+                value: `${num(anomaly.intervalSec)}s · ${t('scoring.data.jump')} ≥ ${num(anomaly.jumpPct)}% · ${t('scoring.data.volumeRatio')} ≥ ${num(anomaly.volumeRatio)} · ${t('scoring.data.cooldown')} ${num(anomaly.cooldownMin)} ${t('scoring.data.minutes')}`,
+              },
+              {
+                label: t('scoring.data.news'),
+                value: cfg.newsEnabled
+                  ? `${t('scoring.data.every')} ${num(cfg.newsEveryMin)} ${t('scoring.data.minutes')}`
+                  : t('scoring.data.off'),
+              },
+              { label: t('scoring.data.batch'), value: t('scoring.data.batchValue') },
+              {
+                label: t('scoring.data.push'),
+                value: push.enabled
+                  ? `${t('scoring.data.dailyMax')} ${num(push.maxPerDay)} ${t('scoring.data.items')}`
+                  : t('scoring.data.off'),
+              },
+            ]
+          }
 
-          const heatFormula = [
-            `热度 = ${scoringFormula(heat.changeWeight)} × 板块涨幅分位 + ${scoringFormula(heat.breadthWeight)} × 上涨家数占比`,
-            `热门 = 热度 ≥ ${scoringFormula(heat.hotThreshold)}`,
-            `题材分 = min(1, 最高热度 × ${scoringFormula(heat.primary)} + 次高 × ${scoringFormula(heat.secondary)})`,
-          ].join('\n')
+          // 每个评分体系一个页签：左边固定是这套算法的流程图，右边是同一件事的两种讲法。
+          // 文案里所有数字都来自 /scoring，改常量不会让说明滞后。
+          const tabs = [
+            {
+              id: 'stock',
+              label: t('scoring.tab.stock'),
+              steps: copy.flow.stock,
+              pro: copy.stock.pro,
+              plain: copy.stock.plain,
+            },
+            {
+              id: 'batch',
+              label: t('scoring.tab.batch'),
+              steps: copy.flow.batch,
+              pro: copy.batch.pro,
+              plain: copy.batch.plain,
+            },
+            {
+              id: 'regime',
+              label: t('scoring.tab.regime'),
+              steps: copy.flow.regime,
+              pro: copy.regime.pro,
+              plain: copy.regime.plain,
+            },
+            { id: 'rules', label: t('scoring.tab.rules') },
+          ]
 
-          const cardFormula = [
-            weights.consistency > 0
-              ? 'score = 100 × ( 超额 × w1 + 命中率 × w2 + 回撤 × w3 + 一致性 × w4 )'
-              : `score = 100 × ( 超额 × w1 + 命中率 × w2 + 回撤 × w3 )  ·  口径 v${card.version || 1}`,
-            '',
-            `超额分 = clamp01((超额pp + ${scoringFormula(card.excessScale)}) / ${scoringFormula((card.excessScale || 3) * 2)})`,
-            `回撤分 = 1 − min(1, |最大回撤| / ${scoringFormula(card.drawdownNorm)})`,
-            `一致性 = T+${windows.join(' / T+')} 里超额为正的窗口占比${weights.consistency > 0 ? '' : '（仅展示，不计分）'}`,
-          ].join('\n')
+          const active = tabs.find((item) => item.id === tab) || tabs[0]
+          const paragraphs = active.id === 'rules' ? [] : (mode === 'plain' ? active.plain : active.pro)
 
-          const regimeFormula = [
-            'score = clamp(指数平均涨跌 × ' + scoringFormula(regime.changeScale) + `, ±${scoringFormula(regime.changeCap)})`,
-            `      + 站上 MA20 ? +${scoringFormula(regime.ma20Bonus)} : −${scoringFormula(regime.ma20Bonus)}`,
-            `      + clamp(5 日涨幅 × ${scoringFormula(regime.fiveDayScale)}, ±${scoringFormula(regime.fiveDayCap)})`,
-          ].join('\n')
-
-          return h(
-            'div',
-            { className: 'sw-proposal' },
+          const flow = (steps) =>
             h(
               'div',
-              { className: 'sw-proposal-card sw-scoring-card' },
-              h(
-                'div',
-                { className: 'sw-proposal-head' },
+              { className: 'sw-flow' },
+              ...steps.flatMap((step, index) => [
                 h(
                   'div',
+                  { className: 'sw-flow-step', key: `s${index}` },
+                  h('span', { className: 'sw-flow-idx' }, String(index + 1)),
+                  h('span', { className: 'sw-flow-text' }, step),
+                ),
+                index === steps.length - 1
+                  ? null
+                  : h('div', { className: 'sw-flow-arrow', key: `a${index}` }, '↓'),
+              ]),
+            )
+
+          const rulesPanel = () =>
+            h(
+              'div',
+              { className: 'sw-scoring-stack' },
+              h(
+                'section',
+                { className: 'sw-scoring-sec' },
+                h(
+                  'header',
                   null,
-                  h('b', null, t('scoring.title')),
-                  h('span', { className: 'sw-hint' }, t('scoring.lead')),
+                  h('h4', null, t('scoring.rulesTitle')),
+                  h('span', { className: 'sw-hint' }, t('scoring.rulesHint')),
                 ),
                 h(
-                  'button',
-                  { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: onClose },
-                  '✕',
+                  'table',
+                  { className: 'sw-scoring-table' },
+                  h(
+                    'thead',
+                    null,
+                    h(
+                      'tr',
+                      null,
+                      h('th', null, t('scoring.colName')),
+                      h('th', null, t('scoring.colWeight')),
+                      h('th', null, t('scoring.colHold')),
+                    ),
+                  ),
+                  h(
+                    'tbody',
+                    null,
+                    presets.map((preset) =>
+                      h(
+                        'tr',
+                        { key: preset.id, style: preset.enabled ? undefined : { opacity: 0.55 } },
+                        h('td', { title: (preset.conditions || []).join(' · ') }, preset.name),
+                        h(
+                          'td',
+                          null,
+                          [
+                            share((preset.weight || {}).trend),
+                            share((preset.weight || {}).volume),
+                            share((preset.weight || {}).capital),
+                            share((preset.weight || {}).amp),
+                          ].join(' / '),
+                        ),
+                        h('td', null, `${(preset.holdDays || [])[0] ?? '--'}~${(preset.holdDays || [])[1] ?? '--'} 日`),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               h(
+                'section',
+                { className: 'sw-scoring-sec' },
+                h(
+                  'header',
+                  null,
+                  h('h4', null, t('scoring.dataTitle')),
+                  h('span', { className: 'sw-hint' }, t('scoring.dataHint')),
+                ),
+                h(
+                  'table',
+                  { className: 'sw-scoring-table' },
+                  h(
+                    'tbody',
+                    null,
+                    ...dataRows().map((row) =>
+                      h('tr', { key: row.label }, h('td', null, row.label), h('td', null, row.value)),
+                    ),
+                  ),
+                ),
+              ),
+            )
+
+          return h(
+            'div',
+            { className: 'sw-modal', role: 'dialog', 'aria-modal': 'true', onClick: onClose },
+            h(
+              'div',
+              {
+                className: 'sw-scoring-card sw-modal-card',
+                onClick: (event) => event.stopPropagation(),
+              },
+              h(
                 'div',
-                { className: 'sw-scoring-body' },
-                busy ? h('div', { className: 'sw-skel', style: { height: 120 } }) : null,
-                error ? h('div', { className: 'sw-error' }, error) : null,
-                spec
-                  ? h(
-                      React.Fragment,
-                      null,
+                { className: 'sw-modal-head' },
+                h(
+                  'div',
+                  { className: 'sw-modal-titles' },
+                  h('b', { className: 'sw-modal-title' }, t('scoring.title')),
+                  h('span', { className: 'sw-modal-sub' }, t('scoring.lead')),
+                ),
+                h('button', { className: 'sw-btn sw-btn-sm sw-icon-btn', type: 'button', onClick: onClose }, '✕'),
+              ),
+            h(
+              'div',
+              { className: 'sw-scoring-body' },
+              h(
+              'div',
+              { className: 'sw-scoring-tabs', role: 'tablist' },
+              ...tabs.map((item) =>
+                h(
+                  'button',
+                  {
+                    key: item.id,
+                    type: 'button',
+                    role: 'tab',
+                    className: 'sw-scoring-tab',
+                    'data-active': item.id === active.id ? 'true' : 'false',
+                    onClick: () => setTab(item.id),
+                  },
+                  item.label,
+                ),
+              ),
+            ),
+            busy
+              ? h('div', { className: 'sw-hint', style: { padding: '24px 0' } }, t('scoring.loading'))
+              : error
+                ? h('div', { className: 'sw-hint sw-error', style: { padding: '24px 0' } }, error)
+                : active.id === 'rules'
+                  ? rulesPanel()
+                  : h(
+                      'div',
+                      { className: 'sw-scoring-grid' },
+                      flow(active.steps),
                       h(
                         'div',
-                        { className: 'sw-scoring-flow' },
-                        SCORING_FLOW.map((step, index) =>
+                        { className: 'sw-scoring-text' },
+                        h(
+                          'div',
+                          { className: 'sw-scoring-textbar' },
                           h(
-                            React.Fragment,
-                            { key: step },
-                            index > 0 ? h('span', { className: 'sw-scoring-arrow' }, '→') : null,
-                            h('span', { className: 'sw-scoring-step' }, t(`scoring.step.${step}`)),
-                          ),
-                        ),
-                      ),
-                      h(
-                        'section',
-                        { className: 'sw-scoring-sec' },
-                        h(
-                          'header',
-                          null,
-                          h('h4', null, t('scoring.stockTitle')),
-                          h('span', { className: 'sw-hint' }, t('scoring.stockHint')),
-                        ),
-                        h('div', { className: 'sw-formula' }, stockFormula),
-                        h(
-                          'div',
-                          { className: 'sw-scoring-legend' },
-                          h('span', null, `${t('scoring.trend')} w₁`),
-                          h('span', null, `${t('scoring.volume')} w₂`),
-                          h('span', null, `${t('scoring.capital')} w₃`),
-                        ),
-                        h('div', { className: 'sw-hint' }, t('scoring.missing')),
-                        h('div', { className: 'sw-hint' }, t('scoring.twoScales')),
-                      ),
-                      h(
-                        'section',
-                        { className: 'sw-scoring-sec' },
-                        h(
-                          'header',
-                          null,
-                          h('h4', null, t('scoring.bonusTitle')),
-                          h('span', { className: 'sw-hint' }, t('scoring.bonusHint')),
-                        ),
-                        h('div', { className: 'sw-formula' }, heatFormula),
-                      ),
-                      h(
-                        'section',
-                        { className: 'sw-scoring-sec' },
-                        h(
-                          'header',
-                          null,
-                          h('h4', null, t('scoring.cardTitle')),
-                          h('span', { className: 'sw-hint' }, t('scoring.cardHint')),
-                        ),
-                        h('div', { className: 'sw-formula' }, cardFormula),
-                        h(
-                          'div',
-                          { className: 'sw-stack' },
-                          stack.map(([key, value, alpha]) =>
-                            h('span', {
-                              key,
-                              style: {
-                                width: `${Math.max(2, Math.round(value * 100))}%`,
-                                background: `color-mix(in srgb, var(--dsw-alias-brand-primary) ${Math.round(
-                                  alpha * 100,
-                                )}%, transparent)`,
+                            'div',
+                            { className: 'sw-mode', role: 'group' },
+                            h(
+                              'button',
+                              {
+                                type: 'button',
+                                'data-active': mode === 'pro' ? 'true' : 'false',
+                                onClick: () => setMode('pro'),
                               },
-                            }),
-                          ),
-                        ),
-                        h(
-                          'div',
-                          { className: 'sw-stack-legend' },
-                          [
-                            [t('scoring.excess'), weights.excess],
-                            [t('scoring.hitRate'), weights.hitRate],
-                            [t('scoring.drawdown'), weights.drawdown],
-                            [t('scoring.consistency'), weights.consistency],
-                          ].map(([label, value]) =>
-                            h('span', { key: label }, `${label} ${scoringShare(value)}`),
-                          ),
-                        ),
-                        h(
-                          'div',
-                          { className: 'sw-grade' },
-                          [
-                            ['A', grades.A],
-                            ['B', grades.B],
-                            ['C', grades.C],
-                            ['D', null],
-                          ].map(([grade, cut]) =>
+                              t('scoring.mode.pro'),
+                            ),
                             h(
-                              'span',
-                              { key: grade },
-                              cut === null
-                                ? `${grade} < ${scoringFormula(grades.C)}`
-                                : `${grade} ≥ ${scoringFormula(cut)}`,
+                              'button',
+                              {
+                                type: 'button',
+                                'data-active': mode === 'plain' ? 'true' : 'false',
+                                onClick: () => setMode('plain'),
+                              },
+                              t('scoring.mode.plain'),
                             ),
                           ),
+                          h('span', { className: 'sw-hint' }, t('scoring.modeHint')),
                         ),
-                        h(
-                          'div',
-                          { className: 'sw-hint' },
-                          t('scoring.cardMeta')
-                            .replace('{cost}', scoringFormula(spec.costPct))
-                            .replace('{noise}', scoringFormula(spec.noiseBand))
-                            .replace('{track}', String(spec.trackDays)),
-                        ),
+                        ...paragraphs.map((text, index) => h('p', { key: `p${index}` }, text(ctx))),
                       ),
-                      h(
-                        'section',
-                        { className: 'sw-scoring-sec' },
-                        h(
-                          'header',
-                          null,
-                          h('h4', null, t('scoring.regimeTitle')),
-                          h('span', { className: 'sw-hint' }, t('scoring.regimeHint')),
-                        ),
-                        h('div', { className: 'sw-formula' }, regimeFormula),
-                        h(
-                          'div',
-                          { className: 'sw-grade' },
-                          (regime.bands || []).map((band) =>
-                            h(
-                              'span',
-                              { key: band.regime },
-                              band.min === null || band.min === undefined
-                                ? `${band.regime}`
-                                : `${band.regime} ≥ ${scoringFormula(band.min)}`,
-                            ),
-                          ),
-                        ),
-                      ),
-                      h(
-                        'section',
-                        { className: 'sw-scoring-sec' },
-                        h(
-                          'header',
-                          null,
-                          h('h4', null, t('scoring.rulesTitle')),
-                          h('span', { className: 'sw-hint' }, t('scoring.rulesHint')),
-                        ),
-                        h(
-                          'table',
-                          { className: 'sw-scoring-table' },
-                          h(
-                            'thead',
-                            null,
-                            h(
-                              'tr',
-                              null,
-                              h('th', null, t('scoring.colName')),
-                              h('th', null, t('scoring.colWeight')),
-                              h('th', null, t('scoring.colHold')),
-                            ),
-                          ),
-                          h(
-                            'tbody',
-                            null,
-                            presets.map((preset) =>
-                              h(
-                                'tr',
-                                { key: preset.id, style: preset.enabled ? undefined : { opacity: 0.55 } },
-                                h(
-                                  'td',
-                                  { title: (preset.conditions || []).join(' · ') },
-                                  `${preset.name}${preset.enabled ? '' : ' (停用)'}`,
-                                ),
-                                h(
-                                  'td',
-                                  null,
-                                  [
-                                    scoringShare((preset.weight || {}).trend),
-                                    scoringShare((preset.weight || {}).volume),
-                                    scoringShare((preset.weight || {}).capital),
-                                    scoringShare((preset.weight || {}).amp),
-                                  ].join(' / '),
-                                ),
-                                h(
-                                  'td',
-                                  null,
-                                  `${(preset.holdDays || [])[0] ?? '--'}~${(preset.holdDays || [])[1] ?? '--'} 日`,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      h(
-                        'section',
-                        { className: 'sw-scoring-sec' },
-                        h(
-                          'header',
-                          null,
-                          h('h4', null, t('scoring.dataTitle')),
-                          h('span', { className: 'sw-hint' }, t('scoring.dataHint')),
-                        ),
-                        h(
-                          'table',
-                          { className: 'sw-scoring-table' },
-                          h(
-                            'tbody',
-                            null,
-                            ...dataRows().map((row) =>
-                              h('tr', { key: row.label }, h('td', null, row.label), h('td', null, row.value)),
-                            ),
-                          ),
-                        ),
-                      ),
-                      h('div', { className: 'sw-hint' }, t('scoring.note')),
-                    )
-                  : null,
+                    ),
               ),
             ),
           )
@@ -10656,6 +10774,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [selected, setSelected] = useState(null)
           const [tab, setTab] = useState('watchlist')
           const [importOpen, setImportOpen] = useState(false)
+          const [editing, setEditing] = useState(null)
+          const [trading, setTrading] = useState(null)
           const [watchOpen, setWatchOpen] = useState(true)
           const [holdOpen, setHoldOpen] = useState(true)
           const [sortMode, setSortMode] = useState(() => {
@@ -10943,20 +11063,53 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   'span',
                   { className: 'sw-row-hover' },
                   stock.holding
-                    ? h(
-                        'button',
-                        {
-                          className: 'sw-btn sw-btn-sm sw-row-icon' + (demoting === stock.code ? ' sw-row-icon-danger' : ''),
-                          type: 'button',
-                          title: demoting === stock.code ? t('hold.demoteConfirm') : t('hold.demoteHint'),
-                          'aria-label': t('hold.demote'),
-                          onClick: (event) => {
-                            event.stopPropagation()
-                            demoteStock(stock)
+                    ? [
+                        h(
+                          'button',
+                          {
+                            className: 'sw-btn sw-btn-sm sw-row-icon',
+                            key: 'trade',
+                            type: 'button',
+                            title: t('hold.trade'),
+                            'aria-label': t('hold.trade'),
+                            onClick: (event) => {
+                              event.stopPropagation()
+                              setTrading(stock)
+                            },
                           },
-                        },
-                        '↓',
-                      )
+                          '⇄',
+                        ),
+                        h(
+                          'button',
+                          {
+                            className: 'sw-btn sw-btn-sm sw-row-icon',
+                            key: 'edit',
+                            type: 'button',
+                            title: t('hold.edit'),
+                            'aria-label': t('hold.edit'),
+                            onClick: (event) => {
+                              event.stopPropagation()
+                              setEditing(stock)
+                            },
+                          },
+                          '✎',
+                        ),
+                        h(
+                          'button',
+                          {
+                            className: 'sw-btn sw-btn-sm sw-row-icon' + (demoting === stock.code ? ' sw-row-icon-danger' : ''),
+                            key: 'demote',
+                            type: 'button',
+                            title: demoting === stock.code ? t('hold.demoteConfirm') : t('hold.demoteHint'),
+                            'aria-label': t('hold.demote'),
+                            onClick: (event) => {
+                              event.stopPropagation()
+                              demoteStock(stock)
+                            },
+                          },
+                          '↓',
+                        ),
+                      ]
                     : [
                         h(
                           'button',
@@ -11274,6 +11427,26 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                     : sections,
                 ),
                 riskOpen ? h(RiskDialog, { onClose: () => setRiskOpen(false) }) : null,
+                trading
+                  ? h(TradeDialog, {
+                      stock: trading,
+                      onClose: () => setTrading(null),
+                      onChanged: (next) => {
+                        applyData(next)
+                        setTrading(null)
+                      },
+                    })
+                  : null,
+                editing
+                  ? h(HoldingDialog, {
+                      stock: editing,
+                      onClose: () => setEditing(null),
+                      onChanged: (next) => {
+                        applyData(next)
+                        setEditing(null)
+                      },
+                    })
+                  : null,
           upgrade
             ? h(UpgradeDialog, {
                 stock: upgrade,

@@ -2222,3 +2222,17 @@ P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核�
   - 批次任务一行是固定事实文案：选股 15:10 / 跟踪 15:25 · 交易日 · 批次保留 30 个交易日、运行历史保留 200 条。
 - 实现细节：`SettingsPage` 调用处补传 `settings`；`ScoringDialog({ onClose, settings })` 内新增 `dataRows()`；i18n 新增 15 个 `scoring.data.*` 键（中英各一份；EN 块最初误插进 ZH 字典，靠 `npm test` 的「ZH/EN 键集合一致」用例发现并修好）。
 - 验收：`node --check` 通过；`npm test` 82/82（含 i18n 覆盖与键集合一致性）；`npm run verify` 8/8；预览页 `.tmp/shot-scoring-light.png` 与 `.tmp/crop-gates.png` 确认新段与既有段在字号、行高、分隔线上完全一致。
+
+
+---
+
+## 72. 评分标准弹窗改成「页签 + 流程图 + 双讲法」（v2.0.0 · 2026-12-11）
+
+按需求把原来一页到底的说明重构为四个页签，每个页签左侧固定是这套算法的流程图，右侧是文字说明，且文字有「专业口径 / 通俗解释」两种讲法可切换。
+
+- 页签：个股评分、批次评分卡、大盘评分、规则与阈值。前三个是「流程 + 文字」，第四个保留「各规则权重」与「阈值与数据」两张表（表格本身没有流程可画）。
+- 布局：`.sw-scoring-grid` 两列（236px + 1fr，≤720px 单列）；左列 `.sw-flow` 是竖排步骤卡 + ↓ 连接线（带序号圆点），右列 `.sw-scoring-text` 顶部放 `.sw-mode` 分段开关与一行提示，下面是段落。
+- 文案：`SCORING_COPY`（中英各一份）集中维护两套讲法，段落是「接收数字对象的函数」，数字全部来自 `/scoring`（权重、分档、成本、噪声带、跟踪天数、大盘系数与分档线、因子混合比例、题材热度参数）。改常量后两种讲法同时更新，不会只改一边。
+- 滚动：内容包进既有 `.sw-scoring-body`（`flex:1;min-height:0;overflow:auto`），长文案在弹窗内滚动，不再被 `.sw-proposal-card` 的 `overflow:hidden` 截断。
+- 新增 i18n 7 个键（`scoring.tab.*` ×4、`scoring.mode.pro/plain`、`scoring.modeHint`），中英齐备；文案主体走 `SCORING_COPY`，避免把长段落塞进 i18n 字典。
+- 验收：`node --check` 通过；`npm test` 85/85（含 i18n 键集合一致性与 t() 覆盖率）；`npm run verify` 8/8；预览页 `.tmp/shot-scoringv2-{pro,plain}-light.png`、`-pro-dark.png` 确认页签下划线、流程卡、分段开关与段落排版在浅深两色下一致。
