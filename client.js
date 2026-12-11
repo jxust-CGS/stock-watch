@@ -779,7 +779,6 @@ window.__ModuleLoader__.load({
   'hold.noteHint': '选填，例如：突破买入 / 补仓',
   'hold.edit': '编辑持仓',
   'hold.trade': '记录买卖',
-  'hold.entryHint': '成本、数量以「编辑持仓」维护；浮动盈亏与仓位建议随行情实时更新。',
   'hold.save': '保存',
   'hold.cancel': '取消',
   'hold.remove': '清空持仓',
@@ -1816,7 +1815,6 @@ window.__ModuleLoader__.load({
   'hold.noteHint': 'Optional, e.g. breakout buy',
   'hold.edit': 'Edit holding',
   'hold.trade': 'Record trade',
-  'hold.entryHint': 'Keep cost and quantity in Edit holding; P&L and position advice update with quotes.',
   'hold.save': 'Save',
   'hold.cancel': 'Cancel',
   'hold.remove': 'Clear holding',
@@ -2334,15 +2332,15 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-holding{display:flex;align-items:center;gap:8px;padding:1px 0 0 0;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-row-pnl{margin-left:auto;font-weight:600}
 .sw-hold-card{margin:0}
+.sw-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sw-card-head h3{margin:0;font-size:12px;font-weight:650;color:var(--dsw-alias-label-secondary)}
 .sw-hold-actions{display:flex;gap:6px}
 .sw-hold-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;padding:10px 14px 4px}
 .sw-hold-cell{display:flex;flex-direction:column;gap:2px}
 .sw-hold-cell span{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-hold-cell strong{font-size:14px}
 .sw-hold-empty{padding:12px 14px;font-size:12px;color:var(--dsw-alias-label-secondary)}
-.sw-hold-head{display:flex;align-items:center;gap:8px}
-.sw-hold-head .sw-hold-actions{margin-left:auto}
-.sw-hold-entry-hint{padding:0;margin:6px 0 0}
+.sw-hold-head{display:flex;align-items:center;gap:8px}
 .sw-hold-plan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 12px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .sw-plan-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid transparent}
 .sw-pill-up{color:var(--sw-up);border-color:var(--sw-up)}
@@ -4281,7 +4279,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             flushCards()
             if (id === 'advice') blocks.push(h(AdviceHero, { stock, key: 'advice' }))
             else if (id === 'forecast') blocks.push(h(ForecastPanel, { stock, key: 'forecast' }))
-            else if (id === 'holding') blocks.push(h(HoldingEntry, { stock, key: 'holding', onEdit: () => setDialog('position'), onTrade: () => setDialog('trade') }))
+            else if (id === 'holding' && stock.holding) blocks.push(h(HoldingCard, { stock, key: 'holding', onEdit: () => setDialog('position'), onTrade: () => setDialog('trade') }))
             else if (id === 'reasons') blocks.push(h(ReasonsCard, { advice: stock.advice, key: 'reasons' }))
           }
           flushCards()
@@ -4310,24 +4308,85 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           return `${n > 0 ? '+' : ''}${n.toFixed(digits)}`
         }
 
-        function HoldingEntry(props) {
+        function HoldingCard(props) {
           const stock = props.stock
-          if (!stock || !stock.holding) return null
+          const holding = stock && stock.holding
+          const plan = stock && stock.plan
+          const planText = (() => {
+            if (!plan) return ''
+            if (plan.side === 'add') return t('hold.planAdd').replace('{n}', String(plan.shares))
+            if (plan.side === 'reduce') return t('hold.planReduce').replace('{n}', String(plan.shares))
+            return t('hold.planHold')
+          })()
           return h(
-            'div',
-            { className: 'sw-card sw-card-wide sw-hold-card' },
+            'section',
+            { className: 'sw-card sw-hold-card' },
             h(
               'div',
-              { className: 'sw-card-title sw-hold-head' },
-              h('span', {}, t('hold.title')),
+              { className: 'sw-card-head' },
+              h('h3', {}, t('hold.title')),
               h(
-                'span',
+                'div',
                 { className: 'sw-hold-actions' },
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onEdit }, t('hold.edit')),
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onTrade }, t('hold.trade')),
               ),
             ),
-            h('div', { className: 'sw-hint sw-hold-entry-hint' }, t('hold.entryHint')),
+            holding
+              ? h(
+                  'div',
+                  { className: 'sw-hold-grid' },
+                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.qty')), h('strong', {}, `${holding.qty}`)),
+                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.cost')), h('strong', {}, fmt(holding.cost, 3))),
+                  h('div', { className: 'sw-hold-cell' }, h('span', {}, t('hold.value')), h('strong', {}, fmt(holding.value))),
+                  h(
+                    'div',
+                    { className: 'sw-hold-cell' },
+                    h('span', {}, t('hold.pnl')),
+                    h('strong', { className: toneOf(holding.pnlPct) }, `${money(holding.pnl)} (${pct(holding.pnlPct)})`),
+                  ),
+                  h(
+                    'div',
+                    { className: 'sw-hold-cell' },
+                    h('span', {}, t('hold.weight')),
+                    h('strong', {}, holding.weight === null ? '—' : `${fmt(holding.weight, 1)}%`),
+                  ),
+                )
+              : h('div', { className: 'sw-hold-empty' }, t('hold.none')),
+            plan
+              ? h(
+                  'div',
+                  { className: 'sw-hold-plan' },
+                  h('span', { className: `sw-plan-pill ${plan.side === 'add' ? 'sw-pill-up' : plan.side === 'reduce' ? 'sw-pill-down' : 'sw-pill-quiet'}` }, planText),
+                  plan.invalidationText ? h('span', { className: 'sw-hold-invalidation' }, `${t('hold.invalidation')} · ${plan.invalidationText}`) : null,
+                  plan.sellable !== undefined && stock.kind !== 'hk' && stock.kind !== 'us'
+                    ? h('span', { className: 'sw-hold-sellable' }, t('hold.sellable').replace('{n}', String(plan.sellable)))
+                    : null,
+                )
+              : null,
+          )
+        }
+
+        function ModalShell(props) {
+          return h(
+            'div',
+            { className: 'sw-modal', role: 'dialog', 'aria-modal': 'true' },
+            h(
+              'div',
+              { className: 'sw-modal-card' },
+              h(
+                'div',
+                { className: 'sw-modal-head' },
+                h(
+                  'div',
+                  { className: 'sw-modal-titles' },
+                  h('strong', {}, props.title),
+                  props.subtitle ? h('span', { className: 'sw-modal-sub' }, props.subtitle) : null,
+                ),
+                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, '✕'),
+              ),
+              props.children,
+            ),
           )
         }
 
