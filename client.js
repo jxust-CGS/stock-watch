@@ -4629,11 +4629,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
           useEffect(() => {
             const onKey = (event) => {
-              if (event.key === 'Escape') onClose()
+              if (event.key === 'Escape') props.onClose()
             }
             window.addEventListener('keydown', onKey)
             return () => window.removeEventListener('keydown', onKey)
-          }, [onClose])
+          }, [props.onClose])
           const cell = (label, value, detail) =>
             h('div', { className: 'sw-risk-card' }, h('span', { className: 'sw-risk-label' }, label), h('strong', {}, value), detail ? h('span', { className: 'sw-risk-detail' }, detail) : null)
           // 协议字段缺一块也不允许把整个弹窗打崩：一律降级成 '—'
