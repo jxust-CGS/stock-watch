@@ -2179,10 +2179,14 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-row-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .sw-row-advice{display:flex;align-items:center;gap:6px;min-width:0;justify-content:flex-end}
 .sw-row-advice .sw-pill{cursor:default}
-.sw-rating{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:5px;font-size:10px;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:default}
-.sw-rating[data-level='bull']{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent)}
-.sw-rating[data-level='flat']{color:var(--dsw-alias-label-secondary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent)}
-.sw-rating[data-level='bear']{color:var(--dsw-alias-label-primary);background:color-mix(in srgb,var(--dsw-alias-label-primary) 28%,transparent)}
+.sw-rating{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:600;line-height:1;letter-spacing:.02em;white-space:nowrap;cursor:default}
+.sw-rating[data-band='strong-bull']{color:#fff;background:#C62828}
+.sw-rating[data-band='bull']{color:#3E0000;background:#FF5252}
+.sw-rating[data-band='lean-bull']{color:#7F1D1D;background:#FFCDD2}
+.sw-rating[data-band='flat']{color:#1A1A1A;background:#9E9E9E}
+.sw-rating[data-band='lean-bear']{color:#0B2E0D;background:#C8E6C9}
+.sw-rating[data-band='bear']{color:#0B2E0D;background:#4CAF50}
+.sw-rating[data-band='strong-bear']{color:#fff;background:#1B5E20}
 .sw-row-advice-text{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .sw-row-price{font-size:13px;font-weight:600}
 .sw-row-pct{font-size:11px}
@@ -2981,41 +2985,34 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
     // 彩色四档显示动作词（加仓/持有/减仓/回避），灰色三档显示方向词（偏多/平盘/偏空）。
     // 用户给的口径：强烈看多→加仓、看多→持有、观望偏多→偏多、平盘→平盘、
     //              观望偏空→偏空、看空→减仓、强烈看空→回避。
+    // 七档评级：色板按「越红越强、越绿越弱」铺开（见 .sw-rating[data-band]）。
+    // 彩色四档显示动作词（加仓/持有/减仓/回避），中间三档显示方向词（偏多/平盘/偏空）。
     const RATING_OF_BAND = {
-      'strong-bull': { cls: 'sw-pill-up', action: 'add' },
-      bull: { cls: 'sw-pill-warn', action: 'hold' },
-      'lean-bull': { cls: 'sw-rating', level: 'bull' },
-      flat: { cls: 'sw-rating', level: 'flat' },
-      'lean-bear': { cls: 'sw-rating', level: 'bear' },
-      bear: { cls: 'sw-pill-down', action: 'trim' },
-      'strong-bear': { cls: 'sw-pill-down', action: 'avoid' },
+      'strong-bull': { action: 'add' },
+      bull: { action: 'hold' },
+      'lean-bull': { level: 'bull' },
+      flat: { level: 'flat' },
+      'lean-bear': { level: 'bear' },
+      bear: { action: 'trim' },
+      'strong-bear': { action: 'avoid' },
     }
 
     function ratingOf(advice, translate) {
       if (!advice) return null
       const band = advice.band || null
       const hit = band && RATING_OF_BAND[band.id]
-      const level = hit && hit.level
-      if (level) {
-        return {
-          level,
-          cls: 'sw-rating',
-          label: translate(`rating.${level}`),
-          title: band.zh || '',
-        }
-      }
       if (hit) {
         return {
-          level: null,
-          cls: hit.cls,
-          label: translate(`action.${hit.action}`),
+          band: band.id,
+          label: hit.action ? translate(`action.${hit.action}`) : translate(`rating.${hit.level}`),
           title: band.zh || '',
         }
       }
-      // 没有档位（老数据）：按分数退回三档灰
+      // 没有档位（老数据）：按分数退回三档
       const score = Number(advice.score)
-      const fallback = !Number.isFinite(score) ? 'flat' : score >= 6 ? 'bull' : score <= -5 ? 'bear' : 'flat'
-      return { level: fallback, cls: 'sw-rating', label: translate(`rating.${fallback}`), title: '' }
+      const fallbackBand = !Number.isFinite(score) ? 'flat' : score >= 6 ? 'lean-bull' : score <= -5 ? 'lean-bear' : 'flat'
+      const level = RATING_OF_BAND[fallbackBand].level
+      return { band: fallbackBand, label: translate(`rating.${level}`), title: '' }
     }
 
     function fmt(value, digits = 2) {
@@ -11238,9 +11235,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           className: 'sw-row-advice',
                           title: [rating.title, advice.summary].filter(Boolean).join(' · ') || undefined,
                         },
-                        rating.level
-                          ? h('span', { className: 'sw-rating', 'data-level': rating.level }, rating.label)
-                          : h(Pill, { className: rating.cls }, rating.label),
+                        h('span', { className: 'sw-rating', 'data-band': rating.band }, rating.label),
                       )
                     })()
                   : h('span', { className: 'sw-row-advice-text' }, '—'),
