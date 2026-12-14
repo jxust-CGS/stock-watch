@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { buildTips } from '../lib/tips.js'
+import { buildTips, evaluateTipLog } from '../lib/tips.js'
 
 const base = {
   quote: { price: 10, high: 10.4, low: 9.9, preClose: 10, volRatio: 1.6, turnover: 3 },
@@ -72,4 +72,38 @@ test('没有行情时给出可读的兜底', () => {
   assert.equal(tips.kind, 'watch')
   assert.equal(tips.title, '暂无有效行情')
   assert.deepEqual(tips.levels, [])
+})
+
+
+test('evaluateTipLog: 方向收益与噪声带', () => {
+  const entries = [
+    { code: '600570', day: '2026-12-10', kind: 'add', price: 20 },
+    { code: '600571', day: '2026-12-10', kind: 'trim', price: 20 },
+    { code: '600572', day: '2026-12-10', kind: 'add', price: 10 },
+    { code: '600573', day: '2026-12-10', kind: 'watch', price: 10 },
+    { code: '600574', day: '2026-12-10', kind: 'add', price: 10 },
+  ]
+  const barMap = {
+    '600570': [{ date: '2026-12-10', close: 20 }, { date: '2026-12-11', close: 20.4 }],
+    '600571': [{ date: '2026-12-10', close: 20 }, { date: '2026-12-11', close: 19.6 }],
+    '600572': [{ date: '2026-12-11', close: 10.02 }],
+    '600574': [{ date: '2026-12-10', close: 10 }],
+  }
+  const stats = evaluateTipLog(entries, barMap, { noiseBand: 0.3 })
+  assert.equal(stats.total, 4)
+  assert.equal(stats.evaluated, 3)
+  // add +2% 命中；trim 在 -2% 时反向计 +2% 命中；+0.2% 落在噪声带内不算命中
+  assert.equal(stats.hitRate, 66.7)
+  const add = stats.byKind.find((item) => item.kind === 'add')
+  const trim = stats.byKind.find((item) => item.kind === 'trim')
+  assert.equal(add.n, 2)
+  assert.equal(trim.n, 1)
+  assert.equal(trim.avgRet, 2)
+})
+
+test('evaluateTipLog: 无后续日线时不计入命中率', () => {
+  const stats = evaluateTipLog([{ code: '600570', day: '2026-12-10', kind: 'add', price: 20 }], { '600570': [] })
+  assert.equal(stats.total, 1)
+  assert.equal(stats.evaluated, 0)
+  assert.equal(stats.hitRate, null)
 })

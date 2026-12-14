@@ -479,6 +479,12 @@ window.__ModuleLoader__.load({
       'tips.loading': '正在计算…',
       'tips.noLevels': '暂无关键价位',
       'tips.copyOrder': '复制条件单',
+      'tips.pitch': '推荐语',
+      'tips.createCondition': '生成条件提醒',
+      'tips.conditionCreated': '已创建条件提醒，可在「异动」页的条件规则查看',
+      'tips.conditionFailed': '创建失败：',
+      'tips.hitRate': '历史命中率',
+      'tips.records': '条',
       'pick.refreshClosed': '该批次已结束跟踪',
       'pick.tracking': '跟踪中',
       'pick.closed': '已结束',
@@ -684,6 +690,8 @@ window.__ModuleLoader__.load({
   'anomaly.condScope': '监控范围',
   'anomaly.condScope.stock': '自选个股',
   'anomaly.condScope.market': '大盘',
+      'anomaly.condCodes': '适用股票（留空=全部自选，逗号分隔）',
+      'anomaly.condCodesPh': '如 600570,002460',
   'anomaly.condValid': '有效期',
   'anomaly.condFrom': '起',
   'anomaly.condTo': '止',
@@ -1534,6 +1542,12 @@ window.__ModuleLoader__.load({
       'tips.loading': 'Calculating…',
       'tips.noLevels': 'No key levels yet',
       'tips.copyOrder': 'Copy order',
+      'tips.pitch': 'Why now',
+      'tips.createCondition': 'Create alert',
+      'tips.conditionCreated': 'Alert created — view it under Conditions',
+      'tips.conditionFailed': 'Create failed: ',
+      'tips.hitRate': 'Hit rate',
+      'tips.records': 'records',
       'pick.refreshClosed': 'This batch has finished tracking',
       'pick.tracking': 'Tracking',
       'pick.closed': 'Closed',
@@ -1739,6 +1753,8 @@ window.__ModuleLoader__.load({
   'anomaly.condScope': 'Scope',
   'anomaly.condScope.stock': 'Watchlist',
   'anomaly.condScope.market': 'Index',
+      'anomaly.condCodes': 'Stocks (empty = all watchlist, comma separated)',
+      'anomaly.condCodesPh': 'e.g. 600570,002460',
   'anomaly.condValid': 'Valid window',
   'anomaly.condFrom': 'from',
   'anomaly.condTo': 'to',
@@ -2408,6 +2424,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-tips-order{display:flex;flex-direction:column;gap:6px}
 .sw-tips-order pre{margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .sw-tips-inval{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-tips-pitch{display:flex;flex-direction:column;gap:4px}
+.sw-tips-pitch-text{font-size:12px;line-height:1.65;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 6%,transparent);color:var(--dsw-alias-label-primary)}
+.sw-tips-stats{font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:oklch(0% 0 0 / .45);padding:20px}
 .sw-modal-card{width:min(520px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 18px 48px oklch(0% 0 0 / .35)}
 .sw-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}
@@ -4494,7 +4513,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
         function TipsDialog(props) {
           const stock = props.stock || {}
           const [state, setState] = useState({ loading: true, tips: null, error: '' })
+          const [stats, setStats] = useState(null)
           const [copied, setCopied] = useState(false)
+          const [condBusy, setCondBusy] = useState(false)
+          const [condMsg, setCondMsg] = useState('')
+          const [condError, setCondError] = useState('')
 
           useEffect(() => {
             let alive = true
@@ -4502,7 +4525,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             ;(async () => {
               try {
                 const data = await api(`/tips?code=${encodeURIComponent(stock.code || '')}`)
-                if (alive) setState({ loading: false, tips: data?.tips || null, error: '' })
+                if (alive) {
+                  setState({ loading: false, tips: data?.tips || null, error: '' })
+                  setStats(data?.stats || null)
+                }
               } catch (error) {
                 if (alive) setState({ loading: false, tips: null, error: error?.message || String(error) })
               }
@@ -4533,6 +4559,30 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             }
           }
 
+          const createCondition = async () => {
+            if (condBusy || !tips || !tips.condition) return
+            setCondBusy(true)
+            setCondError('')
+            try {
+              const rule = {
+                name: `${stock.name || stock.code} · ${tips.title}`,
+                enabled: true,
+                scope: 'stock',
+                codes: [stock.code],
+                tree: { op: 'and', items: [tips.condition] },
+                dailyLimit: 20,
+                cooldownMin: 30,
+                channel: '',
+              }
+              await api('/conditions/save', { rule })
+              setCondMsg(t('tips.conditionCreated'))
+            } catch (err) {
+              setCondError(err?.message || String(err))
+            } finally {
+              setCondBusy(false)
+            }
+          }
+
           const body = h(
             'div',
             { className: 'sw-modal-body' },
@@ -4548,6 +4598,21 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                         h('strong', { className: 'sw-tips-title', 'data-tone': tips.tone || 'muted' }, tips.title),
                         h('span', { className: 'sw-tips-urgency' }, urgency),
                       ),
+                      tips.pitch
+                        ? h(
+                            'div',
+                            { className: 'sw-tips-pitch', key: 'pitch' },
+                            h('span', { className: 'sw-tips-label' }, t('tips.pitch')),
+                            h('div', { className: 'sw-tips-pitch-text' }, tips.pitch),
+                          )
+                        : null,
+                      stats && stats.evaluated > 0
+                        ? h(
+                            'div',
+                            { className: 'sw-tips-stats', key: 'stats' },
+                            `${t('tips.hitRate')} ${stats.hitRate}%（${stats.evaluated} ${t('tips.records')}，T+1，噪声带 ±0.3%）`,
+                          )
+                        : null,
                       h(
                         'div',
                         { className: 'sw-tips-sec', key: 'now' },
@@ -4606,6 +4671,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               tips && tips.order
                 ? h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: copyOrder }, copied ? t('tips.copied') : t('tips.copyOrder'))
                 : null,
+              tips && tips.condition
+                ? h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: condBusy, onClick: createCondition }, t('tips.createCondition'))
+                : null,
+              condMsg ? h('span', { className: 'sw-hint' }, condMsg) : null,
+              condError ? h('span', { className: 'sw-error' }, `${t('tips.conditionFailed')}${condError}`) : null,
               h('span', { style: { flex: 1 } }),
               h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, t('hold.cancel')),
             ),
@@ -6535,6 +6605,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             name: '',
             enabled: true,
             scope: 'stock',
+            codes: [],
             validFrom: '',
             validTo: '',
             dailyLimit: 20,
@@ -6769,6 +6840,27 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('option', { value: 'market' }, t('anomaly.condScope.market')),
                     ),
                   ),
+                  draft.scope === 'stock'
+                    ? h(
+                        'div',
+                        { className: 'sw-cond-form' },
+                        h('label', { className: 'sw-settings-label' }, t('anomaly.condCodes')),
+                        h('input', {
+                          className: 'sw-input',
+                          type: 'text',
+                          value: (draft.codes || []).join(','),
+                          placeholder: t('anomaly.condCodesPh'),
+                          onChange: (event) =>
+                            field(
+                              'codes',
+                              event.target.value
+                                .split(/[,，\s]+/)
+                                .map((item) => item.trim())
+                                .filter(Boolean),
+                            ),
+                        }),
+                      )
+                    : null,
                   h(
                     'div',
                     { className: 'sw-cond-inline' },

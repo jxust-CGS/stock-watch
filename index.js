@@ -75,7 +75,7 @@ import {
   normalizeConditionRules,
 } from './lib/conditions.js'
 import { buildProposal } from './lib/audit.js'
-import { buildTips } from './lib/tips.js'
+import { buildTips, evaluateTipLog } from './lib/tips.js'
 import { promptVersion } from './lib/versioning.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { boardMarketClosed, boardSessionStart } from './lib/marketwindow.js'
@@ -1924,6 +1924,110 @@ export function apply(ctx) {
     return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
   }
 
+  const tipPitchCache = new Map()
+  let tipStatsCache = { at: 0, value: null }
+
+  async function tipPitch(stock, decorated, tips, evidence) {
+    const day = conditionDateKey(Date.now())
+    const configured = state.settings?.model
+    const sel = configured && configured.provider && configured.model ? configured : llm.defaultSelection()
+    if (!sel || !sel.provider || !sel.model) return ''
+    const key = `${stock.code}|${day}|${tips.kind}|${tips.title}|${(tips.levels || []).map((l) => l.price).join(',')}`
+    const hit = tipPitchCache.get(key)
+    if (hit && Date.now() - hit.at < 10 * 60_000) return hit.text
+    const quote = decorated.quote || {}
+    const facts = {
+      stock: `${stock.name || ''}(${stock.code})`,
+      kind: decorated.kind || stock.kind || 'astock',
+      price: quote.price ?? null,
+      changePct: quote.changePct ?? null,
+      volRatio: quote.volRatio ?? null,
+      turnover: quote.turnover ?? null,
+      ma5: decorated.trend?.ma5 ?? null,
+      ma20: decorated.trend?.ma20 ?? null,
+      rsi14: decorated.trend?.rsi14 ?? null,
+      market: marketFor(decorated.kind || stock.kind),
+      boards: (decorated.boards || []).slice(0, 4).map((b) => `${b.name} ${b.changePct}%`),
+      holding: decorated.holding
+        ? { qty: decorated.holding.qty, cost: decorated.holding.cost, weight: decorated.holding.weight, pnlPct: decorated.holding.pnlPct }
+        : null,
+      fundflow: (evidence.fundflow || []).slice(-3),
+      news: evidence.news && Array.isArray(evidence.news.items)
+        ? evidence.news.items.slice(0, 4).map((item) => item.title || item)
+        : [],
+      ruleTitle: tips.title,
+      levels: tips.levels,
+      reasoning: tips.reasoning,
+      invalidation: tips.invalidation,
+    }
+    try {
+      const text = await llm.complete({
+        provider: sel.provider,
+        model: sel.model,
+        system:
+          '你是 A 股短线交易助理。只输出一句中文推荐语，不超过 60 字，口语化、像销售向客户推荐；必须基于给到的事实，不得编造；不要输出任何价格、数量、点位数字（这些由规则给出）；不要 Markdown、不要换行。',
+        prompt: `基于以下事实写一句话推荐语：\n${JSON.stringify(facts)}`,
+        maxTokens: 220,
+        temperature: 0.6,
+        purpose: 'tip-pitch',
+      })
+      const out = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 120)
+      tipPitchCache.set(key, { at: Date.now(), text: out })
+      return out
+    } catch {
+      return ''
+    }
+  }
+
+  function recordTip(stock, decorated, tips) {
+    if (!tips || tips.kind === 'watch') return
+    const price = Number(decorated.quote?.price)
+    if (!Number.isFinite(price) || price <= 0) return
+    const day = conditionDateKey(Date.now())
+    const log = Array.isArray(state.tipLog) ? state.tipLog : []
+    const entry = {
+      id: `tip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      at: Date.now(),
+      day,
+      code: stock.code,
+      name: stock.name || '',
+      kind: tips.kind,
+      title: tips.title,
+      price,
+      side: tips.order?.side || '',
+      qty: tips.order?.qty || 0,
+      levels: tips.levels || [],
+      condition: tips.condition || null,
+      pitch: tips.pitch || '',
+    }
+    const at = log.findIndex((item) => item.code === stock.code && item.day === day && item.kind === tips.kind)
+    if (at >= 0) {
+      entry.id = log[at].id
+      entry.at = log[at].at
+      log[at] = entry
+    } else {
+      log.unshift(entry)
+    }
+    state.tipLog = log.slice(0, 300)
+    persist()
+  }
+
+  async function computeTipStats(force = false) {
+    if (!force && tipStatsCache.value && Date.now() - tipStatsCache.at < 5 * 60_000) return tipStatsCache.value
+    const log = (Array.isArray(state.tipLog) ? state.tipLog : []).filter((item) => item && item.price > 0 && item.kind && item.kind !== 'watch')
+    const today = conditionDateKey(Date.now())
+    const barMap = {}
+    for (const rec of log) {
+      if (rec.day >= today || barMap[rec.code]) continue
+      const stock = findStock(rec.code)
+      if (!stock || !stock.secid) continue
+      barMap[rec.code] = await cached(`tipbars:${stock.secid}`, 30 * 60_000, () => sources.kline(stock.secid, 60).then((res) => res?.bars || []).catch(() => [])).catch(() => [])
+    }
+    const value = evaluateTipLog(log, barMap, { noiseBand: 0.3 })
+    tipStatsCache = { at: Date.now(), value }
+    return value
+  }
+
   function conditionBook() {
     return { rules: normalizeConditionRules(state.conditionRules), indicators: INDICATORS, comparators: COMPARATORS }
   }
@@ -1959,7 +2063,7 @@ export function apply(ctx) {
   function testConditionRule(body) {
     const rule = normalizeConditionRule(body?.rule || body)
     const payload = publicPayload()
-    const targets = rule.scope === 'market' ? [{ code: '', name: '大盘', kind: 'market' }] : payload.stocks
+    const targets = (rule.scope === 'market' ? [{ code: '', name: '大盘', kind: 'market' }] : payload.stocks).filter((item) => !Array.isArray(rule.codes) || !rule.codes.length || rule.codes.includes(item.code))
     const matched = []
     for (const stock of targets) {
       const result = evaluateTree(rule.tree, { stock: rule.scope === 'market' ? null : stock, market: state.market })
@@ -1985,7 +2089,7 @@ export function apply(ctx) {
       if (rule.validFrom && today < rule.validFrom) continue
       if (rule.validTo && today > rule.validTo) continue
       if ((bucket.counts[rule.id] || 0) >= rule.dailyLimit) continue
-      const targets = rule.scope === 'market' ? [{ code: '', name: '大盘', kind: 'market' }] : payload.stocks
+      const targets = (rule.scope === 'market' ? [{ code: '', name: '大盘', kind: 'market' }] : payload.stocks).filter((item) => !Array.isArray(rule.codes) || !rule.codes.length || rule.codes.includes(item.code))
       for (const stock of targets) {
         const cooldownKey = `cond:${rule.id}:${stock.code || '*'}`
         if ((cooldowns[cooldownKey] || 0) > now) continue
@@ -3484,6 +3588,13 @@ export function apply(ctx) {
         const stock = (state.stocks || []).find((item) => item.code === code)
         if (!stock) throw new Error('未找到该股票')
         const snapshot = state.snapshots[code] || {}
+        const secid = stock.secid || snapshot.secid || ''
+        let fundflow = []
+        if (secid) {
+          fundflow = await cached(`tipfund:${secid}`, 30 * 60_000, () => sources.fundFlow(secid, 5)).catch(() => [])
+          if (!Array.isArray(fundflow)) fundflow = []
+        }
+        const news = snapshot.news || null
         const book = decorateStocks([
           {
             ...stock,
@@ -3491,6 +3602,7 @@ export function apply(ctx) {
             trend: snapshot.trend || null,
             advice: snapshot.advice || null,
             boards: snapshot.boards || [],
+            news,
           },
         ], state.portfolio)
         const decorated = book.stocks[0] || stock
@@ -3503,8 +3615,19 @@ export function apply(ctx) {
           market: marketFor(decorated.kind || stock.kind),
           boards: snapshot.boards || [],
           kind: decorated.kind || stock.kind,
+          fundflow,
+          news,
         })
-        sendJSON(response, 200, { ok: true, data: { tips, quoteAt: snapshot.quoteAt || null } })
+        const pitch = await tipPitch(stock, decorated, tips, { fundflow, news })
+        if (pitch) tips.pitch = pitch
+        recordTip(stock, decorated, tips)
+        const stats = await computeTipStats()
+        sendJSON(response, 200, { ok: true, data: { tips, quoteAt: snapshot.quoteAt || null, stats } })
+        return
+      }
+      if (route === '/tips/stats' && request.method === 'GET') {
+        const stats = await computeTipStats(true)
+        sendJSON(response, 200, { ok: true, data: stats })
         return
       }
       if (route === '/conditions' && request.method === 'GET') {
