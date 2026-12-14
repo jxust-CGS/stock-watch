@@ -2387,3 +2387,13 @@ P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核�
 - `npm test` 96/96（新增 `evaluateTipLog` 两项：方向反转与噪声带、无后续日线不计入）。
 - `.tmp/check-p1.mjs` 集成断言：`codes` 归一化、`market` 丢弃 codes、建议 reason 含「主力」「资讯」、pitch 占位空串、T+1 方向统计正确。
 - `node --check` 通过；插件重载后 `stock_watch list` 正常返回 13 只自选（说明 `apply()` 未因新代码报错）。
+
+
+---
+
+## 81. 成绩盘点新增「建议命中率」卡（v2.2.1 · 2026-12-14）
+
+- `lib/tips.js` 的 `evaluateTipLog` 返回值增加 `byWeek`：按记录日所在自然周（周一起始）聚合，倒序最多 12 周，每行 `{ week, n, hits, hitRate, avgRet }`；聚合口径与 `byKind` 完全一致（减仓反向计分、收益 > 噪声带 0.3% 记命中、只算有 T+1 日线的记录）。
+- `GET /picks/perf` 响应追加 `tipStats`（内部复用 `computeTipStats()`，5 分钟缓存；取数失败时置 null，不影响批次报表）。
+- 前端「选股 → 成绩盘点」在「评级校准」后新增「建议命中率」卡：上半按类型（做 T / 减仓 / 加仓），下半按周（起始日），列均为样本 / 命中 / 方向平均收益；无记录时显示一行说明。为了与批次评分卡并排展示，卡片沿用 `.sw-pick-card` + `.sw-pick-table` 现有样式，未新增 CSS。
+- 测试：`test/tips.test.mjs` 增加「按周聚合（周一起始、倒序、同一周合并）」，`npm test` 97/97。

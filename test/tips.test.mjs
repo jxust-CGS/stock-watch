@@ -107,3 +107,26 @@ test('evaluateTipLog: 无后续日线时不计入命中率', () => {
   assert.equal(stats.evaluated, 0)
   assert.equal(stats.hitRate, null)
 })
+
+test('evaluateTipLog: 按周聚合（周一起始、倒序、同一周合并）', () => {
+  const entries = [
+    { code: '600570', day: '2026-12-01', kind: 'add', price: 10 },
+    { code: '600570', day: '2026-12-08', kind: 'add', price: 10 },
+    { code: '600570', day: '2026-12-10', kind: 'add', price: 10 },
+  ]
+  const bars = [
+    { date: '2026-12-01', close: 10 },
+    { date: '2026-12-02', close: 10.5 },
+    { date: '2026-12-08', close: 10 },
+    { date: '2026-12-09', close: 10.5 },
+    { date: '2026-12-10', close: 10 },
+    { date: '2026-12-11', close: 10.1 },
+  ]
+  const stats = evaluateTipLog(entries, { '600570': bars }, { noiseBand: 0.3 })
+  assert.deepEqual(
+    stats.byWeek.map((row) => row.week),
+    ['2026-12-07', '2026-11-30'],
+  )
+  assert.equal(stats.byWeek[0].n, 2)
+  assert.equal(stats.byWeek[1].n, 1)
+})

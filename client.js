@@ -541,6 +541,15 @@ window.__ModuleLoader__.load({
       'pick.exit.both': '先触者',
       'pick.factorIc': '因子 IC',
       'pick.factorIcHint': '因子值与实现收益的秩相关，|t| ≥ 2 才算显著',
+      'pick.tipStats': '建议命中率',
+      'pick.tipStatsHint': '可执行建议的 T+1 方向判断，减仓反向计分，噪声带 ±0.3%',
+      'pick.tipKind': '按类型',
+      'pick.tipWeek': '按周（起始日）',
+      'pick.tipTTrade': '做 T',
+      'pick.tipTrim': '减仓',
+      'pick.tipAdd': '加仓',
+      'pick.tipAvg': '方向平均收益',
+      'pick.tipEmpty': '还没有可统计的建议记录：只记录做 T / 加仓 / 减仓，T+1 之后才计入。',
       'pick.factor.trend': '趋势',
       'pick.factor.volume': '量价',
       'pick.factor.capital': '资金',
@@ -1604,6 +1613,15 @@ window.__ModuleLoader__.load({
       'pick.exit.both': 'Either first',
       'pick.factorIc': 'Factor IC',
       'pick.factorIcHint': 'Rank correlation of factor vs realised return; |t| >= 2 is significant',
+      'pick.tipStats': 'Advice hit rate',
+      'pick.tipStatsHint': 'T+1 direction of actionable advice; trims scored inversely; noise band ±0.3%',
+      'pick.tipKind': 'By type',
+      'pick.tipWeek': 'By week (start)',
+      'pick.tipTTrade': 'T-trade',
+      'pick.tipTrim': 'Trim',
+      'pick.tipAdd': 'Add',
+      'pick.tipAvg': 'Avg directional return',
+      'pick.tipEmpty': 'No advice records yet: only T-trade / trim / add are logged, and they count after T+1.',
       'pick.factor.trend': 'Trend',
       'pick.factor.volume': 'Volume',
       'pick.factor.capital': 'Capital',
@@ -13866,6 +13884,52 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               )
             : null
 
+          const tipStats = perf && perf.tipStats ? perf.tipStats : null
+          const tipKindRows = tipStats && Array.isArray(tipStats.byKind) ? tipStats.byKind : []
+          const tipWeekRows = tipStats && Array.isArray(tipStats.byWeek) ? tipStats.byWeek : []
+          const tipKindLabel = (kind) =>
+            kind === 't-trade' ? t('pick.tipTTrade') : kind === 'trim' ? t('pick.tipTrim') : t('pick.tipAdd')
+          const tipTable = (headLabel, rows, labelOf) => [
+            h(
+              'div',
+              { key: `head-${headLabel}`, className: 'sw-pick-trow sw-pick-thead', style: { gridTemplateColumns: '140px 64px 72px 1fr' } },
+              h('span', {}, headLabel),
+              h('span', {}, t('pick.samplesCol')),
+              h('span', {}, t('pick.hit')),
+              h('span', {}, t('pick.tipAvg')),
+            ),
+            ...rows.map((row) =>
+              h(
+                'div',
+                { key: `${headLabel}:${labelOf(row)}`, className: 'sw-pick-trow', style: { gridTemplateColumns: '140px 64px 72px 1fr' } },
+                h('span', {}, labelOf(row)),
+                h('span', {}, pickNumber(row.n)),
+                h('span', {}, Number.isFinite(row.hitRate) ? `${row.hitRate}%` : '--'),
+                h('span', { className: Number.isFinite(row.avgRet) ? toneOf(row.avgRet) : '' }, pickNumber(row.avgRet, 2, '%')),
+              ),
+            ),
+          ]
+          const tipCard = tipStats
+            ? h(
+                'div',
+                { className: 'sw-pick-card' },
+                h(
+                  'div',
+                  { className: 'sw-pick-card-head' },
+                  h('b', {}, t('pick.tipStats')),
+                  h('span', { className: 'sw-hint' }, t('pick.tipStatsHint')),
+                ),
+                tipKindRows.some((row) => row.n > 0) || tipWeekRows.length
+                  ? h(
+                      'div',
+                      { className: 'sw-pick-table' },
+                      ...tipTable(t('pick.tipKind'), tipKindRows, (row) => tipKindLabel(row.kind)),
+                      ...(tipWeekRows.length ? tipTable(t('pick.tipWeek'), tipWeekRows, (row) => row.week) : []),
+                    )
+                  : h('div', { className: 'sw-hint' }, t('pick.tipEmpty')),
+              )
+            : null
+
           return h(
             'div',
             { className: 'sw-pick' },
@@ -13878,7 +13942,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               ? batchesView
               : sub === 'rules'
               ? rulesView
-              : h('div', { className: 'sw-pick-main' }, scoreView, calibrationCard, versionCard, driftCard, exitCard, icCard),
+              : h('div', { className: 'sw-pick-main' }, scoreView, calibrationCard, tipCard, versionCard, driftCard, exitCard, icCard),
           )
         }
 

@@ -4120,7 +4120,14 @@ export function apply(ctx) {
         return
       }
       if (route === '/picks/perf' && request.method === 'GET') {
-        sendJSON(response, 200, { ok: true, data: await pickStore.perf() })
+        const data = await pickStore.perf()
+        let tipStats = null
+        try {
+          tipStats = await computeTipStats()
+        } catch {
+          tipStats = null
+        }
+        sendJSON(response, 200, { ok: true, data: { ...data, tipStats } })
         return
       }
       const pickBatchRoute = route.match(/^\/picks\/batches\/([A-Za-z0-9-]+)(?:\/(recalc|delete|track))?$/)
