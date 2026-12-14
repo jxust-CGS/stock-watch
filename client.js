@@ -463,6 +463,22 @@ window.__ModuleLoader__.load({
       'pick.refreshed': '已刷新',
       'pick.refreshAlready': '今天已经更新过，未重复记录',
       'pick.refreshNoBar': '当天收盘价还没发布，晚点再试；非交易日可忽略',
+      'tips.button': '操作建议',
+      'tips.title': '操作建议',
+      'tips.now': '现在怎么样',
+      'tips.do': '建议做什么',
+      'tips.levels': '关键价位',
+      'tips.order': '条件单',
+      'tips.copy': '复制',
+      'tips.copied': '已复制',
+      'tips.invalidate': '什么时候失效',
+      'tips.hint': '条件单暂为文本：复制后到「条件」页手建；自动绑定单只股票在下一版支持。',
+      'tips.urgencyToday': '今天',
+      'tips.urgencyWeek': '本周',
+      'tips.urgencyWait': '等信号',
+      'tips.loading': '正在计算…',
+      'tips.noLevels': '暂无关键价位',
+      'tips.copyOrder': '复制条件单',
       'pick.refreshClosed': '该批次已结束跟踪',
       'pick.tracking': '跟踪中',
       'pick.closed': '已结束',
@@ -1502,6 +1518,22 @@ window.__ModuleLoader__.load({
       'pick.refreshed': 'Refreshed',
       'pick.refreshAlready': 'Already updated today',
       'pick.refreshNoBar': 'Close not published yet, retry later',
+      'tips.button': 'Advice',
+      'tips.title': 'Trade tips',
+      'tips.now': 'Right now',
+      'tips.do': 'What to do',
+      'tips.levels': 'Key levels',
+      'tips.order': 'Conditional order',
+      'tips.copy': 'Copy',
+      'tips.copied': 'Copied',
+      'tips.invalidate': 'When to stop',
+      'tips.hint': 'Conditional orders are text for now: copy it into the Conditions page. Binding an order to a single stock lands next version.',
+      'tips.urgencyToday': 'Today',
+      'tips.urgencyWeek': 'This week',
+      'tips.urgencyWait': 'Wait for signal',
+      'tips.loading': 'Calculating…',
+      'tips.noLevels': 'No key levels yet',
+      'tips.copyOrder': 'Copy order',
       'pick.refreshClosed': 'This batch has finished tracking',
       'pick.tracking': 'Tracking',
       'pick.closed': 'Closed',
@@ -2361,6 +2393,21 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-pill-down{color:var(--sw-down);border-color:var(--sw-down)}
 .sw-pill-quiet{color:var(--dsw-alias-label-secondary);border-color:var(--dsw-alias-border-l1)}
 .sw-hold-invalidation{opacity:.85}
+.sw-tips-head{display:flex;align-items:center;gap:8px}
+.sw-tips-title{font-size:14px;font-weight:650}
+.sw-tips-title[data-tone='up']{color:var(--sw-up)}
+.sw-tips-title[data-tone='down']{color:var(--sw-down)}
+.sw-tips-urgency{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.sw-tips-sec{display:flex;flex-direction:column;gap:6px}
+.sw-tips-label{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-tips-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sw-tips-levels{display:flex;flex-direction:column;gap:4px}
+.sw-tips-level{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:baseline}
+.sw-tips-price{font-variant-numeric:tabular-nums;font-weight:600}
+.sw-tips-level-why{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-tips-order{display:flex;flex-direction:column;gap:6px}
+.sw-tips-order pre{margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.sw-tips-inval{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .sw-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:oklch(0% 0 0 / .45);padding:20px}
 .sw-modal-card{width:min(520px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 18px 48px oklch(0% 0 0 / .35)}
 .sw-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}
@@ -4330,7 +4377,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             flushCards()
             if (id === 'advice') blocks.push(h(AdviceHero, { stock, key: 'advice' }))
             else if (id === 'forecast') blocks.push(h(ForecastPanel, { stock, key: 'forecast' }))
-            else if (id === 'holding' && stock.holding) blocks.push(h(HoldingCard, { stock, key: 'holding', onEdit: () => setDialog('position'), onTrade: () => setDialog('trade') }))
+            else if (id === 'holding' && stock.holding) blocks.push(h(HoldingCard, { stock, key: 'holding', onTips: () => setDialog('tips'), onEdit: () => setDialog('position'), onTrade: () => setDialog('trade') }))
             else if (id === 'reasons') blocks.push(h(ReasonsCard, { advice: stock.advice, key: 'reasons' }))
           }
           flushCards()
@@ -4345,11 +4392,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h('span', {}, `${stock.source ? `${labels[stock.source] || stock.source} · ` : ''}${t('footer.updated')} ${stock.scannedAt ? new Date(stock.scannedAt).toLocaleTimeString() : '—'}`),
               stock.source === 'tencent' ? h('span', { className: 'sw-fallback-note' }, t('detail.fallbackSource')) : null,
             ),
-            dialog === 'position'
-              ? h(HoldingDialog, { stock, onChanged: props.onChanged, onClose: () => setDialog(null) })
-              : dialog === 'trade'
-                ? h(TradeDialog, { stock, onChanged: props.onChanged, onClose: () => setDialog(null) })
-                : null,
+            dialog === 'tips'
+              ? h(TipsDialog, { stock, onClose: () => setDialog(null) })
+              : dialog === 'position'
+                ? h(HoldingDialog, { stock, onChanged: props.onChanged, onClose: () => setDialog(null) })
+                : dialog === 'trade'
+                  ? h(TradeDialog, { stock, onChanged: props.onChanged, onClose: () => setDialog(null) })
+                  : null,
           )
         }
 
@@ -4379,6 +4428,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               h(
                 'div',
                 { className: 'sw-hold-actions' },
+                h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onTips }, t('tips.button')),
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onEdit }, t('hold.edit')),
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onTrade }, t('hold.trade')),
               ),
@@ -4437,6 +4487,127 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, '✕'),
               ),
               props.children,
+            ),
+          )
+        }
+
+        function TipsDialog(props) {
+          const stock = props.stock || {}
+          const [state, setState] = useState({ loading: true, tips: null, error: '' })
+          const [copied, setCopied] = useState(false)
+
+          useEffect(() => {
+            let alive = true
+            setState({ loading: true, tips: null, error: '' })
+            ;(async () => {
+              try {
+                const data = await api(`/tips?code=${encodeURIComponent(stock.code || '')}`)
+                if (alive) setState({ loading: false, tips: data?.tips || null, error: '' })
+              } catch (error) {
+                if (alive) setState({ loading: false, tips: null, error: error?.message || String(error) })
+              }
+            })()
+            return () => {
+              alive = false
+            }
+          }, [stock.code])
+
+          const tips = state.tips
+          const urgency = tips
+            ? tips.urgency === 'today'
+              ? t('tips.urgencyToday')
+              : tips.urgency === 'this-week'
+                ? t('tips.urgencyWeek')
+                : t('tips.urgencyWait')
+            : ''
+
+          const copyOrder = async () => {
+            const text = tips && tips.order ? tips.order.text : ''
+            if (!text) return
+            try {
+              await navigator.clipboard.writeText(text)
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1600)
+            } catch {
+              setCopied(false)
+            }
+          }
+
+          const body = h(
+            'div',
+            { className: 'sw-modal-body' },
+            state.loading
+              ? h('div', { className: 'sw-hint' }, t('tips.loading'))
+              : state.error
+                ? h('div', { className: 'sw-error' }, state.error)
+                : tips
+                  ? [
+                      h(
+                        'div',
+                        { className: 'sw-tips-head', key: 'head' },
+                        h('strong', { className: 'sw-tips-title', 'data-tone': tips.tone || 'muted' }, tips.title),
+                        h('span', { className: 'sw-tips-urgency' }, urgency),
+                      ),
+                      h(
+                        'div',
+                        { className: 'sw-tips-sec', key: 'now' },
+                        h('span', { className: 'sw-tips-label' }, t('tips.now')),
+                        (tips.reasoning || []).length
+                          ? h('div', { className: 'sw-tips-chips' }, ...(tips.reasoning || []).map((item, index) => h('span', { className: 'sw-chip', key: index }, item)))
+                          : h('div', { className: 'sw-hint' }, '—'),
+                      ),
+                      h(
+                        'div',
+                        { className: 'sw-tips-sec', key: 'levels' },
+                        h('span', { className: 'sw-tips-label' }, t('tips.levels')),
+                        (tips.levels || []).length
+                          ? h(
+                              'div',
+                              { className: 'sw-tips-levels' },
+                              ...(tips.levels || []).map((level, index) =>
+                                h(
+                                  'div',
+                                  { className: 'sw-tips-level', key: index },
+                                  h('span', { className: 'sw-tips-price' }, `${level.price}`),
+                                  h(
+                                    'span',
+                                    { className: 'sw-tips-level-why' },
+                                    h('span', { style: { color: 'var(--dsw-alias-label-primary)' } }, level.label),
+                                    ` · ${level.why}`,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : h('div', { className: 'sw-hint' }, t('tips.noLevels')),
+                      ),
+                      tips.order
+                        ? h(
+                            'div',
+                            { className: 'sw-tips-sec', key: 'order' },
+                            h('span', { className: 'sw-tips-label' }, t('tips.order')),
+                            h('div', { className: 'sw-tips-order' }, h('pre', {}, tips.order.text)),
+                            h('div', { className: 'sw-hint' }, t('tips.hint')),
+                          )
+                        : null,
+                      tips.invalidation
+                        ? h('div', { className: 'sw-tips-inval', key: 'inval' }, `${t('tips.invalidate')}：${tips.invalidation}`)
+                        : null,
+                    ]
+                  : null,
+          )
+
+          return h(
+            ModalShell,
+            { title: `${t('tips.title')} · ${displayName(stock.name) || stock.code}`, onClose: props.onClose },
+            body,
+            h(
+              'div',
+              { className: 'sw-modal-foot' },
+              tips && tips.order
+                ? h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: copyOrder }, copied ? t('tips.copied') : t('tips.copyOrder'))
+                : null,
+              h('span', { style: { flex: 1 } }),
+              h('button', { className: 'sw-btn sw-btn-sm', type: 'button', onClick: props.onClose }, t('hold.cancel')),
             ),
           )
         }

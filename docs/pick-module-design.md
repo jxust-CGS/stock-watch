@@ -2333,3 +2333,22 @@ P2 第一批：让「评分/评级准不准、能不能跨期比较」有可核�
 - 改动：`client.js` 自选行里第二行的 `.sw-row-holding`（`持仓 200 股` + `+1640 (+8.20%)`）整段删除，同时删掉只为它服务的两条 CSS；`hold.qty` 等 i18n 键仍被详情卡与补录表单使用，保留。
 - 结果：持有中与未持有的行现在结构完全一致（名称/代码/评级 + 价格与涨跌幅），列表密度更高；数量、成本、市值、浮盈、仓位占比、操作计划只在详情页 `HoldingCard` 出现，口径单一。
 - 验收：`node --check` 通过、`npm test` 87/87、`npm run verify` 8/8。
+
+
+---
+
+## 79. 操作建议（P0，v2.1.0 · 2026-12-14）
+
+持仓卡新增「操作建议」，点开是按规则算出来的一段可执行建议：做什么、在什么价位、什么条件下作废。
+
+- 新增 `stock-watch/lib/tips.js`（纯函数，无 IO、无模型）：输入 `{quote, trend, holding, plan, market, boards, kind}`，输出 `{kind, tone, title, urgency, levels[], order, condition, invalidation, reasoning[], asOf}`。
+- 四类判定（按优先级）：
+  1. `t-trade` 做 T：有底仓 + 日内振幅 ≥ 2.5% + 量比 ≥ 1；卖出价 `min(high, price×1.02)`、接回价 `max(low, MA5)`，数量取底仓 1/3 并按手（A/港股 100）取整。
+  2. `trim` 减仓/止盈：`price < MA5 且量比 ≥ 1.5`，或 `浮盈 > 15% 且 RSI ≥ 78`；数量取底仓 1/2。
+  3. `add` 加仓：站上 MA20、RSI < 75、大盘评分 > −10；买点 `max(MA20, price×0.99)`，止损买点 ×0.97，数量取底仓 1/3。
+  4. `watch` 观察：只给 MA5 / MA20 / 成本三个关键位，说明突破与失守的含义。
+- 所有价位都会 clamp 在当日涨跌停内（正股 ±10%、ETF/港股 ±20%），避免给出成交不了的价格。
+- 接口：`GET /stock-watch/api/tips?code=`，内部复用 `decorateStocks()` + `planFor()`，返回 `{tips, quoteAt}`。
+- 界面：`HoldingCard` 头部按钮 → `TipsDialog`（复用 `ModalShell`），三段式——现在怎么样（量比/振幅/均线/大盘 chips）、关键价位（价 + 含义 + 原因）、条件单（等宽块 + 复制）；底部显示失效条件。亮/暗主题均已核对。
+- **已知限制（有意为之）**：应用内条件规则（`state.conditionRules`）没有「股票」维度，是按指标对全池巡检，所以不能从单只股票一键生成条件单，只能生成可复制的文本（`条件单：最新价 ≤ 22.92 时，以对手价买入 100 股，当日有效。`）。下一版若要做一键条件单，需要先给条件规则加 `codes` 维度。
+- 测试：`test/tips.test.mjs` 6 项（做 T 触发/涨跌停 clamp/减仓/加仓/观察/无行情兜底），`npm test` 94/94。

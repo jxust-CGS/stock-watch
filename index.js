@@ -75,6 +75,7 @@ import {
   normalizeConditionRules,
 } from './lib/conditions.js'
 import { buildProposal } from './lib/audit.js'
+import { buildTips } from './lib/tips.js'
 import { promptVersion } from './lib/versioning.js'
 import { isCnTradingDay, isUsMarketOpen } from './lib/calendar.js'
 import { boardMarketClosed, boardSessionStart } from './lib/marketwindow.js'
@@ -3476,6 +3477,34 @@ export function apply(ctx) {
         const url = new URL(request.url || '/', 'http://loopback')
         const data = await portfolioRisk(url.searchParams.get('force') === '1')
         sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/tips' && request.method === 'GET') {
+        const code = String(url.searchParams.get('code') || '').trim().toUpperCase()
+        const stock = (state.stocks || []).find((item) => item.code === code)
+        if (!stock) throw new Error('未找到该股票')
+        const snapshot = state.snapshots[code] || {}
+        const book = decorateStocks([
+          {
+            ...stock,
+            quote: snapshot.quote || null,
+            trend: snapshot.trend || null,
+            advice: snapshot.advice || null,
+            boards: snapshot.boards || [],
+          },
+        ], state.portfolio)
+        const decorated = book.stocks[0] || stock
+        const plan = planFor(decorated, state.portfolio, book.summary)
+        const tips = buildTips({
+          quote: decorated.quote || snapshot.quote || null,
+          trend: decorated.trend || snapshot.trend || null,
+          holding: decorated.holding || null,
+          plan,
+          market: marketFor(decorated.kind || stock.kind),
+          boards: snapshot.boards || [],
+          kind: decorated.kind || stock.kind,
+        })
+        sendJSON(response, 200, { ok: true, data: { tips, quoteAt: snapshot.quoteAt || null } })
         return
       }
       if (route === '/conditions' && request.method === 'GET') {
