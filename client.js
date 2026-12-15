@@ -5429,9 +5429,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               },
               {
                 label: t('scoring.data.news'),
-                value: cfg.newsEnabled
-                  ? `${t('scoring.data.every')} ${num(cfg.newsEveryMin)} ${t('scoring.data.minutes')}`
-                  : t('scoring.data.off'),
+                value:
+                  (cfg.news || {}).onSchedule !== false
+                    ? t('settings.newsScheduleHint')
+                    : t('scoring.data.off'),
               },
               { label: t('scoring.data.batch'), value: t('scoring.data.batchValue') },
               {

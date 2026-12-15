@@ -2953,6 +2953,9 @@ export function apply(ctx) {
         next.preMarketScope = patch.news.preMarketScope
       }
       state.settings.news = next
+      state.settings.preMarketScan = next.onPreMarket
+      delete state.settings.newsEnabled
+      delete state.settings.newsEveryMin
     }
     if (typeof patch.newsEnabled === 'boolean') {
       // Legacy single switch: propagate to the scheduled and pre-market switches.
@@ -2961,6 +2964,9 @@ export function apply(ctx) {
         onSchedule: patch.newsEnabled,
         onPreMarket: patch.newsEnabled,
       }
+      state.settings.preMarketScan = patch.newsEnabled
+      delete state.settings.newsEnabled
+      delete state.settings.newsEveryMin
     }
     if (Array.isArray(patch.detailLayout)) {
       state.settings.detailLayout = patch.detailLayout
