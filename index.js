@@ -1639,6 +1639,12 @@ export function apply(ctx) {
     const enriched = members.map((member, index) => ({
       ...member,
       rank: index + 1,
+      // techScore 缺失时用旧口径回推：有档位且 score 有效说明 score 就是当年那份 ±100 技术面分
+      techScore: Number.isFinite(member.techScore)
+        ? member.techScore
+        : member.band && Number.isFinite(member.score)
+          ? member.score
+          : null,
       presetName: presetNames.get(member.presetId) || member.presetId,
       presetNames: (member.presetIds || [member.presetId]).map(
         (id) => presetNames.get(id) || id,

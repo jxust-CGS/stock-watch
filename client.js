@@ -11990,6 +11990,27 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
         // 手工筛选的中间结果放在模块级：切到别的页签再回来，按钮状态、
         // 已勾选的票和筛选结果都还在（组件重新挂载后从 store 同步）。
+        // 批次的手工评分同样按批次号留在本机，切换批次/页签/刷新页面后仍能看到「最近一次手工计算」。
+        const MANUAL_SCORES_KEY = 'stock-watch.pick-manual-scores'
+        const loadManualScores = () => {
+          try {
+            const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(MANUAL_SCORES_KEY) : null
+            const parsed = raw ? JSON.parse(raw) : null
+            return parsed && typeof parsed === 'object' ? parsed : {}
+          } catch {
+            return {}
+          }
+        }
+        const saveManualScores = (map) => {
+          try {
+            if (typeof localStorage === 'undefined') return
+            const entries = Object.entries(map || {})
+            while (entries.length > 50) entries.shift()
+            localStorage.setItem(MANUAL_SCORES_KEY, JSON.stringify(Object.fromEntries(entries)))
+          } catch {
+            // 隐私模式或配额满了就只保留内存态
+          }
+        }
         const pickStudio = {
           pending: false,
           preview: null,
@@ -12000,6 +12021,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           // 任务页「查看批次」跳转时带过来的目标子页与批次号
           sub: '',
           focusBatchId: '',
+          manualScores: loadManualScores(),
           listeners: new Set(),
           notify() {
             for (const fn of [...pickStudio.listeners]) fn()
@@ -12082,9 +12104,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
         function PickPanel({ data, settings, onChanged, onAddStock }) {
           const watched = new Set(((data && data.stocks) || []).map((item) => item.code))
-          const [scores, setScores] = useState({})
           const [scoreBusy, setScoreBusy] = useState(false)
-          const [scoreAt, setScoreAt] = useState(0)
           const scoreTone = (score) => {
             if (!Number.isFinite(Number(score))) return undefined
             const value = Number(score)
@@ -12100,8 +12120,10 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               const result = await api('/score', { codes })
               const next = {}
               for (const row of result.rows || []) next[row.code] = row
-              setScores(next)
-              setScoreAt(Number.isFinite(result.at) ? result.at : Date.now())
+              const at = Number.isFinite(result.at) ? result.at : Date.now()
+              pickStudio.manualScores = { ...pickStudio.manualScores, [activeId]: { at, rows: next } }
+              saveManualScores(pickStudio.manualScores)
+              pickStudio.notify()
             } catch (error) {
               setError(error.message)
             } finally {
@@ -12150,13 +12172,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [reportOpen, setReportOpen] = useState(true)
           const [studioTick, setStudioTick] = useState(0)
 
-          useEffect(() => pickStudio.subscribe(() => setStudioTick((value) => value + 1)), [])
+          // 每个批次保留本机最近一次手工计算结果（切批次/页签/刷新页面后仍可对照历史分）
+          const manualEntry = activeId && pickStudio.manualScores ? pickStudio.manualScores[activeId] : null
+          const scores = (manualEntry && manualEntry.rows) || {}
+          const scoreAt = (manualEntry && manualEntry.at) || 0
 
-          // 切换批次时清掉上一批的手工计算结果，避免把别的批次的分数带过来
-          useEffect(() => {
-            setScores({})
-            setScoreAt(0)
-          }, [activeId])
+          useEffect(() => pickStudio.subscribe(() => setStudioTick((value) => value + 1)), [])
 
           const preview = pickStudio.preview
           const choice = pickStudio.choice
@@ -12315,8 +12336,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 setRefreshNote(`${t('pick.refreshed')}${extra} · T+${first.days == null ? '' : first.days}`)
               }
               setDetail(await api(`/picks/batches/${activeId}`))
-              setScores({})
-              setScoreAt(0)
               await refreshList()
             } catch (err) {
               setRefreshNote(err && err.message ? err.message : String(err))
@@ -13479,8 +13498,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       const series = pickSeries(batch, member)
                       const last = series.length ? series[series.length - 1] : null
                       const latest = last ? last.p : null
-                      // 筛选批次时留档的技术面分（±100）；老批次没有技术面时显示 —
-                      const histScore = Number.isFinite(member.techScore) ? member.techScore : null
+                      // 筛选批次时留档的技术面分（±100）；老批次没有 techScore 字段但有 band，
+                      // 此时的 score 就是当年那份 ±100 技术面分（无技术面时无 band）
+                      const histScore = Number.isFinite(member.techScore)
+                        ? member.techScore
+                        : member.band && Number.isFinite(member.score)
+                          ? member.score
+                          : null
                       const histBand = member.band || (histScore != null ? bandOf(histScore) : null)
                       // 最近一次手工计算的分数（只在当前页面生效，不写回批次）
                       const manualRow = scores[member.code] || null
