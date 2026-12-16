@@ -295,6 +295,151 @@ window.__ModuleLoader__.load({
       'tab.picks': '选股',
       'tab.review': '复盘',
       'tab.settings': '设置',
+      'tab.traders': '交易员',
+      'trader.title': '虚拟交易员',
+      'trader.new': '新建交易员',
+      'trader.empty': '还没有交易员',
+      'trader.emptyHint': '创建一位交易员，配置模型、市场与频率，盘中会自动运行',
+      'trader.selectHint': '选择左侧交易员查看详情',
+      'trader.edit': '编辑',
+      'trader.run': '立即运行',
+      'trader.running': '运行中…',
+      'trader.runningBusy': '正在运行，模型思考可能需要数十秒…',
+      'trader.enable': '启用',
+      'trader.disable': '暂停',
+      'trader.reset': '重置账户',
+      'trader.delete': '删除',
+      'trader.confirmDelete': '删除交易员「{name}」及其全部记录？',
+      'trader.confirmReset': '重置将清空持仓、成交与运行历史，恢复初始资金？',
+      'trader.confirm': '确认',
+      'trader.cancel': '取消',
+      'trader.saved': '已保存',
+      'trader.deleted': '已删除',
+      'trader.resetDone': '已重置',
+      'trader.runDone': '本次运行完成',
+      'trader.runFailed': '运行失败',
+      'trader.noModel': '跟随全局默认',
+      'trader.never': '尚未运行',
+      'trader.autoEvery': '每 {n} 分钟',
+      'trader.enabled': '运行中',
+      'trader.paused': '已暂停',
+      'trader.marketLabel': '市场范围',
+      'trader.market.main': 'A 股主板',
+      'trader.market.gem': '创业板',
+      'trader.market.star': '科创板',
+      'trader.positionsCount': '持仓 {n} 只',
+      'trader.ordersCount': '条件单 {n} 条',
+      'trader.returnLabel': '累计收益',
+      'trader.lastRunLabel': '最近运行',
+      'trader.noActive': '交易时段内自动运行',
+      'trader.editorNew': '新建交易员',
+      'trader.editorEdit': '编辑交易员',
+      'trader.name': '名称',
+      'trader.namePh': '例如：趋势猎手',
+      'trader.nameRequired': '请填写交易员名称',
+      'trader.model': '模型',
+      'trader.provider': '服务商',
+      'trader.modelDefault': '使用该服务商默认模型',
+      'trader.modelUnavailable': '未检测到可用的大模型服务，仍可先保存配置',
+      'trader.prompt': '附加指令（系统提示词）',
+      'trader.promptPh': '可选：补充交易风格、偏好或约束',
+      'trader.principles': '交易原则',
+      'trader.principlesHint': '模型可在运行后总结经验并更新原则，每次修改都会保留历史',
+      'trader.principlesDefaultPh': '留空使用默认交易原则',
+      'trader.initialCapital': '初始资金（元）',
+      'trader.intervalMin': '运行间隔（分钟）',
+      'trader.intervalHint': '交易时段内每隔多少分钟自动运行一次',
+      'trader.marketsHint': '仅在这些板块内自动选股，自选列表不参与',
+      'trader.maxPositions': '最多持仓（只）',
+      'trader.positionPct': '单票仓位上限（%）',
+      'trader.pickLimit': '每轮候选数',
+      'trader.enabledField': '启用自动运行',
+      'trader.capitalLocked': '账户已有交易记录，如需修改初始资金请先重置账户',
+      'trader.save': '保存',
+      'trader.saving': '保存中…',
+      'trader.stats.equity': '总资产',
+      'trader.stats.return': '累计收益',
+      'trader.stats.realized': '已实现盈亏',
+      'trader.stats.unrealized': '浮动盈亏',
+      'trader.stats.winRate': '胜率',
+      'trader.stats.drawdown': '最大回撤',
+      'trader.stats.trades': '成交笔数',
+      'trader.stats.fees': '累计费用',
+      'trader.stats.cash': '现金',
+      'trader.stats.positions': '持仓',
+      'trader.stats.orders': '待触发条件单',
+      'trader.section.overview': '概览',
+      'trader.section.positions': '持仓',
+      'trader.section.orders': '条件单',
+      'trader.section.trades': '成交记录',
+      'trader.section.runs': '运行历史',
+      'trader.section.principles': '交易原则',
+      'trader.equityChart': '净值曲线',
+      'trader.equityEmpty': '暂无净值数据',
+      'trader.positionsEmpty': '当前空仓',
+      'trader.pos.name': '名称',
+      'trader.pos.code': '代码',
+      'trader.pos.qty': '数量',
+      'trader.pos.avgCost': '成本',
+      'trader.pos.price': '现价',
+      'trader.pos.value': '市值',
+      'trader.pos.pnl': '盈亏',
+      'trader.pos.today': '今日买入',
+      'trader.ordersEmpty': '暂无条件单',
+      'trader.ordersHint': '条件单在价格触发时自动成交，仍遵守 T+1、涨跌停与资金规则',
+      'trader.order.code': '代码',
+      'trader.order.side': '方向',
+      'trader.order.trigger': '触发',
+      'trader.order.price': '触发价',
+      'trader.order.qty': '数量',
+      'trader.order.reason': '备注',
+      'trader.order.add': '添加条件单',
+      'trader.order.cancel': '撤单',
+      'trader.order.buy': '买入',
+      'trader.order.sell': '卖出',
+      'trader.order.lte': '价格 ≤',
+      'trader.order.gte': '价格 ≥',
+      'trader.order.codeInvalid': '请输入 6 位股票代码',
+      'trader.order.priceInvalid': '触发价无效',
+      'trader.order.qtyInvalid': '数量须为 100 股的整数倍',
+      'trader.order.status.open': '待触发',
+      'trader.order.status.filled': '已成交',
+      'trader.order.status.cancelled': '已撤销',
+      'trader.order.status.rejected': '已拒绝',
+      'trader.order.status.label': '状态',
+      'trader.tradesEmpty': '暂无成交',
+      'trader.trades.time': '时间',
+      'trader.trades.side': '方向',
+      'trader.trades.price': '成交价',
+      'trader.trades.reason': '理由',
+      'trader.trades.source': '来源',
+      'trader.trades.pnl': '实现盈亏',
+      'trader.trades.source.llm': '模型',
+      'trader.trades.source.conditional': '条件单',
+      'trader.runsEmpty': '暂无运行记录',
+      'trader.runs.trigger': '触发',
+      'trader.runs.status': '状态',
+      'trader.runs.ms': '耗时',
+      'trader.runs.candidates': '候选',
+      'trader.runs.trades': '成交',
+      'trader.runs.rejected': '被拒委托',
+      'trader.runs.orders': '新增条件单',
+      'trader.runs.output': '模型输出',
+      'trader.runs.prompt': '提示词',
+      'trader.runs.analysis': '分析',
+      'trader.runs.error': '错误',
+      'trader.runs.warnings': '数据提示',
+      'trader.runs.model': '模型',
+      'trader.runs.equity': '总资产变化',
+      'trader.runs.trigger.manual': '手动触发',
+      'trader.runs.trigger.auto': '自动触发',
+      'trader.status.ok': '成功',
+      'trader.status.error': '失败',
+      'trader.principlesCurrent': '当前原则',
+      'trader.principlesHistory': '历史版本',
+      'trader.principlesEmpty': '暂无历史版本',
+      'trader.loading': '加载中…',
+      'trader.failed': '操作失败',
     'tab.quality': '质量',
     'quality.tab.backtest': '回测',
     'quality.tab.prompt': '提示词版本',
@@ -1372,6 +1517,151 @@ window.__ModuleLoader__.load({
       'tab.picks': 'Picks',
       'tab.review': 'Review',
       'tab.settings': 'Settings',
+      'tab.traders': 'Traders',
+      'trader.title': 'Virtual traders',
+      'trader.new': 'New trader',
+      'trader.empty': 'No traders yet',
+      'trader.emptyHint': 'Create a trader with a model, markets and cadence; it runs automatically during market hours',
+      'trader.selectHint': 'Select a trader on the left',
+      'trader.edit': 'Edit',
+      'trader.run': 'Run now',
+      'trader.running': 'Running…',
+      'trader.runningBusy': 'Running — the model may take a while…',
+      'trader.enable': 'Resume',
+      'trader.disable': 'Pause',
+      'trader.reset': 'Reset',
+      'trader.delete': 'Delete',
+      'trader.confirmDelete': 'Delete trader "{name}" and all its records?',
+      'trader.confirmReset': 'Reset clears positions, trades and history, restoring initial capital?',
+      'trader.confirm': 'Confirm',
+      'trader.cancel': 'Cancel',
+      'trader.saved': 'Saved',
+      'trader.deleted': 'Deleted',
+      'trader.resetDone': 'Reset done',
+      'trader.runDone': 'Run completed',
+      'trader.runFailed': 'Run failed',
+      'trader.noModel': 'Follow global default',
+      'trader.never': 'Never run',
+      'trader.autoEvery': 'every {n} min',
+      'trader.enabled': 'Active',
+      'trader.paused': 'Paused',
+      'trader.marketLabel': 'Markets',
+      'trader.market.main': 'Main board',
+      'trader.market.gem': 'ChiNext',
+      'trader.market.star': 'STAR',
+      'trader.positionsCount': '{n} positions',
+      'trader.ordersCount': '{n} orders',
+      'trader.returnLabel': 'Return',
+      'trader.lastRunLabel': 'Last run',
+      'trader.noActive': 'Runs automatically during market hours',
+      'trader.editorNew': 'New trader',
+      'trader.editorEdit': 'Edit trader',
+      'trader.name': 'Name',
+      'trader.namePh': 'e.g. Trend hunter',
+      'trader.nameRequired': 'Trader name is required',
+      'trader.model': 'Model',
+      'trader.provider': 'Provider',
+      'trader.modelDefault': 'Use provider default model',
+      'trader.modelUnavailable': 'No LLM service detected; you can still save the config',
+      'trader.prompt': 'Extra instructions (system prompt)',
+      'trader.promptPh': 'Optional: style, preferences or constraints',
+      'trader.principles': 'Trading principles',
+      'trader.principlesHint': 'The model may refine principles after runs; every change is versioned',
+      'trader.principlesDefaultPh': 'Leave blank for the default principles',
+      'trader.initialCapital': 'Initial capital (CNY)',
+      'trader.intervalMin': 'Interval (min)',
+      'trader.intervalHint': 'How often to run automatically during market hours',
+      'trader.marketsHint': 'Picks only from these boards; your watchlist is excluded',
+      'trader.maxPositions': 'Max positions',
+      'trader.positionPct': 'Max per position (%)',
+      'trader.pickLimit': 'Candidates per run',
+      'trader.enabledField': 'Auto-run',
+      'trader.capitalLocked': 'Account has activity; reset to change initial capital',
+      'trader.save': 'Save',
+      'trader.saving': 'Saving…',
+      'trader.stats.equity': 'Equity',
+      'trader.stats.return': 'Return',
+      'trader.stats.realized': 'Realized P&L',
+      'trader.stats.unrealized': 'Unrealized P&L',
+      'trader.stats.winRate': 'Win rate',
+      'trader.stats.drawdown': 'Max drawdown',
+      'trader.stats.trades': 'Trades',
+      'trader.stats.fees': 'Fees',
+      'trader.stats.cash': 'Cash',
+      'trader.stats.positions': 'Positions',
+      'trader.stats.orders': 'Open orders',
+      'trader.section.overview': 'Overview',
+      'trader.section.positions': 'Positions',
+      'trader.section.orders': 'Orders',
+      'trader.section.trades': 'Trades',
+      'trader.section.runs': 'Runs',
+      'trader.section.principles': 'Principles',
+      'trader.equityChart': 'Equity curve',
+      'trader.equityEmpty': 'No equity data',
+      'trader.positionsEmpty': 'No positions',
+      'trader.pos.name': 'Name',
+      'trader.pos.code': 'Code',
+      'trader.pos.qty': 'Qty',
+      'trader.pos.avgCost': 'Avg cost',
+      'trader.pos.price': 'Price',
+      'trader.pos.value': 'Value',
+      'trader.pos.pnl': 'P&L',
+      'trader.pos.today': 'Bought today',
+      'trader.ordersEmpty': 'No orders',
+      'trader.ordersHint': 'Orders fill when the price triggers, still respecting T+1, price limits and cash',
+      'trader.order.code': 'Code',
+      'trader.order.side': 'Side',
+      'trader.order.trigger': 'Trigger',
+      'trader.order.price': 'Trigger price',
+      'trader.order.qty': 'Qty',
+      'trader.order.reason': 'Note',
+      'trader.order.add': 'Add order',
+      'trader.order.cancel': 'Cancel',
+      'trader.order.buy': 'Buy',
+      'trader.order.sell': 'Sell',
+      'trader.order.lte': 'Price ≤',
+      'trader.order.gte': 'Price ≥',
+      'trader.order.codeInvalid': 'Enter a 6-digit stock code',
+      'trader.order.priceInvalid': 'Invalid trigger price',
+      'trader.order.qtyInvalid': 'Quantity must be a multiple of 100',
+      'trader.order.status.open': 'Open',
+      'trader.order.status.filled': 'Filled',
+      'trader.order.status.cancelled': 'Cancelled',
+      'trader.order.status.rejected': 'Rejected',
+      'trader.order.status.label': 'Status',
+      'trader.tradesEmpty': 'No trades',
+      'trader.trades.time': 'Time',
+      'trader.trades.side': 'Side',
+      'trader.trades.price': 'Price',
+      'trader.trades.reason': 'Reason',
+      'trader.trades.source': 'Source',
+      'trader.trades.pnl': 'Realized P&L',
+      'trader.trades.source.llm': 'Model',
+      'trader.trades.source.conditional': 'Conditional',
+      'trader.runsEmpty': 'No runs',
+      'trader.runs.trigger': 'Trigger',
+      'trader.runs.status': 'Status',
+      'trader.runs.ms': 'Duration',
+      'trader.runs.candidates': 'Candidates',
+      'trader.runs.trades': 'Trades',
+      'trader.runs.rejected': 'Rejected',
+      'trader.runs.orders': 'New orders',
+      'trader.runs.output': 'Model output',
+      'trader.runs.prompt': 'Prompt',
+      'trader.runs.analysis': 'Analysis',
+      'trader.runs.error': 'Error',
+      'trader.runs.warnings': 'Warnings',
+      'trader.runs.model': 'Model',
+      'trader.runs.equity': 'Equity change',
+      'trader.runs.trigger.manual': 'Manual',
+      'trader.runs.trigger.auto': 'Scheduled',
+      'trader.status.ok': 'OK',
+      'trader.status.error': 'Error',
+      'trader.principlesCurrent': 'Current principles',
+      'trader.principlesHistory': 'History',
+      'trader.principlesEmpty': 'No history',
+      'trader.loading': 'Loading…',
+      'trader.failed': 'Failed',
     'tab.quality': 'Quality',
     'quality.tab.backtest': 'Backtest',
     'quality.tab.prompt': 'Prompt versions',
@@ -3063,6 +3353,91 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-cond-value{width:96px}
 .sw-cond-test{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-1);display:flex;flex-direction:column;gap:3px}
 @media (max-width:900px){.sw-body{grid-template-columns:1fr}.sw-col-left{border-right:none;border-bottom:1px solid var(--dsw-alias-border-l1);max-height:42vh}.sw-cards{grid-template-columns:1fr}.sw-hero{flex-direction:column;gap:12px}.sw-hero-side{align-items:flex-start;min-width:0}}
+.sw-trader{display:flex;gap:14px;height:100%;min-height:0;padding:14px 16px}
+.sw-trader .sw-hint{max-width:none;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
+.sw-trader .sw-btn-danger{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 40%,transparent)}
+.sw-trader-side{width:280px;flex:none;display:flex;flex-direction:column;gap:10px;min-height:0}
+.sw-trader-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sw-trader-side-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.sw-trader-count{font-size:11px;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2);border-radius:999px;padding:1px 7px}
+.sw-trader-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding-right:2px}
+.sw-trader-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:inherit;cursor:pointer;font-family:inherit;font-size:12px;transition:border-color .15s}
+.sw-trader-card:hover{border-color:var(--dsw-alias-brand-primary)}
+.sw-trader-card-active{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
+.sw-trader-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sw-trader-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-trader-card-sub{font-size:11px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-trader-card-stats{display:flex;align-items:center;gap:8px;font-size:11px;margin-top:2px}
+.sw-trader-card-muted{color:var(--dsw-alias-label-secondary)}
+.sw-trader-empty{padding:18px 12px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.sw-trader-empty-title{font-weight:600}
+.sw-trader-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding-right:2px}
+.sw-trader-main-empty{align-items:center;justify-content:center}
+.sw-trader-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sw-trader-detail-titles{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sw-trader-detail-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sw-trader-detail-sub{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-trader-detail-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sw-trader-subtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--dsw-alias-border-l1);padding-bottom:6px}
+.sw-trader-subtab{background:none;border:none;border-radius:7px;padding:5px 10px;font-size:12px;color:var(--dsw-alias-label-secondary);cursor:pointer;font-family:inherit}
+.sw-trader-subtab:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.sw-trader-subtab-active{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary);font-weight:600}
+.sw-trader-section{display:flex;flex-direction:column;gap:10px}
+.sw-trader-sectionline{font-size:12px;color:var(--dsw-alias-label-secondary);padding:14px 4px}
+.sw-trader-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sw-trader-stat{gap:3px;padding:8px 10px}
+.sw-trader-stat-label{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-trader-stat-value{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.sw-trader .sw-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sw-trader .sw-card-title{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}
+.sw-trader-table-wrap{overflow-x:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sw-trader-table{width:100%;border-collapse:collapse;font-size:12px}
+.sw-trader-table th{text-align:left;font-weight:600;color:var(--dsw-alias-label-secondary);font-size:11px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);white-space:nowrap;background:var(--dsw-alias-bg-layer-2)}
+.sw-trader-table td{padding:7px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);vertical-align:top}
+.sw-trader-table tr:last-child td{border-bottom:none}
+.sw-trader-row-dim td{opacity:.62}
+.sw-trader-cell-main{font-weight:500}
+.sw-trader-cell-sub{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-trader-reason{max-width:260px;min-width:160px}
+.sw-trader-order-form{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sw-trader-order-form .sw-input{width:92px;flex:0 0 auto}
+.sw-trader-order-form .sw-trader-order-note{flex:1;min-width:140px}
+.sw-trader-pre{margin:0;padding:10px 12px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:var(--dsw-alias-label-primary);max-height:320px;overflow:auto}
+.sw-trader-run-list{display:flex;flex-direction:column;gap:4px}
+.sw-trader-run-row{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:inherit;cursor:pointer;font-family:inherit;font-size:12px;width:100%}
+.sw-trader-run-row:hover{border-color:var(--dsw-alias-brand-primary)}
+.sw-trader-run-row-active{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
+.sw-trader-run-time,.sw-trader-run-trigger,.sw-trader-run-ms{font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.sw-trader-run-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-trader-run-detail{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sw-trader-run-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-trader-run-block{display:flex;flex-direction:column;gap:4px}
+.sw-trader-run-label{font-size:11px;font-weight:600;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.sw-trader-run-line{font-size:12px}
+.sw-trader-run-text{font-size:12px;white-space:pre-wrap}
+.sw-trader-run-warn{color:var(--dsw-alias-state-warn-primary)}
+.sw-trader-chips{display:flex;flex-wrap:wrap;gap:4px}
+.sw-trader-chip{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1)}
+.sw-trader-chart-wrap{display:flex;flex-direction:column;gap:4px}
+.sw-trader-chart{width:100%;height:150px;display:block}
+.sw-trader-chart-base{stroke:var(--dsw-alias-border-l1);stroke-width:1;stroke-dasharray:4 4}
+.sw-trader-chart-line{stroke-width:1.8;vector-effect:non-scaling-stroke}
+.sw-trader-chart-up{stroke:var(--sw-up);fill:var(--sw-up)}
+.sw-trader-chart-down{stroke:var(--sw-down);fill:var(--sw-down)}
+.sw-trader-chart-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-trader-chart-empty{padding:16px 0}
+.sw-trader-principles-history{display:flex;flex-direction:column;gap:8px}
+.sw-trader-principle{display:flex;flex-direction:column;gap:3px}
+.sw-trader-editor{display:flex;flex-direction:column;gap:10px;max-height:72vh;overflow-y:auto;padding:2px 2px 4px}
+.sw-trader-editor .sw-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-1)}
+.sw-trader-editor-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.sw-trader-check{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dsw-alias-label-primary);cursor:pointer}
+.sw-trader-market-row{display:flex;gap:12px;flex-wrap:wrap}
+.sw-trader-num-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sw-trader-textarea{height:auto;min-height:64px;padding:8px 10px;resize:vertical;font-family:inherit;line-height:1.5}
+.sw-trader-confirm{display:flex;flex-direction:column;gap:12px;padding:4px 2px}
+.sw-trader .sw-inline-error{font-size:12px;color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:7px 10px}
+@media (max-width:900px){.sw-trader{flex-direction:column;overflow-y:auto}.sw-trader-side{width:auto;flex:none}.sw-trader-list{max-height:200px}.sw-trader-main{overflow:visible}.sw-trader-num-row{grid-template-columns:1fr}}
 `
 
     const ACTIONS = ['add', 'hold', 'watch', 'flat', 'trim', 'avoid']
@@ -8902,6 +9277,965 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
   )
 }
 
+        /* ------------------------------------------------------------------ */
+        /* Virtual traders                                                     */
+        /* ------------------------------------------------------------------ */
+
+        const numText = (value, digits = 2) => {
+          const n = Number(value)
+          return Number.isFinite(n) ? n.toFixed(digits) : '—'
+        }
+        const timeText = (ts) => (ts ? new Date(ts).toLocaleString() : t('trader.never'))
+
+        function TraderPanel(props) {
+          useLocaleTick()
+          const traders = props.traders || []
+          const idsKey = traders.map((item) => item.id).join(',')
+          const [selectedId, setSelectedId] = useState('')
+          const [detail, setDetail] = useState(null)
+          const [detailBusy, setDetailBusy] = useState(false)
+          const [busy, setBusy] = useState('')
+          const [error, setError] = useState('')
+          const [notice, setNotice] = useState('')
+          const [editor, setEditor] = useState(null)
+          const [models, setModels] = useState({ providers: [], default: null, available: true })
+          const [modelsNote, setModelsNote] = useState('')
+          const [section, setSection] = useState('overview')
+          const [runId, setRunId] = useState('')
+          const [confirmDelete, setConfirmDelete] = useState('')
+          const [confirmReset, setConfirmReset] = useState('')
+          const [orderDraft, setOrderDraft] = useState({ code: '', side: 'buy', trigger: 'lte', price: '', qty: '', reason: '' })
+          const [orderError, setOrderError] = useState('')
+
+          const selected = traders.find((item) => item.id === selectedId) || null
+          const selectedSig = selected
+            ? [selected.id, selected.updatedAt, selected.lastRunAt, selected.runCount, selected.tradeCount, selected.lastStatus].join('|')
+            : ''
+
+          const tx = (key, vars) => {
+            let text = t(key)
+            if (vars) for (const name of Object.keys(vars)) text = text.split(`{${name}}`).join(String(vars[name]))
+            return text
+          }
+          const signed = (value, suffix = '%') => {
+            const n = Number(value)
+            if (!Number.isFinite(n)) return '—'
+            return `${n > 0 ? '+' : ''}${n.toFixed(2)}${suffix}`
+          }
+          const msText = (ms) => {
+            const n = Number(ms)
+            if (!Number.isFinite(n)) return '—'
+            return n >= 1000 ? `${(n / 1000).toFixed(1)}s` : `${Math.round(n)}ms`
+          }
+          const modelLabel = (trader) => {
+            const provider = trader.provider || ''
+            const model = trader.model || ''
+            if (!provider && !model) return t('trader.noModel')
+            return [provider, model].filter(Boolean).join(' / ')
+          }
+          const marketLabels = (list) => (Array.isArray(list) ? list : []).map((id) => t(`trader.market.${id}`)).join(' · ')
+          const marketOptions = ['main', 'gem', 'star']
+          const sideText = (side) => t(side === 'sell' ? 'trader.order.sell' : 'trader.order.buy')
+
+          const flash = (text) => {
+            setError('')
+            setNotice(text)
+            window.setTimeout(() => {
+              setNotice((cur) => (cur === text ? '' : cur))
+            }, 3500)
+          }
+
+          const loadDetail = useCallback(async () => {
+            if (!selectedId) {
+              setDetail(null)
+              return
+            }
+            setDetailBusy(true)
+            try {
+              const data = await api(`/traders/detail?id=${encodeURIComponent(selectedId)}`)
+              setDetail(data)
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setDetailBusy(false)
+            }
+          }, [selectedId])
+
+          useEffect(() => {
+            if (!traders.length) {
+              setSelectedId('')
+              return
+            }
+            if (!traders.some((item) => item.id === selectedId)) setSelectedId(traders[0].id)
+          }, [idsKey, selectedId])
+
+          useEffect(() => {
+            loadDetail()
+          }, [selectedId, selectedSig, loadDetail])
+
+          const loadModels = useCallback(async (force) => {
+            try {
+              const data = await api(`/llm/models${force ? '?force=1' : ''}`)
+              setModels({
+                providers: Array.isArray(data && data.providers) ? data.providers : [],
+                default: (data && data.default) || null,
+                available: !data || data.available !== false,
+              })
+              setModelsNote(data && data.available === false ? data.error || t('trader.modelUnavailable') : '')
+            } catch (err) {
+              setModelsNote(err && err.message ? err.message : String(err))
+            }
+          }, [])
+
+          useEffect(() => {
+            loadModels(false)
+          }, [loadModels])
+
+          const syncParent = async (data, reload) => {
+            if (data && props.onChanged) props.onChanged(data)
+            if (reload && props.onReload) {
+              try {
+                await props.onReload()
+              } catch (err) {
+                /* the poll will pick up the authoritative state anyway */
+              }
+            }
+          }
+
+          const runNow = async () => {
+            if (!selectedId || busy) return
+            setBusy('run')
+            setError('')
+            setNotice(t('trader.runningBusy'))
+            try {
+              const data = await api('/traders/run', { id: selectedId })
+              await syncParent(data, true)
+              const run = (data && data.run) || null
+              if (run) {
+                setRunId(run.id)
+                setSection('runs')
+                if (run.ok === false) setError(run.error || t('trader.runFailed'))
+                else setNotice(t('trader.runDone'))
+              } else {
+                setNotice(t('trader.runDone'))
+              }
+              await loadDetail()
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+              await syncParent(null, true)
+              await loadDetail()
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const toggleTrader = async () => {
+            if (!selectedId || busy) return
+            setBusy('toggle')
+            try {
+              const data = await api('/traders/toggle', { id: selectedId, enabled: !(selected && selected.enabled !== false) })
+              await syncParent(data, false)
+              flash(t('trader.saved'))
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const doDelete = async () => {
+            if (!confirmDelete) return
+            setBusy('delete')
+            try {
+              const data = await api('/traders/delete', { id: confirmDelete })
+              setConfirmDelete('')
+              setDetail(null)
+              setSelectedId('')
+              await syncParent(data, false)
+              flash(t('trader.deleted'))
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const doReset = async () => {
+            if (!confirmReset) return
+            setBusy('reset')
+            try {
+              const data = await api('/traders/reset', { id: confirmReset })
+              setConfirmReset('')
+              setRunId('')
+              await syncParent(data, false)
+              await loadDetail()
+              flash(t('trader.resetDone'))
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const saveOrder = async () => {
+            if (!selectedId || busy) return
+            setOrderError('')
+            const qty = Number(orderDraft.qty)
+            const price = Number(orderDraft.price)
+            if (!/^\d{6}$/.test(String(orderDraft.code || '').trim())) {
+              setOrderError(t('trader.order.codeInvalid'))
+              return
+            }
+            if (!(price > 0)) {
+              setOrderError(t('trader.order.priceInvalid'))
+              return
+            }
+            if (!(qty > 0) || qty % 100 !== 0) {
+              setOrderError(t('trader.order.qtyInvalid'))
+              return
+            }
+            setBusy('order')
+            try {
+              const data = await api('/traders/order/save', {
+                traderId: selectedId,
+                order: {
+                  code: String(orderDraft.code || '').trim(),
+                  side: orderDraft.side,
+                  trigger: orderDraft.trigger,
+                  price,
+                  qty,
+                  reason: String(orderDraft.reason || '').trim(),
+                },
+              })
+              setOrderDraft({ code: '', side: 'buy', trigger: 'lte', price: '', qty: '', reason: '' })
+              await syncParent(data, true)
+              await loadDetail()
+              flash(t('trader.saved'))
+            } catch (err) {
+              setOrderError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const cancelOrder = async (orderId) => {
+            if (!selectedId || busy) return
+            setBusy(`cancel:${orderId}`)
+            try {
+              const data = await api('/traders/order/cancel', { traderId: selectedId, orderId })
+              await syncParent(data, true)
+              await loadDetail()
+              flash(t('trader.saved'))
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const openEditor = (trader) => {
+            setError('')
+            setNotice('')
+            const base = trader || {}
+            setEditor({
+              id: base.id || '',
+              name: base.name || '',
+              enabled: base.enabled !== false,
+              provider: base.provider || '',
+              model: base.model || '',
+              prompt: base.prompt || '',
+              principles: base.principles || '',
+              initialCapital: Number(base.initialCapital) || 100000,
+              intervalMin: Number(base.intervalMin) || 15,
+              markets: Array.isArray(base.markets) && base.markets.length ? base.markets.slice() : marketOptions.slice(),
+              maxPositions: Number(base.maxPositions) || 3,
+              positionPct: Number(base.positionPct) || 30,
+              pickLimit: Number(base.pickLimit) || 8,
+              existing: Boolean(base.id),
+              lockedCapital: Boolean(base.id) && (Number(base.tradeCount) > 0 || (Array.isArray(base.positions) && base.positions.length > 0)),
+            })
+            if (models.available && !models.providers.length) loadModels(false)
+          }
+
+          const patchEditor = (patch) => setEditor((cur) => ({ ...cur, ...patch }))
+
+          const saveEditor = async () => {
+            if (!editor || busy) return
+            if (!String(editor.name || '').trim()) {
+              setError(t('trader.nameRequired'))
+              return
+            }
+            setBusy('save')
+            setError('')
+            try {
+              const trader = {
+                id: editor.id || undefined,
+                name: String(editor.name || '').trim(),
+                enabled: editor.enabled !== false,
+                provider: editor.provider || '',
+                model: editor.model || '',
+                prompt: editor.prompt || '',
+                initialCapital: Number(editor.initialCapital) || 100000,
+                intervalMin: Number(editor.intervalMin) || 15,
+                markets: editor.markets,
+                maxPositions: Number(editor.maxPositions) || 3,
+                positionPct: Number(editor.positionPct) || 30,
+                pickLimit: Number(editor.pickLimit) || 8,
+              }
+              if (editor.principles !== '' || editor.existing) trader.principles = editor.principles || ''
+              if (!editor.existing && !trader.principles) delete trader.principles
+              const data = await api('/traders/save', { trader })
+              const saved = data && data.trader
+              setEditor(null)
+              if (saved && saved.id) {
+                setSelectedId(saved.id)
+                setSection('overview')
+              }
+              await syncParent(data, false)
+              flash(t('trader.saved'))
+              await loadDetail()
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy('')
+            }
+          }
+
+          const providerModels = () => {
+            if (!editor) return []
+            const preferred = editor.provider || (models.default && models.default.provider) || ''
+            const provider = (models.providers || []).find((item) => item.id === preferred)
+            if (!provider) return []
+            return Array.isArray(provider.models) ? provider.models : []
+          }
+
+          const renderEditor = () => {
+            if (!editor) return null
+            const list = providerModels()
+            const modelIds = list.map((item) => (typeof item === 'string' ? item : item.id))
+            if (editor.model && !modelIds.includes(editor.model)) modelIds.push(editor.model)
+            const currentProvider = editor.provider || (models.default && models.default.provider) || ''
+            return h(
+              ModalShell,
+              { title: editor.existing ? t('trader.editorEdit') : t('trader.editorNew'), onClose: () => !busy && setEditor(null) },
+              h(
+                'div',
+                { className: 'sw-trader-editor' },
+                error ? h('div', { className: 'sw-inline-error' }, error) : null,
+                h('div', { className: 'sw-card' },
+                  h('div', { className: 'sw-card-title' }, t('trader.name')),
+                  h('input', {
+                    className: 'sw-input',
+                    value: editor.name,
+                    placeholder: t('trader.namePh'),
+                    maxLength: 40,
+                    onChange: (event) => patchEditor({ name: event.target.value }),
+                  }),
+                  h('label', { className: 'sw-trader-check' },
+                    h('input', {
+                      type: 'checkbox',
+                      checked: editor.enabled !== false,
+                      onChange: (event) => patchEditor({ enabled: event.target.checked }),
+                    }),
+                    t('trader.enabledField'),
+                  ),
+                ),
+                h('div', { className: 'sw-card' },
+                  h('div', { className: 'sw-card-title' }, t('trader.model')),
+                  modelsNote ? h('div', { className: 'sw-hint' }, modelsNote) : null,
+                  h('div', { className: 'sw-settings-row' },
+                    h('span', { className: 'sw-settings-label' }, t('trader.provider')),
+                    h('select', {
+                      className: 'sw-input sw-select',
+                      value: editor.provider || '',
+                      onChange: (event) => {
+                        const provider = event.target.value
+                        const providerEntry = (models.providers || []).find((item) => item.id === provider)
+                        const first = providerEntry && Array.isArray(providerEntry.models) && providerEntry.models[0]
+                        const firstId = first ? (typeof first === 'string' ? first : first.id) : ''
+                        patchEditor({ provider, model: provider ? firstId : '' })
+                      },
+                    },
+                      h('option', { value: '' }, t('trader.noModel')),
+                      ...(models.providers || []).map((item) => h('option', { value: item.id, key: item.id }, item.name || item.id)),
+                    ),
+                  ),
+                  h('div', { className: 'sw-settings-row' },
+                    h('span', { className: 'sw-settings-label' }, t('trader.model')),
+                    h('select', {
+                      className: 'sw-input sw-select',
+                      value: editor.model || '',
+                      onChange: (event) => patchEditor({ model: event.target.value }),
+                    },
+                      h('option', { value: '' }, t('trader.modelDefault')),
+                      ...modelIds.map((id) => h('option', { value: id, key: id }, id)),
+                    ),
+                    h('div', { className: 'sw-hint' }, currentProvider || '—'),
+                  ),
+                  h('div', { className: 'sw-settings-row' },
+                    h('span', { className: 'sw-settings-label' }, t('trader.prompt')),
+                    h('textarea', {
+                      className: 'sw-input sw-trader-textarea',
+                      rows: 3,
+                      value: editor.prompt,
+                      placeholder: t('trader.promptPh'),
+                      onChange: (event) => patchEditor({ prompt: event.target.value }),
+                    }),
+                  ),
+                ),
+                h('div', { className: 'sw-card' },
+                  h('div', { className: 'sw-card-title' }, t('trader.principles')),
+                  h('textarea', {
+                    className: 'sw-input sw-trader-textarea',
+                    rows: 5,
+                    value: editor.principles,
+                    placeholder: t('trader.principlesDefaultPh'),
+                    onChange: (event) => patchEditor({ principles: event.target.value }),
+                  }),
+                  h('div', { className: 'sw-hint' }, t('trader.principlesHint')),
+                ),
+                h('div', { className: 'sw-card' },
+                  h('div', { className: 'sw-card-title' }, t('trader.initialCapital')),
+                  h('input', {
+                    className: 'sw-input',
+                    type: 'number',
+                    min: 10000,
+                    step: 10000,
+                    value: editor.initialCapital,
+                    disabled: editor.lockedCapital,
+                    onChange: (event) => patchEditor({ initialCapital: Number(event.target.value) || 0 }),
+                  }),
+                  editor.lockedCapital ? h('div', { className: 'sw-hint' }, t('trader.capitalLocked')) : null,
+                  h('div', { className: 'sw-settings-row' },
+                    h('span', { className: 'sw-settings-label' }, t('trader.intervalMin')),
+                    h('input', {
+                      className: 'sw-input',
+                      type: 'number',
+                      min: 1,
+                      max: 240,
+                      value: editor.intervalMin,
+                      onChange: (event) => patchEditor({ intervalMin: Number(event.target.value) || 1 }),
+                    }),
+                    h('div', { className: 'sw-hint' }, t('trader.intervalHint')),
+                  ),
+                  h('div', { className: 'sw-settings-row' },
+                    h('span', { className: 'sw-settings-label' }, t('trader.marketLabel')),
+                    h('div', { className: 'sw-trader-market-row' },
+                      ...marketOptions.map((id) => h('label', { className: 'sw-trader-check', key: id },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: editor.markets.includes(id),
+                          onChange: (event) => {
+                            const next = event.target.checked
+                              ? [...editor.markets, id].filter((item, index, arr) => arr.indexOf(item) === index)
+                              : editor.markets.filter((item) => item !== id)
+                            patchEditor({ markets: next })
+                          },
+                        }),
+                        t(`trader.market.${id}`),
+                      )),
+                    ),
+                    h('div', { className: 'sw-hint' }, t('trader.marketsHint')),
+                  ),
+                  h('div', { className: 'sw-trader-num-row' },
+                    h('div', { className: 'sw-settings-row' },
+                      h('span', { className: 'sw-settings-label' }, t('trader.maxPositions')),
+                      h('input', {
+                        className: 'sw-input',
+                        type: 'number',
+                        min: 1,
+                        max: 20,
+                        value: editor.maxPositions,
+                        onChange: (event) => patchEditor({ maxPositions: Number(event.target.value) || 1 }),
+                      }),
+                    ),
+                    h('div', { className: 'sw-settings-row' },
+                      h('span', { className: 'sw-settings-label' }, t('trader.positionPct')),
+                      h('input', {
+                        className: 'sw-input',
+                        type: 'number',
+                        min: 5,
+                        max: 100,
+                        value: editor.positionPct,
+                        onChange: (event) => patchEditor({ positionPct: Number(event.target.value) || 5 }),
+                      }),
+                    ),
+                    h('div', { className: 'sw-settings-row' },
+                      h('span', { className: 'sw-settings-label' }, t('trader.pickLimit')),
+                      h('input', {
+                        className: 'sw-input',
+                        type: 'number',
+                        min: 2,
+                        max: 20,
+                        value: editor.pickLimit,
+                        onChange: (event) => patchEditor({ pickLimit: Number(event.target.value) || 2 }),
+                      }),
+                    ),
+                  ),
+                ),
+                h('div', { className: 'sw-trader-editor-actions' },
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: () => setEditor(null) }, t('trader.cancel')),
+                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: busy === 'save', onClick: saveEditor }, busy === 'save' ? t('trader.saving') : t('trader.save')),
+                ),
+              ),
+            )
+          }
+
+          const renderList = () =>
+            h(
+              'div',
+              { className: 'sw-trader-side' },
+              h(
+                'div',
+                { className: 'sw-trader-side-head' },
+                h('div', { className: 'sw-trader-side-title' }, t('trader.title'), h('span', { className: 'sw-trader-count' }, String(traders.length))),
+                h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', onClick: () => openEditor(null) }, `+ ${t('trader.new')}`),
+              ),
+              traders.length
+                ? h(
+                    'div',
+                    { className: 'sw-trader-list' },
+                    ...traders.map((trader) => {
+                      const stats = trader.stats || {}
+                      const active = trader.id === selectedId
+                      return h(
+                        'button',
+                        {
+                          key: trader.id,
+                          type: 'button',
+                          className: `sw-trader-card${active ? ' sw-trader-card-active' : ''}`,
+                          onClick: () => {
+                            setSelectedId(trader.id)
+                            setRunId('')
+                            setSection('overview')
+                            setError('')
+                            setNotice('')
+                          },
+                        },
+                        h(
+                          'div',
+                          { className: 'sw-trader-card-top' },
+                          h('span', { className: 'sw-trader-name' }, trader.name),
+                          h('span', { className: `sw-pill ${trader.enabled !== false ? 'sw-pill-up' : ''}` }, trader.enabled !== false ? t('trader.enabled') : t('trader.paused')),
+                        ),
+                        h('div', { className: 'sw-trader-card-sub' }, `${modelLabel(trader)} · ${tx('trader.autoEvery', { n: trader.intervalMin })}`),
+                        h('div', { className: 'sw-trader-card-sub' }, marketLabels(trader.markets)),
+                        h(
+                          'div',
+                          { className: 'sw-trader-card-stats' },
+                          h('span', { className: toneOf(stats.returnPct) }, signed(stats.returnPct)),
+                          h('span', { className: 'sw-trader-card-muted' }, tx('trader.positionsCount', { n: Number(trader.positionCount || 0) })),
+                          h('span', { className: 'sw-trader-card-muted' }, tx('trader.ordersCount', { n: Number(trader.openOrders ? trader.openOrders.length : 0) })),
+                        ),
+                      )
+                    }),
+                  )
+                : h(
+                    'div',
+                    { className: 'sw-trader-empty' },
+                    h('div', { className: 'sw-trader-empty-title' }, t('trader.empty')),
+                    h('div', { className: 'sw-hint' }, t('trader.emptyHint')),
+                  ),
+            )
+
+          const statCard = (label, value, cls) =>
+            h('div', { className: 'sw-stat sw-trader-stat' },
+              h('span', { className: 'sw-trader-stat-label' }, label),
+              h('span', { className: `sw-trader-stat-value ${cls || ''}` }, value),
+            )
+
+          const renderOverview = (info) => {
+            const stats = info.stats || {}
+            const points = Array.isArray(info.equity) ? info.equity : []
+            return h(
+              'div',
+              { className: 'sw-trader-section' },
+              h(
+                'div',
+                { className: 'sw-trader-stats' },
+                statCard(t('trader.stats.equity'), numText(stats.equity), toneOf(stats.returnPct)),
+                statCard(t('trader.stats.return'), signed(stats.returnPct), toneOf(stats.returnPct)),
+                statCard(t('trader.stats.realized'), signed(stats.realizedPnl, ''), toneOf(stats.realizedPnl)),
+                statCard(t('trader.stats.unrealized'), signed(stats.unrealizedPnl, ''), toneOf(stats.unrealizedPnl)),
+                statCard(t('trader.stats.winRate'), stats.winRate === null || stats.winRate === undefined ? '—' : `${stats.winRate}%`),
+                statCard(t('trader.stats.drawdown'), `${numText(stats.maxDrawdownPct)}%`),
+                statCard(t('trader.stats.trades'), String(Number(stats.tradeCount) || 0)),
+                statCard(t('trader.stats.fees'), numText(stats.feesTotal)),
+                statCard(t('trader.stats.cash'), numText(stats.cash)),
+                statCard(t('trader.stats.positions'), `${Number(stats.positionCount) || 0}/${Number(info.maxPositions) || 0}`),
+                statCard(t('trader.stats.orders'), String((info.orders || []).filter((order) => order.status === 'open').length)),
+              ),
+              h('div', { className: 'sw-card' },
+                h('div', { className: 'sw-card-title' }, t('trader.equityChart')),
+                h(TraderChart, { points, initial: Number(info.initialCapital) || 0 }),
+              ),
+              h('div', { className: 'sw-card' },
+                h('div', { className: 'sw-card-title' }, t('trader.principlesCurrent')),
+                h('pre', { className: 'sw-trader-pre' }, info.principles || '—'),
+              ),
+            )
+          }
+
+          const renderPositions = (info) => {
+            const positions = Array.isArray(info.positions) ? info.positions : []
+            if (!positions.length) return h('div', { className: 'sw-trader-sectionline' }, t('trader.positionsEmpty'))
+            const today = info.dayBuys && info.dayBuys.date ? info.dayBuys.qty || {} : {}
+            return h(
+              'div',
+              { className: 'sw-trader-table-wrap' },
+              h('table', { className: 'sw-trader-table' },
+                h('thead', {}, h('tr', {},
+                  h('th', {}, t('trader.pos.name')),
+                  h('th', {}, t('trader.pos.qty')),
+                  h('th', {}, t('trader.pos.avgCost')),
+                  h('th', {}, t('trader.pos.price')),
+                  h('th', {}, t('trader.pos.value')),
+                  h('th', {}, t('trader.pos.pnl')),
+                )),
+                h('tbody', {}, ...positions.map((position) => h('tr', { key: position.code },
+                  h('td', {}, h('div', { className: 'sw-trader-cell-main' }, position.name || position.code), h('div', { className: 'sw-trader-cell-sub' }, position.code)),
+                  h('td', {}, `${position.qty}${Number(today[position.code] || 0) > 0 ? ` ${t('trader.pos.today')}` : ''}`),
+                  h('td', {}, numText(position.avgCost, 3)),
+                  h('td', {}, numText(position.price, 3)),
+                  h('td', {}, numText(position.marketValue)),
+                  h('td', { className: toneOf(position.pnl) }, `${signed(position.pnl, '')} (${signed(position.pnlPct)})`),
+                ))),
+              ),
+            )
+          }
+
+          const renderOrders = (info) => {
+            const orders = Array.isArray(info.orders) ? info.orders : []
+            return h(
+              'div',
+              { className: 'sw-trader-section' },
+              h('div', { className: 'sw-hint' }, t('trader.ordersHint')),
+              h('div', { className: 'sw-trader-order-form' },
+                h('input', { className: 'sw-input sw-input-sm', value: orderDraft.code, placeholder: t('trader.order.code'), maxLength: 6, onChange: (event) => setOrderDraft((cur) => ({ ...cur, code: event.target.value })) }),
+                h('select', { className: 'sw-input sw-input-sm sw-select', value: orderDraft.side, onChange: (event) => setOrderDraft((cur) => ({ ...cur, side: event.target.value })) },
+                  h('option', { value: 'buy' }, t('trader.order.buy')),
+                  h('option', { value: 'sell' }, t('trader.order.sell')),
+                ),
+                h('select', { className: 'sw-input sw-input-sm sw-select', value: orderDraft.trigger, onChange: (event) => setOrderDraft((cur) => ({ ...cur, trigger: event.target.value })) },
+                  h('option', { value: 'lte' }, t('trader.order.lte')),
+                  h('option', { value: 'gte' }, t('trader.order.gte')),
+                ),
+                h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 0, step: 0.01, value: orderDraft.price, placeholder: t('trader.order.price'), onChange: (event) => setOrderDraft((cur) => ({ ...cur, price: event.target.value })) }),
+                h('input', { className: 'sw-input sw-input-sm', type: 'number', min: 100, step: 100, value: orderDraft.qty, placeholder: t('trader.order.qty'), onChange: (event) => setOrderDraft((cur) => ({ ...cur, qty: event.target.value })) }),
+                h('input', { className: 'sw-input sw-input-sm sw-trader-order-note', value: orderDraft.reason, placeholder: t('trader.order.reason'), onChange: (event) => setOrderDraft((cur) => ({ ...cur, reason: event.target.value })) }),
+                h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: Boolean(busy), onClick: saveOrder }, t('trader.order.add')),
+              ),
+              orderError ? h('div', { className: 'sw-inline-error' }, orderError) : null,
+              orders.length
+                ? h('div', { className: 'sw-trader-table-wrap' },
+                    h('table', { className: 'sw-trader-table' },
+                      h('thead', {}, h('tr', {},
+                        h('th', {}, t('trader.order.side')),
+                        h('th', {}, t('trader.pos.name')),
+                        h('th', {}, t('trader.order.trigger')),
+                        h('th', {}, t('trader.order.price')),
+                        h('th', {}, t('trader.order.qty')),
+                        h('th', {}, t('trader.order.status.label')),
+                        h('th', {}, ''),
+                      )),
+                      h('tbody', {}, ...orders.map((order) => h('tr', { key: order.id, className: order.status === 'open' ? '' : 'sw-trader-row-dim' },
+                        h('td', { className: order.side === 'buy' ? 'sw-up' : 'sw-down' }, sideText(order.side)),
+                        h('td', {}, h('div', { className: 'sw-trader-cell-main' }, order.name || order.code), h('div', { className: 'sw-trader-cell-sub' }, order.code)),
+                        h('td', {}, order.trigger === 'gte' ? '≥' : '≤'),
+                        h('td', {}, numText(order.price, 3)),
+                        h('td', {}, String(order.qty)),
+                        h('td', {}, t(`trader.order.status.${order.status || 'open'}`), order.error ? h('div', { className: 'sw-trader-cell-sub' }, order.error) : null),
+                        h('td', {}, order.status === 'open'
+                          ? h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: () => cancelOrder(order.id) }, t('trader.order.cancel'))
+                          : null),
+                      ))),
+                    )
+                  )
+                : h('div', { className: 'sw-trader-sectionline' }, t('trader.ordersEmpty')),
+            )
+          }
+
+          const renderTrades = (info) => {
+            const trades = Array.isArray(info.trades) ? info.trades : []
+            if (!trades.length) return h('div', { className: 'sw-trader-sectionline' }, t('trader.tradesEmpty'))
+            return h(
+              'div',
+              { className: 'sw-trader-table-wrap' },
+              h('table', { className: 'sw-trader-table' },
+                h('thead', {}, h('tr', {},
+                  h('th', {}, t('trader.trades.time')),
+                  h('th', {}, t('trader.trades.side')),
+                  h('th', {}, t('trader.pos.name')),
+                  h('th', {}, t('trader.order.qty')),
+                  h('th', {}, t('trader.trades.price')),
+                  h('th', {}, t('trader.stats.fees')),
+                  h('th', {}, t('trader.trades.pnl')),
+                  h('th', {}, t('trader.trades.reason')),
+                )),
+                h('tbody', {}, ...trades.map((trade) => h('tr', { key: trade.id },
+                  h('td', {}, timeText(trade.at)),
+                  h('td', { className: trade.side === 'buy' ? 'sw-up' : 'sw-down' }, sideText(trade.side)),
+                  h('td', {}, h('div', { className: 'sw-trader-cell-main' }, trade.name || trade.code), h('div', { className: 'sw-trader-cell-sub' }, trade.code)),
+                  h('td', {}, String(trade.qty)),
+                  h('td', {}, numText(trade.price, 3)),
+                  h('td', {}, numText(trade.fee)),
+                  h('td', { className: toneOf(trade.realizedPnl) }, trade.side === 'sell' ? signed(trade.realizedPnl, '') : '—'),
+                  h('td', { className: 'sw-trader-reason' }, h('div', {}, trade.reason || '—'), h('div', { className: 'sw-trader-cell-sub' }, t(`trader.trades.source.${trade.source || 'llm'}`))),
+                ))),
+              ),
+            )
+          }
+
+          const renderRuns = (info) => {
+            const runs = Array.isArray(info.runs) ? info.runs : []
+            if (!runs.length) return h('div', { className: 'sw-trader-sectionline' }, t('trader.runsEmpty'))
+            const current = runs.find((run) => run.id === runId) || null
+            return h(
+              'div',
+              { className: 'sw-trader-section' },
+              h('div', { className: 'sw-trader-run-list' },
+                ...runs.map((run) => {
+                  const active = run.id === runId
+                  return h(
+                    'button',
+                    {
+                      key: run.id,
+                      type: 'button',
+                      className: `sw-trader-run-row${active ? ' sw-trader-run-row-active' : ''}`,
+                      onClick: () => setRunId(active ? '' : run.id),
+                    },
+                    h('span', { className: `sw-pill ${run.ok === false ? 'sw-pill-down' : 'sw-pill-up'}` }, t(`trader.status.${run.ok === false ? 'error' : 'ok'}`)),
+                    h('span', { className: 'sw-trader-run-time' }, timeText(run.at)),
+                    h('span', { className: 'sw-trader-run-trigger' }, t(`trader.runs.trigger.${run.trigger === '手动触发' || run.trigger === 'manual' ? 'manual' : 'auto'}`)),
+                    h('span', { className: 'sw-trader-run-ms' }, msText(run.ms)),
+                    h('span', { className: 'sw-trader-run-summary' }, run.summary || run.error || '—'),
+                  )
+                }),
+              ),
+              current ? renderRunDetail(current) : null,
+            )
+          }
+
+          const renderRunDetail = (run) => {
+            const trades = Array.isArray(run.trades) ? run.trades : []
+            const candidates = Array.isArray(run.candidates) ? run.candidates : []
+            const rejected = Array.isArray(run.rejected) ? run.rejected : []
+            const added = Array.isArray(run.ordersAdded) ? run.ordersAdded : []
+            const warnings = Array.isArray(run.warnings) ? run.warnings : []
+            return h(
+              'div',
+              { className: 'sw-trader-run-detail' },
+              h('div', { className: 'sw-trader-run-meta' },
+                h('span', {}, `${run.provider || ''}${run.provider && run.model ? ' / ' : ''}${run.model || ''}` || '—'),
+                run.equityBefore !== null && run.equityBefore !== undefined
+                  ? h('span', {}, `${t('trader.runs.equity')}：${numText(run.equityBefore)} → ${numText(run.equityAfter)}`)
+                  : null,
+              ),
+              run.error ? h('div', { className: 'sw-inline-error' }, `${t('trader.runs.error')}：${run.error}`) : null,
+              run.analysis ? h('div', { className: 'sw-trader-run-block' }, h('div', { className: 'sw-trader-run-label' }, t('trader.runs.analysis')), h('div', { className: 'sw-trader-run-text' }, run.analysis)) : null,
+              trades.length
+                ? h('div', { className: 'sw-trader-run-block' },
+                    h('div', { className: 'sw-trader-run-label' }, t('trader.runs.trades')),
+                    ...trades.map((trade) => h('div', { className: 'sw-trader-run-line', key: trade.id || `${trade.code}-${trade.side}` },
+                      `${sideText(trade.side)} ${trade.name || ''}(${trade.code}) ${trade.qty} @ ${numText(trade.price, 3)} — ${trade.reason || '—'}`,
+                    )),
+                  )
+                : null,
+              rejected.length
+                ? h('div', { className: 'sw-trader-run-block' },
+                    h('div', { className: 'sw-trader-run-label' }, t('trader.runs.rejected')),
+                    ...rejected.map((item, index) => h('div', { className: 'sw-trader-run-line sw-trader-run-warn', key: index },
+                      `${sideText(item.side)} ${item.code} ${item.qty || ''} — ${item.reason || ''}`,
+                    )),
+                  )
+                : null,
+              added.length
+                ? h('div', { className: 'sw-trader-run-block' },
+                    h('div', { className: 'sw-trader-run-label' }, t('trader.runs.orders')),
+                    ...added.map((order) => h('div', { className: 'sw-trader-run-line', key: order.id },
+                      `${sideText(order.side)} ${order.name || order.code}(${order.code}) ${order.qty} ${order.trigger === 'gte' ? '≥' : '≤'} ${numText(order.price, 3)} — ${order.reason || '—'}`,
+                    )),
+                  )
+                : null,
+              candidates.length
+                ? h('div', { className: 'sw-trader-run-block' },
+                    h('div', { className: 'sw-trader-run-label' }, t('trader.runs.candidates')),
+                    h('div', { className: 'sw-trader-chips' }, ...candidates.map((item) => h('span', { className: 'sw-trader-chip', key: item.code }, `${item.code} ${item.name || ''} ${signed(item.changePct)}`))),
+                  )
+                : null,
+              warnings.length
+                ? h('div', { className: 'sw-trader-run-block' },
+                    h('div', { className: 'sw-trader-run-label' }, t('trader.runs.warnings')),
+                    ...warnings.map((item, index) => h('div', { className: 'sw-trader-run-line sw-trader-run-warn', key: index }, String(item))),
+                  )
+                : null,
+              run.output
+                ? h('div', { className: 'sw-trader-run-block' }, h('div', { className: 'sw-trader-run-label' }, t('trader.runs.output')), h('pre', { className: 'sw-trader-pre' }, run.output))
+                : null,
+              run.prompt
+                ? h('details', { className: 'sw-trader-run-block' }, h('summary', { className: 'sw-trader-run-label' }, t('trader.runs.prompt')), h('pre', { className: 'sw-trader-pre' }, run.prompt))
+                : null,
+            )
+          }
+
+          const renderPrinciples = (info) => {
+            const history = Array.isArray(info.principlesHistory) ? info.principlesHistory : []
+            return h(
+              'div',
+              { className: 'sw-trader-section' },
+              h('div', { className: 'sw-card' },
+                h('div', { className: 'sw-card-title' }, t('trader.principlesCurrent')),
+                h('pre', { className: 'sw-trader-pre' }, info.principles || '—'),
+              ),
+              h('div', { className: 'sw-card' },
+                h('div', { className: 'sw-card-title' }, t('trader.principlesHistory')),
+                history.length
+                  ? h('div', { className: 'sw-trader-principles-history' }, ...[...history].reverse().map((item, index) => h('div', { className: 'sw-trader-principle', key: `${item.at}-${index}` },
+                    h('div', { className: 'sw-trader-cell-sub' }, `${timeText(item.at)} · ${item.reason || ''}`),
+                    h('pre', { className: 'sw-trader-pre' }, item.text || ''),
+                  )))
+                  : h('div', { className: 'sw-hint' }, t('trader.principlesEmpty')),
+              ),
+            )
+          }
+
+          const renderDetail = () => {
+            if (!selected) return h('div', { className: 'sw-trader-main sw-trader-main-empty' }, h('div', { className: 'sw-hint' }, t('trader.selectHint')))
+            const info = detail || selected
+            const sections = ['overview', 'positions', 'orders', 'trades', 'runs', 'principles']
+            const enabled = selected.enabled !== false
+            return h(
+              'div',
+              { className: 'sw-trader-main' },
+              h(
+                'div',
+                { className: 'sw-trader-detail-head' },
+                h(
+                  'div',
+                  { className: 'sw-trader-detail-titles' },
+                  h('div', { className: 'sw-trader-detail-title' }, selected.name, h('span', { className: `sw-pill ${enabled ? 'sw-pill-up' : ''}` }, enabled ? t('trader.enabled') : t('trader.paused'))),
+                  h('div', { className: 'sw-trader-detail-sub' }, `${modelLabel(selected)} · ${tx('trader.autoEvery', { n: selected.intervalMin })} · ${marketLabels(selected.markets)}`),
+                  h('div', { className: 'sw-trader-detail-sub' }, `${t('trader.lastRunLabel')}：${timeText(selected.lastRunAt)} · ${enabled ? t('trader.noActive') : t('trader.paused')}`),
+                ),
+                h(
+                  'div',
+                  { className: 'sw-trader-detail-actions' },
+                  h('button', { className: 'sw-btn sw-btn-sm sw-btn-primary', type: 'button', disabled: Boolean(busy), onClick: runNow }, busy === 'run' ? t('trader.running') : t('trader.run')),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: () => openEditor(selected) }, t('trader.edit')),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: toggleTrader }, enabled ? t('trader.disable') : t('trader.enable')),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: () => setConfirmReset(selected.id) }, t('trader.reset')),
+                  h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: () => setConfirmDelete(selected.id) }, t('trader.delete')),
+                ),
+              ),
+              error ? h('div', { className: 'sw-inline-error' }, error) : null,
+              h(
+                'div',
+                { className: 'sw-trader-subtabs' },
+                ...sections.map((id) => h('button', {
+                  key: id,
+                  type: 'button',
+                  className: `sw-trader-subtab${section === id ? ' sw-trader-subtab-active' : ''}`,
+                  onClick: () => setSection(id),
+                }, t(`trader.section.${id}`))),
+              ),
+              info && info.stats
+                ? (section === 'overview'
+                    ? renderOverview(info)
+                    : section === 'positions'
+                      ? renderPositions(info)
+                      : section === 'orders'
+                        ? renderOrders(info)
+                        : section === 'trades'
+                          ? renderTrades(info)
+                          : section === 'runs'
+                            ? renderRuns(info)
+                            : renderPrinciples(info))
+                : h('div', { className: 'sw-trader-sectionline' }, detailBusy ? t('trader.loading') : '—'),
+            )
+          }
+
+          return h(
+            'div',
+            { className: 'sw-trader' },
+            notice ? h('div', { className: 'sw-toast', role: 'status' }, notice) : null,
+            renderList(),
+            renderDetail(),
+            renderEditor(),
+            confirmDelete
+              ? h(ModalShell, { title: t('trader.delete'), onClose: () => !busy && setConfirmDelete('') },
+                  h('div', { className: 'sw-trader-confirm' },
+                    h('p', {}, tx('trader.confirmDelete', { name: (traders.find((item) => item.id === confirmDelete) || {}).name || '' })),
+                    h('div', { className: 'sw-trader-editor-actions' },
+                      h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: () => setConfirmDelete('') }, t('trader.cancel')),
+                      h('button', { className: 'sw-btn sw-btn-sm sw-btn-danger', type: 'button', disabled: Boolean(busy), onClick: doDelete }, t('trader.delete')),
+                    ),
+                  ),
+                )
+              : null,
+            confirmReset
+              ? h(ModalShell, { title: t('trader.reset'), onClose: () => !busy && setConfirmReset('') },
+                  h('div', { className: 'sw-trader-confirm' },
+                    h('p', {}, t('trader.confirmReset')),
+                    h('div', { className: 'sw-trader-editor-actions' },
+                      h('button', { className: 'sw-btn sw-btn-sm', type: 'button', disabled: Boolean(busy), onClick: () => setConfirmReset('') }, t('trader.cancel')),
+                      h('button', { className: 'sw-btn sw-btn-sm sw-btn-danger', type: 'button', disabled: Boolean(busy), onClick: doReset }, t('trader.confirm')),
+                    ),
+                  ),
+                )
+              : null,
+          )
+        }
+
+        function TraderChart(props) {
+          const points = Array.isArray(props.points) ? props.points : []
+          const initial = Number(props.initial) || 0
+          const W = 640
+          const H = 150
+          const P = 10
+          const values = points.map((point) => Number(point.value)).filter((value) => Number.isFinite(value))
+          if (!values.length) return h('div', { className: 'sw-hint sw-trader-chart-empty' }, t('trader.equityEmpty'))
+          const baseValue = initial > 0 ? initial : values[0]
+          const min = Math.min(...values, baseValue)
+          const max = Math.max(...values, baseValue)
+          const span = max - min || Math.max(Math.abs(max), 1) * 0.01 || 1
+          const stepX = values.length > 1 ? (W - P * 2) / (values.length - 1) : 0
+          const coords = values.map((value, index) => {
+            const x = values.length > 1 ? P + index * stepX : W / 2
+            const y = H - P - ((value - min) / span) * (H - P * 2)
+            return { x, y, value }
+          })
+          const baseY = H - P - ((baseValue - min) / span) * (H - P * 2)
+          const rising = values[values.length - 1] >= values[0]
+          return h(
+            'div',
+            { className: 'sw-trader-chart-wrap' },
+            h(
+              'svg',
+              { className: 'sw-trader-chart', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img' },
+              h('line', { x1: P, y1: baseY.toFixed(1), x2: W - P, y2: baseY.toFixed(1), className: 'sw-trader-chart-base' }),
+              coords.length > 1
+                ? h('polyline', {
+                    points: coords.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' '),
+                    className: `sw-trader-chart-line ${rising ? 'sw-trader-chart-up' : 'sw-trader-chart-down'}`,
+                    fill: 'none',
+                  })
+                : null,
+              h('circle', {
+                cx: coords[coords.length - 1].x.toFixed(1),
+                cy: coords[coords.length - 1].y.toFixed(1),
+                r: 3,
+                className: `sw-trader-chart-dot ${rising ? 'sw-trader-chart-up' : 'sw-trader-chart-down'}`,
+              }),
+            ),
+            h('div', { className: 'sw-trader-chart-foot' },
+              h('span', {}, points[0] ? timeText(points[0].at) : ''),
+              h('span', {}, `${numText(Math.min(...values))} ~ ${numText(Math.max(...values))}`),
+              h('span', {}, points[points.length - 1] ? timeText(points[points.length - 1].at) : ''),
+            ),
+          )
+        }
+
+
     function TaskPanel(props) {
           // 模板带「适用任务」分类：空 = 通用，否则只在该任务类型下可选
           const templatesFor = (typeId) => {
@@ -11632,6 +12966,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             { id: 'tasks', label: 'tab.tasks' },
             { id: 'anomaly', label: 'tab.anomaly' },
             { id: 'picks', label: 'tab.picks' },
+            { id: 'traders', label: 'tab.traders' },
             { id: 'quality', label: 'tab.quality' },
             { id: 'settings', label: 'tab.settings' },
           ]
@@ -11865,6 +13200,13 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           setTab('picks')
                         },
                       })
+                  : tab === 'traders'
+                  ? h(TraderPanel, {
+                      traders: data?.traders || [],
+                      onChanged: applyData,
+                      onReload: load,
+                    })
+
                                           : tab === 'anomaly'
                       ? h(AnomalyPanel, { settings: settings.anomaly, alerts, onChanged: applyData })
                       : tab === 'quality'

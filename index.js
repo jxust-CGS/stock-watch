@@ -4848,3 +4848,94 @@ export function apply(ctx) {
 
 // reload-probe 1796025395399
 
+import { createTraderEngine, seedBuiltinTraders } from './lib/traders.js'
+  const traderEngine = createTraderEngine({
+    getState: () => state,
+    persist,
+    sources,
+    llm,
+    refreshMarket,
+  })
+
+  // Built-in virtual traders are seeded once; deleting one keeps it deleted.
+  function ensureDefaultTraders() {
+    if (loadStateFailure()) return
+    if (seedBuiltinTraders(state, llm.defaultSelection())) persist()
+  }
+  ensureDefaultTraders()
+
+      traders: traderEngine.list(),
+            traders: (state.traders || []).map((trader) => ({
+              id: trader.id,
+              name: trader.name,
+              enabled: trader.enabled !== false,
+              lastStatus: trader.lastStatus || null,
+              lastRunAt: trader.lastRunAt || null,
+              lastError: trader.lastError || null,
+            })),
+      if (route === '/traders' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: { traders: traderEngine.list() } })
+        return
+      }
+      if (route === '/traders/detail' && request.method === 'GET') {
+        const id = String(url.searchParams.get('id') || '')
+        sendJSON(response, 200, { ok: true, data: traderEngine.detail(id) })
+        return
+      }
+      if (route === '/traders/save' && request.method === 'POST') {
+        const body = await readBody(request)
+        const trader = traderEngine.saveTrader(body?.trader || body)
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), trader } })
+        return
+      }
+      if (route === '/traders/delete' && request.method === 'POST') {
+        const body = await readBody(request)
+        traderEngine.deleteTrader(String(body?.id || ''))
+        sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/traders/toggle' && request.method === 'POST') {
+        const body = await readBody(request)
+        traderEngine.toggleTrader(String(body?.id || ''), body?.enabled !== false)
+        sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/traders/reset' && request.method === 'POST') {
+        const body = await readBody(request)
+        traderEngine.resetTrader(String(body?.id || ''))
+        sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/traders/run' && request.method === 'POST') {
+        const body = await readBody(request)
+        const result = await traderEngine.runTrader(String(body?.id || ''), { manual: true, trigger: 'manual' })
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), run: result?.run || null } })
+        return
+      }
+      if (route === '/traders/order/save' && request.method === 'POST') {
+        const body = await readBody(request)
+        const order = await traderEngine.saveOrder(String(body?.traderId || body?.id || ''), body?.order || body)
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), order } })
+        return
+      }
+      if (route === '/traders/order/cancel' && request.method === 'POST') {
+        const body = await readBody(request)
+        const order = traderEngine.cancelOrder(String(body?.traderId || body?.id || ''), String(body?.orderId || ''))
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), order } })
+        return
+      }
+  /* Simulated traders: each trader has its own interval; tick only inside A-share hours. */
+  ctx.effect(() => {
+    const tick = () => {
+      traderEngine.tick().catch(() => {
+        // Individual trader failures are recorded in their own run history.
+      })
+    }
+    const timer = setInterval(tick, TICK_MS)
+    const warm = setTimeout(tick, 12_000)
+    return () => {
+      clearInterval(timer)
+      clearTimeout(warm)
+    }
+  }, 'stock-watch: traders')
+
