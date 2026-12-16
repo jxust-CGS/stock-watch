@@ -192,7 +192,7 @@ window.__ModuleLoader__.load({
       'task.systemHint': '可留空，默认使用模板中的系统设定。',
       'task.prompt': '用户提示词',
       'task.promptHint': '支持 {{stocks}} {{indices}} {{breadth}} {{regime}} {{news}} {{memory}} 等占位符。',
-      'task.promptVars': '占位符：{{date}} {{weekday}} {{time}} {{regime}} {{indices}} {{breadth}} {{stocks}} {{news}} {{memory}}',
+      'task.promptVars': '占位符：{{date}} {{weekday}} {{time}} {{regime}} {{indices}} {{breadth}} {{stocks}} {{news}} {{fundflow}} {{chip}} {{signals}} {{memory}}',
       'task.tplSave': '另存为模板',
       'task.tplName': '模板名称',
       'task.tplNameRequired': '请填写模板名称',
@@ -1043,6 +1043,21 @@ window.__ModuleLoader__.load({
       'detail.peers': '同类个股',
       'detail.news': '相关资讯',
       'detail.noNews': '暂无资讯',
+      'detail.extras': '资金 · 筹码 · 信号',
+      'extras.fundFlow': '资金流向',
+      'extras.chip': '筹码分布',
+      'extras.signals': '技术信号',
+      'extras.noFundFlow': '暂无资金流数据',
+      'extras.noChip': '暂无筹码数据（需 stock-sdk 连接器）',
+      'extras.noSignals': '暂无技术信号（需 stock-sdk 连接器）',
+      'extras.refresh': '刷新资金/筹码/信号',
+      'extras.profitRatio': '获利盘',
+      'extras.avgCost': '平均成本',
+      'extras.costRange': '90% 成本区间',
+      'extras.range70': '70% 成本区间',
+      'extras.concentration': '集中度',
+      'extras.mainNet': '主力净流入',
+      'extras.loading': '加载中…',
       'detail.noPeers': '暂无同类数据',
       'detail.noBoards': '暂无概念数据',
       'detail.support': '20 日支撑',
@@ -1185,6 +1200,7 @@ window.__ModuleLoader__.load({
       'layout.concepts': '相关概念',
       'layout.peers': '同类个股',
       'layout.news': '资讯',
+      'layout.extras': '资金与信号',
       'layout.reset': '恢复默认',
       'layout.up': '上移',
       'layout.down': '下移',
@@ -1203,6 +1219,23 @@ window.__ModuleLoader__.load({
       'settings.visionOk': '视觉桥可用',
       'settings.visionMissing': '视觉桥不可用（未配置 modlens 引擎）',
       'settings.visionHint': '图片导入依赖 modlens；在 DSH 插件设置里配置 Gemini 或 OpenAI 兼容视觉模型后可用。',
+      'settings.mcp': 'MCP 数据源',
+      'settings.mcpHint': '通过已启用的 stock-sdk MCP 连接器补充行业涨跌家数、北向资金、个股资金流、筹码、涨停池、龙虎榜与技术信号；未注册的工具会自动跳过并保留原兜底。',
+      'settings.mcpRefresh': '刷新 MCP 状态',
+      'settings.mcpUnavailable': 'Host 未提供 tools 服务，MCP 数据源不可用',
+      'settings.mcpReady': '已注册',
+      'settings.mcpMissing': '未注册',
+      'settings.mcpCalls': '调用',
+      'settings.mcpOk': '成功',
+      'settings.mcpFailed': '失败',
+      'settings.mcpLastError': '最近错误',
+      'settings.mcpTool.get_industry_list': '行业板块',
+      'settings.mcpTool.get_northbound_flow_summary': '北向资金',
+      'settings.mcpTool.get_individual_fund_flow': '个股资金流',
+      'settings.mcpTool.get_chip_distribution': '筹码分布',
+      'settings.mcpTool.get_zt_pool': '涨停池',
+      'settings.mcpTool.get_dragon_tiger_detail': '龙虎榜',
+      'settings.mcpTool.get_kline_signals': '技术信号',
       'backup.title': '备份与恢复',
       'backup.hint': '状态文件每天自动备份一份，批量写入前再留一份，最多保留 14 份；恢复会覆盖当前自选、任务与设置。',
       'backup.create': '立即备份',
@@ -1235,6 +1268,62 @@ window.__ModuleLoader__.load({
       'detail.fallbackSource': '主数据源不可用，当前为腾讯兜底行情',
       'footer.stocks': '股票',
       'nav.hint': '自选个股与操作建议',
+      'tab.backtest': '回测',
+      'bt.title': '组合回测',
+      'bt.sub': '用本地日 K 库回放策略：收盘出信号、次日开盘成交，A 股/ETF 按 T+1 且一字涨跌停不成交。',
+      'bt.sync': '同步日 K 库',
+      'bt.syncing': '正在同步…',
+      'bt.run': '运行回测',
+      'bt.running': '正在回测…',
+      'bt.strategy': '策略',
+      'bt.days': '回看交易日',
+      'bt.ruleSet': '规则集',
+      'bt.cost': '资金与费用',
+      'bt.initialCapital': '初始资金',
+      'bt.maxPositions': '最大持仓数',
+      'bt.commissionPct': '佣金 %',
+      'bt.minCommission': '最低佣金（元）',
+      'bt.stampDutyPct': '印花税 %（卖出）',
+      'bt.slippagePct': '滑点 %',
+      'bt.oosSplit': '样本内比例',
+      'bt.empty': '选择策略与参数后运行回测。',
+      'bt.history': '回测历史',
+      'bt.historyEmpty': '还没有回测记录。',
+      'bt.syncDone': '日 K 同步完成',
+      'bt.barsStatus': '本地日 K 库',
+      'bt.equity': '净值曲线',
+      'bt.strategyLine': '策略',
+      'bt.benchmarkLine': '基准',
+      'bt.trades': '成交明细',
+      'bt.tradesEmpty': '区间内没有成交。',
+      'bt.warnings': '提示',
+      'bt.oos': '样本内 / 样本外',
+      'bt.oosIn': '样本内',
+      'bt.oosOut': '样本外',
+      'bt.splitAt': '切分日',
+      'bt.model': '成交模型',
+      'bt.totalReturn': '总收益',
+      'bt.annualizedReturn': '年化',
+      'bt.benchmarkReturn': '基准收益',
+      'bt.excessReturn': '超额收益',
+      'bt.maxDrawdown': '最大回撤',
+      'bt.sharpe': '夏普',
+      'bt.winRate': '胜率',
+      'bt.profitLossRatio': '盈亏比',
+      'bt.tradesCount': '成交笔数',
+      'bt.avgPositions': '平均持仓',
+      'bt.exposure': '仓位暴露',
+      'bt.col.date': '日期',
+      'bt.col.code': '代码',
+      'bt.col.side': '方向',
+      'bt.col.price': '价格',
+      'bt.col.shares': '股数',
+      'bt.col.amount': '金额',
+      'bt.col.fee': '费用',
+      'bt.col.pnl': '盈亏',
+      'bt.side.buy': '买',
+      'bt.side.sell': '卖',
+      'bt.period': '区间',
     }
 
     const EN = {
@@ -1414,7 +1503,7 @@ window.__ModuleLoader__.load({
       'task.systemHint': 'Leave blank to use the template system prompt.',
       'task.prompt': 'User prompt',
       'task.promptHint': 'Supports {{stocks}} {{indices}} {{breadth}} {{regime}} {{news}} {{memory}} and more.',
-      'task.promptVars': 'Placeholders: {{date}} {{weekday}} {{time}} {{regime}} {{indices}} {{breadth}} {{stocks}} {{news}} {{memory}}',
+      'task.promptVars': 'Placeholders: {{date}} {{weekday}} {{time}} {{regime}} {{indices}} {{breadth}} {{stocks}} {{news}} {{fundflow}} {{chip}} {{signals}} {{memory}}',
       'task.tplSave': 'Save as template',
       'task.tplName': 'Template name',
       'task.tplNameRequired': 'Template name is required',
@@ -2265,6 +2354,21 @@ window.__ModuleLoader__.load({
       'detail.peers': 'Peers',
       'detail.news': 'News',
       'detail.noNews': 'No news',
+      'detail.extras': 'Funds · Chips · Signals',
+      'extras.fundFlow': 'Fund flow',
+      'extras.chip': 'Chip distribution',
+      'extras.signals': 'Technical signals',
+      'extras.noFundFlow': 'No fund-flow data',
+      'extras.noChip': 'No chip data (requires stock-sdk connector)',
+      'extras.noSignals': 'No signals (requires stock-sdk connector)',
+      'extras.refresh': 'Refresh funds/chips/signals',
+      'extras.profitRatio': 'Profitable holders',
+      'extras.avgCost': 'Avg cost',
+      'extras.costRange': '90% cost range',
+      'extras.range70': '70% cost range',
+      'extras.concentration': 'Concentration',
+      'extras.mainNet': 'Main net inflow',
+      'extras.loading': 'Loading…',
       'detail.noPeers': 'No peer data',
       'detail.noBoards': 'No concept data',
       'detail.support': '20d support',
@@ -2406,6 +2510,7 @@ window.__ModuleLoader__.load({
       'layout.concepts': 'Concepts',
       'layout.peers': 'Peers',
       'layout.news': 'News',
+      'layout.extras': 'Funds & signals',
       'layout.reset': 'Reset',
       'layout.up': 'Move up',
       'layout.down': 'Move down',
@@ -2424,6 +2529,23 @@ window.__ModuleLoader__.load({
       'settings.visionOk': 'Vision bridge available',
       'settings.visionMissing': 'Vision bridge unavailable (modlens engine not configured)',
       'settings.visionHint': 'Image import needs modlens; configure a Gemini or OpenAI-compatible vision model in the DSH plugin settings.',
+      'settings.mcp': 'MCP data sources',
+      'settings.mcpHint': 'Enabled stock-sdk MCP connectors add industry breadth, northbound flows, per-stock fund flow, chip distribution, limit-up pool, dragon-tiger list and technical signals; unregistered tools are skipped and the built-in fallback stays in place.',
+      'settings.mcpRefresh': 'Refresh MCP status',
+      'settings.mcpUnavailable': 'Host tools service unavailable — MCP data sources cannot be used',
+      'settings.mcpReady': 'Registered',
+      'settings.mcpMissing': 'Missing',
+      'settings.mcpCalls': 'Calls',
+      'settings.mcpOk': 'OK',
+      'settings.mcpFailed': 'Failed',
+      'settings.mcpLastError': 'Last error',
+      'settings.mcpTool.get_industry_list': 'Industry boards',
+      'settings.mcpTool.get_northbound_flow_summary': 'Northbound flows',
+      'settings.mcpTool.get_individual_fund_flow': 'Stock fund flow',
+      'settings.mcpTool.get_chip_distribution': 'Chip distribution',
+      'settings.mcpTool.get_zt_pool': 'Limit-up pool',
+      'settings.mcpTool.get_dragon_tiger_detail': 'Dragon-tiger list',
+      'settings.mcpTool.get_kline_signals': 'Technical signals',
       'backup.title': 'Backup & restore',
       'backup.hint': 'One snapshot per day plus one before each batch write, keeping the newest 14. Restoring overwrites the current watchlist, tasks and settings.',
       'backup.create': 'Back up now',
@@ -2456,6 +2578,62 @@ window.__ModuleLoader__.load({
       'detail.fallbackSource': 'Primary feed unavailable — currently showing Tencent fallback quotes',
       'footer.stocks': 'quotes',
       'nav.hint': 'Watchlist and suggestions',
+      'tab.backtest': 'Backtest',
+      'bt.title': 'Portfolio backtest',
+      'bt.sub': 'Replays strategies on the local daily bar store: signals at close, fills at next open, A-share/ETF T+1, one-price limit days skipped.',
+      'bt.sync': 'Sync bar store',
+      'bt.syncing': 'Syncing…',
+      'bt.run': 'Run backtest',
+      'bt.running': 'Running…',
+      'bt.strategy': 'Strategy',
+      'bt.days': 'Trading days',
+      'bt.ruleSet': 'Rule set',
+      'bt.cost': 'Capital and fees',
+      'bt.initialCapital': 'Initial capital',
+      'bt.maxPositions': 'Max positions',
+      'bt.commissionPct': 'Commission %',
+      'bt.minCommission': 'Min commission',
+      'bt.stampDutyPct': 'Stamp duty % (sell)',
+      'bt.slippagePct': 'Slippage %',
+      'bt.oosSplit': 'In-sample ratio',
+      'bt.empty': 'Pick a strategy and parameters, then run the backtest.',
+      'bt.history': 'Backtest history',
+      'bt.historyEmpty': 'No backtest runs yet.',
+      'bt.syncDone': 'Bar sync finished',
+      'bt.barsStatus': 'Local bars',
+      'bt.equity': 'Equity curve',
+      'bt.strategyLine': 'Strategy',
+      'bt.benchmarkLine': 'Benchmark',
+      'bt.trades': 'Trades',
+      'bt.tradesEmpty': 'No trades in this range.',
+      'bt.warnings': 'Notes',
+      'bt.oos': 'In-sample / out-of-sample',
+      'bt.oosIn': 'In-sample',
+      'bt.oosOut': 'Out-of-sample',
+      'bt.splitAt': 'Split date',
+      'bt.model': 'Execution model',
+      'bt.totalReturn': 'Total return',
+      'bt.annualizedReturn': 'Annualized',
+      'bt.benchmarkReturn': 'Benchmark return',
+      'bt.excessReturn': 'Excess return',
+      'bt.maxDrawdown': 'Max drawdown',
+      'bt.sharpe': 'Sharpe',
+      'bt.winRate': 'Win rate',
+      'bt.profitLossRatio': 'Profit/loss ratio',
+      'bt.tradesCount': 'Trades',
+      'bt.avgPositions': 'Avg positions',
+      'bt.exposure': 'Exposure',
+      'bt.col.date': 'Date',
+      'bt.col.code': 'Code',
+      'bt.col.side': 'Side',
+      'bt.col.price': 'Price',
+      'bt.col.shares': 'Shares',
+      'bt.col.amount': 'Amount',
+      'bt.col.fee': 'Fee',
+      'bt.col.pnl': 'P&L',
+      'bt.side.buy': 'Buy',
+      'bt.side.sell': 'Sell',
+      'bt.period': 'Range',
     }
 
     const CSS = `
@@ -2613,6 +2791,18 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-source-row{display:flex;align-items:center;gap:8px;font-size:12px}
 .sw-source-row .sw-check{flex:1;min-width:0}
 .sw-source-row .sw-hint{flex:none;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-card-mcp .sw-card-title{display:flex;align-items:center;gap:6px}
+.sw-mcp-refresh{margin-left:auto;width:26px;height:26px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);padding:0;cursor:pointer;font-size:12px}
+.sw-mcp-refresh:hover{color:var(--dsw-alias-label-primary)}
+.sw-mcp-refresh:disabled{opacity:.5;cursor:default}
+.sw-mcp-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.sw-mcp-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--dsw-alias-border-l1)}
+.sw-mcp-row:last-child{border-bottom:none}
+.sw-mcp-name{flex:1;min-width:0;color:var(--dsw-alias-label-primary)}
+.sw-mcp-state{flex:none;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-mcp-row[data-ok='true'] .sw-mcp-state{color:var(--dsw-alias-state-success-primary)}
+.sw-mcp-row[data-ok='false'] .sw-mcp-state{color:var(--dsw-alias-state-warn-primary)}
+.sw-mcp-foot{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.5;word-break:break-word}
 .sw-health{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:210px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .sw-health-dot{flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb, currentColor 18%, transparent)}
 .sw-health-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3330,6 +3520,19 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-news-title{font-size:13px;color:var(--dsw-alias-label-primary);text-decoration:none;line-height:1.45;display:block}
 .sw-news-title:hover{text-decoration:underline}
 .sw-news-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-extras-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sw-extras-col{min-width:0;display:flex;flex-direction:column;gap:6px}
+.sw-extras-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}
+.sw-extras-src{margin-left:auto;font-size:10px;font-weight:500;color:var(--dsw-alias-label-secondary);border:1px solid var(--dsw-alias-border-l2);border-radius:6px;padding:0 5px;white-space:nowrap}
+.sw-extras-list{display:flex;flex-direction:column;gap:4px}
+.sw-extras-row{display:grid;grid-template-columns:64px minmax(0,1fr) 56px;gap:6px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.sw-extras-date{color:var(--dsw-alias-label-secondary);font-size:11px;white-space:nowrap}
+.sw-extras-pct{text-align:right;color:var(--dsw-alias-label-secondary);font-size:11px;white-space:nowrap}
+.sw-extras-kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px}
+.sw-extras-kv span{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.sw-extras-kv em{font-style:normal;font-size:11px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.sw-extras-kv strong{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:820px){.sw-extras-grid{grid-template-columns:1fr}}
 .sw-footer{font-size:11px;color:var(--dsw-alias-label-secondary);padding-top:4px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .sw-notice{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .sw-error{display:flex;align-items:center;gap:10px;border:1px solid color-mix(in srgb,var(--sw-up) 35%,transparent);background:color-mix(in srgb,var(--sw-up) 8%,transparent);color:var(--dsw-alias-label-primary);border-radius:10px;padding:10px 12px;font-size:12px}
@@ -3353,6 +3556,32 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-cond-value{width:96px}
 .sw-cond-test{margin:8px 0;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-bg-layer-1);display:flex;flex-direction:column;gap:3px}
 @media (max-width:900px){.sw-body{grid-template-columns:1fr}.sw-col-left{border-right:none;border-bottom:1px solid var(--dsw-alias-border-l1);max-height:42vh}.sw-cards{grid-template-columns:1fr}.sw-hero{flex-direction:column;gap:12px}.sw-hero-side{align-items:flex-start;min-width:0}}
+.sw-bt{display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+.sw-bt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sw-bt-title{font-size:14px;font-weight:650}
+.sw-bt-sub{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.5}
+.sw-bt-grid{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);gap:12px;align-items:start}
+.sw-bt-form{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sw-bt-card{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sw-bt-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.sw-bt-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw-bt-field .sw-input{width:100%}
+.sw-bt-metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.sw-bt-metric{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1)}
+.sw-bt-metric-label{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-bt-metric-value{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.sw-bt-chart{width:100%;height:190px;display:block}
+.sw-bt-equity{fill:none;stroke:var(--dsw-alias-brand-primary);stroke-width:2}
+.sw-bt-bench{fill:none;stroke:var(--dsw-alias-label-tertiary);stroke-width:1.5;stroke-dasharray:4 4}
+.sw-bt-legend{display:flex;gap:14px;font-size:11px;color:var(--dsw-alias-label-secondary)}
+.sw-bt-table{width:100%;border-collapse:collapse;font-size:12px}
+.sw-bt-table th,.sw-bt-table td{border-bottom:1px solid var(--dsw-alias-border-l1);padding:5px 6px;text-align:right;white-space:nowrap}
+.sw-bt-table th:first-child,.sw-bt-table td:first-child{text-align:left}
+.sw-bt-table-wrap{max-height:280px;overflow:auto}
+.sw-bt-warn{font-size:12px;color:var(--dsw-alias-label-secondary)}
+.sw-bt-history-row{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:inherit;font-size:12px;text-align:left;cursor:pointer}
+.sw-bt-history-row:hover{border-color:var(--dsw-alias-brand-primary)}
+@media (max-width:900px){.sw-bt-grid{grid-template-columns:1fr}}
 .sw-trader{display:flex;gap:14px;height:100%;min-height:0;padding:14px 16px}
 .sw-trader .sw-hint{max-width:none;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
 .sw-trader .sw-btn-danger{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 40%,transparent)}
@@ -4108,6 +4337,127 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
+        function ExtrasCard(props) {
+          const stock = props.stock || {}
+          const code = stock.code
+          const [data, setData] = useState(null)
+          const [busy, setBusy] = useState(false)
+          const [error, setError] = useState('')
+
+          const load = async () => {
+            if (!code) return
+            setBusy(true)
+            try {
+              const result = await api(`/extras?code=${encodeURIComponent(code)}`)
+              setData(result)
+              setError('')
+            } catch (err) {
+              setError(err && err.message ? err.message : String(err))
+            } finally {
+              setBusy(false)
+            }
+          }
+
+          useEffect(() => {
+            setData(null)
+            setError('')
+            load()
+          }, [code])
+
+          const chip = data && data.chip
+          const flow = data && Array.isArray(data.fundFlow) ? data.fundFlow : []
+          const signals = data && Array.isArray(data.signals) ? data.signals : []
+          const flowRows = flow.slice().reverse().slice(0, 3)
+          const chipText = (value, digits, suffix) => {
+            if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—'
+            return `${Number(value).toFixed(digits)}${suffix || ''}`
+          }
+          const sourceTag = (source) => (source ? h('span', { className: 'sw-extras-src' }, source) : null)
+
+          return h(
+            'div',
+            { className: 'sw-card sw-card-wide sw-extras' },
+            h(
+              'div',
+              { className: 'sw-card-title sw-card-title-row' },
+              h('span', {}, t('detail.extras')),
+              data && data.updatedAt
+                ? h('span', { className: 'sw-news-time' }, `${t('news.updated')} ${new Date(data.updatedAt).toLocaleTimeString()}`)
+                : null,
+              h(
+                'span',
+                { className: 'sw-card-tools' },
+                h(
+                  'button',
+                  { className: 'sw-btn sw-icon-btn', type: 'button', title: t('extras.refresh'), 'aria-label': t('extras.refresh'), disabled: busy, onClick: load },
+                  busy ? '…' : '↻',
+                ),
+              ),
+            ),
+            error ? h('div', { className: 'sw-hint' }, error) : null,
+            !data && busy ? h('div', { className: 'sw-hint' }, t('extras.loading')) : null,
+            h(
+              'div',
+              { className: 'sw-extras-grid' },
+              h(
+                'div',
+                { className: 'sw-extras-col' },
+                h('div', { className: 'sw-extras-head' }, h('span', {}, t('extras.fundFlow')), sourceTag(data && data.fundFlowSource)),
+                flowRows.length === 0
+                  ? h('div', { className: 'sw-hint' }, t('extras.noFundFlow'))
+                  : h(
+                      'div',
+                      { className: 'sw-extras-list' },
+                      ...flowRows.map((row, index) =>
+                        h(
+                          'div',
+                          { className: 'sw-extras-row', key: row.date || index },
+                          h('span', { className: 'sw-extras-date' }, row.date || '—'),
+                          h('span', { className: row.main > 0 ? 'sw-up' : row.main < 0 ? 'sw-down' : 'sw-flat' }, money(row.main)),
+                          h('span', { className: 'sw-extras-pct' }, chipText(row.mainPct, 2, '%')),
+                        ),
+                      ),
+                    ),
+              ),
+              h(
+                'div',
+                { className: 'sw-extras-col' },
+                h('div', { className: 'sw-extras-head' }, h('span', {}, t('extras.chip')), sourceTag(data && data.chipSource)),
+                chip
+                  ? h(
+                      'div',
+                      { className: 'sw-extras-kv' },
+                      h('span', {}, h('em', {}, t('extras.profitRatio')), h('strong', { className: chip.profitRatio >= 0.8 ? 'sw-up' : chip.profitRatio <= 0.2 ? 'sw-down' : '' }, chip.profitRatio === null || chip.profitRatio === undefined ? '—' : `${(Number(chip.profitRatio) * 100).toFixed(1)}%`)),
+                      h('span', {}, h('em', {}, t('extras.avgCost')), h('strong', {}, chipText(chip.avgCost, 2))),
+                      h('span', {}, h('em', {}, t('extras.costRange')), h('strong', {}, `${chipText(chip.cost90Low, 2)} – ${chipText(chip.cost90High, 2)}`)),
+                      h('span', {}, h('em', {}, t('extras.range70')), h('strong', {}, `${chipText(chip.cost70Low, 2)} – ${chipText(chip.cost70High, 2)}`)),
+                    )
+                  : h('div', { className: 'sw-hint' }, t('extras.noChip')),
+              ),
+              h(
+                'div',
+                { className: 'sw-extras-col' },
+                h('div', { className: 'sw-extras-head' }, h('span', {}, t('extras.signals')), sourceTag(data && data.signalsSource)),
+                signals.length === 0
+                  ? h('div', { className: 'sw-hint' }, t('extras.noSignals'))
+                  : h(
+                      'div',
+                      { className: 'sw-extras-list' },
+                      ...signals.slice(0, 4).map((item, index) =>
+                        h(
+                          'div',
+                          { className: 'sw-extras-row', key: `${item.type}-${item.date}-${index}` },
+                          h('span', { className: 'sw-extras-date' }, item.date || '—'),
+                          h('span', { className: /golden|oversold|breakout_up|reversal_up/.test(String(item.type)) ? 'sw-up' : /death|overbought|breakout_down|reversal_down/.test(String(item.type)) ? 'sw-down' : 'sw-flat' }, item.label || item.type),
+                          h('span', { className: 'sw-extras-pct' }, chipText(item.close, 2)),
+                        ),
+                      ),
+                    ),
+              ),
+            ),
+          )
+        }
+
         function ScoreRing(props) {
           const score = Math.max(-100, Math.min(100, Number(props.score) || 0))
           const ratio = Math.abs(score) / 100
@@ -4536,7 +4886,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           )
         }
 
-        const DETAIL_BLOCKS = ['advice', 'forecast', 'holding', 'reasons', 'technical', 'concepts', 'peers', 'news']
+        const DETAIL_BLOCKS = ['advice', 'forecast', 'holding', 'reasons', 'technical', 'concepts', 'peers', 'news', 'extras']
         const DETAIL_BLOCK_KEYS = {
           advice: 'layout.advice',
           forecast: 'layout.forecast',
@@ -4546,8 +4896,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           concepts: 'layout.concepts',
           peers: 'layout.peers',
           news: 'layout.news',
+          extras: 'layout.extras',
         }
-        const DETAIL_CARD_BLOCKS = ['technical', 'concepts', 'peers', 'news']
+        const DETAIL_CARD_BLOCKS = ['technical', 'concepts', 'peers', 'news', 'extras']
 
         function normalizeDetailOrder(raw) {
           const list = Array.isArray(raw) ? raw.filter((id) => DETAIL_BLOCKS.includes(id)) : []
@@ -4586,6 +4937,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           concepts: 'HBM · 存储芯片 · 先进封装',
           peers: '中芯国际 +2.1% · 华虹公司 +1.4%',
           news: '政策加码算力基建，板块午后持续走强',
+          extras: '主力净流入 +1.2 亿 · 获利盘 62% · MA 金叉',
         }
 
         function DetailLayoutButton(props) {
@@ -4795,6 +5147,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               if (id === 'technical') cardBuffer.push(h(TechnicalCard, { stock, key: 'technical' }))
               else if (id === 'concepts') cardBuffer.push(h(ConceptsCard, { stock, key: 'concepts' }))
               else if (id === 'peers') cardBuffer.push(h(PeersCard, { stock, key: 'peers' }))
+              else if (id === 'extras') cardBuffer.push(h(ExtrasCard, { stock, key: 'extras' }))
               else cardBuffer.push(h(NewsCard, { stock, key: 'news', newsBusy: props.newsBusy, onRefreshNews: props.onRefreshNews }))
               continue
             }
@@ -6071,6 +6424,25 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [modelBusy, setModelBusy] = useState(false)
           const [modelMsg, setModelMsg] = useState('')
           const [modelFailed, setModelFailed] = useState(false)
+          const [mcp, setMcp] = useState(null)
+          const [mcpBusy, setMcpBusy] = useState(false)
+          const [mcpError, setMcpError] = useState('')
+
+          const loadMcp = async () => {
+            setMcpBusy(true)
+            setMcpError('')
+            try {
+              setMcp(await api('/mcp'))
+            } catch (error) {
+              setMcpError(error && error.message ? error.message : String(error))
+            } finally {
+              setMcpBusy(false)
+            }
+          }
+
+          useEffect(() => {
+            loadMcp()
+          }, [])
 
           useEffect(() => {
             let alive = true
@@ -6653,6 +7025,59 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                   },
                   props.vision && props.vision.available ? t('settings.visionOk') : t('settings.visionMissing'),
                 ),
+              ),
+              h(
+                'div',
+                { className: 'sw-card sw-card-mcp' },
+                h(
+                  'div',
+                  { className: 'sw-card-title' },
+                  t('settings.mcp'),
+                  hintDot(t('settings.mcpHint')),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'sw-icon-btn sw-mcp-refresh',
+                      title: t('settings.mcpRefresh'),
+                      disabled: mcpBusy,
+                      onClick: () => loadMcp(),
+                    },
+                    mcpBusy ? '…' : '↻',
+                  ),
+                ),
+                mcpError
+                  ? h('div', { className: 'sw-hint', style: { color: 'var(--dsw-alias-state-warn-primary)' } }, mcpError)
+                  : null,
+                mcp && mcp.hostTools === false
+                  ? h('div', { className: 'sw-hint' }, t('settings.mcpUnavailable'))
+                  : null,
+                mcp && Array.isArray(mcp.tools)
+                  ? h(
+                      'div',
+                      { className: 'sw-mcp-list' },
+                      ...mcp.tools.map((tool) =>
+                        h(
+                          'div',
+                          { key: tool.name, className: 'sw-mcp-row', 'data-ok': tool.registered ? 'true' : 'false' },
+                          h('span', { className: 'sw-mcp-name' }, t(`settings.mcpTool.${tool.name}`)),
+                          h(
+                            'span',
+                            { className: 'sw-mcp-state' },
+                            tool.registered ? t('settings.mcpReady') : t('settings.mcpMissing'),
+                          ),
+                        ),
+                      ),
+                    )
+                  : null,
+                mcp && mcp.stats
+                  ? h(
+                      'div',
+                      { className: 'sw-mcp-foot' },
+                      `${t('settings.mcpCalls')} ${mcp.stats.calls} · ${t('settings.mcpOk')} ${mcp.stats.ok} · ${t('settings.mcpFailed')} ${mcp.stats.failed}`,
+                      mcp.stats.lastError ? ` · ${t('settings.mcpLastError')}：${mcp.stats.lastError}` : '',
+                    )
+                  : null,
               ),
               ),
               h(
@@ -8750,6 +9175,519 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             ),
           )
         }
+
+    function BacktestPanel(props) {
+      const t = props.t
+      const ruleSets = props.ruleSets || []
+      const [strategies, setStrategies] = useState([])
+      const [defaults, setDefaults] = useState(null)
+      const [strategyId, setStrategyId] = useState('')
+      const [params, setParams] = useState({})
+      const [settings, setSettings] = useState(null)
+      const [days, setDays] = useState(250)
+      const [ruleSetId, setRuleSetId] = useState('')
+      const [runs, setRuns] = useState([])
+      const [bars, setBars] = useState(null)
+      const [result, setResult] = useState(null)
+      const [busy, setBusy] = useState('')
+      const [error, setError] = useState('')
+      const [notice, setNotice] = useState('')
+
+      const strategy = strategies.find((item) => item.id === strategyId) || strategies[0] || null
+
+      useEffect(() => {
+        let alive = true
+        ;(async () => {
+          try {
+            const [config, history, barStatus] = await Promise.all([
+              api('/backtest/strategies'),
+              api('/backtest/runs'),
+              api('/bars/status'),
+            ])
+            if (!alive) return
+            const list = config.strategies || []
+            setStrategies(list)
+            setDefaults(config.defaults || null)
+            setSettings(config.defaults || null)
+            setRuns(history.runs || [])
+            setBars(barStatus || null)
+            if (list.length) {
+              setStrategyId(list[0].id)
+              const init = {}
+              for (const def of list[0].params || []) init[def.key] = def.default
+              setParams(init)
+            }
+            if (ruleSets.length) setRuleSetId(ruleSets[0].id)
+          } catch (err) {
+            if (alive) setError(err.message || String(err))
+          }
+        })()
+        return () => {
+          alive = false
+        }
+      }, [])
+
+      function pickStrategy(id) {
+        setStrategyId(id)
+        const next = strategies.find((item) => item.id === id)
+        const init = {}
+        for (const def of (next && next.params) || []) init[def.key] = def.default
+        setParams(init)
+      }
+
+      function patchParam(key, value) {
+        setParams((prev) => ({ ...prev, [key]: value }))
+      }
+
+      function patchSetting(key, value) {
+        setSettings((prev) => ({ ...(prev || {}), [key]: value }))
+      }
+
+      async function syncBars() {
+        setBusy('bars')
+        setError('')
+        setNotice('')
+        try {
+          const data = await api('/bars/sync', { force: true, limit: 520 })
+          setBars(data.status || null)
+          const results = data.results || []
+          const ok = results.filter((item) => (item.bars || 0) > 0).length
+          const totalBars = results.reduce((sum, item) => sum + (item.bars || 0), 0)
+          setNotice(t('bt.syncDone') + '（' + ok + ' 只 · ' + totalBars + ' 根）')
+        } catch (err) {
+          setError(err.message || String(err))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      async function runBacktest() {
+        if (!strategy) return
+        setBusy('run')
+        setError('')
+        setNotice('')
+        try {
+          const data = await api('/backtest/run', {
+            strategyId: strategy.id,
+            params,
+            settings,
+            days: Number(days) || 250,
+            ruleSetId,
+          })
+          setResult(data)
+          const history = await api('/backtest/runs')
+          setRuns(history.runs || [])
+        } catch (err) {
+          setError(err.message || String(err))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      async function openRun(id) {
+        setBusy('load')
+        setError('')
+        try {
+          const data = await api('/backtest/report?id=' + encodeURIComponent(id))
+          setResult({ meta: data.meta, report: data.report })
+        } catch (err) {
+          setError(err.message || String(err))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      function fmtNum(value, digits) {
+        const n = Number(value)
+        if (!Number.isFinite(n)) return '—'
+        return String(Number(n.toFixed(digits === undefined ? 2 : digits)))
+      }
+
+      function fmtPct(value) {
+        const n = Number(value)
+        if (!Number.isFinite(n)) return '—'
+        return (n > 0 ? '+' : '') + n.toFixed(2) + '%'
+      }
+
+      function fmtAmount(value) {
+        const n = Number(value)
+        if (!Number.isFinite(n)) return '—'
+        if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(2) + ' 亿'
+        if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(2) + ' 万'
+        return n.toFixed(2)
+      }
+
+      function metricCard(label, value, tone) {
+        const cls = 'sw-bt-metric-value' + (tone === 'up' ? ' sw-up' : tone === 'down' ? ' sw-down' : '')
+        return h(
+          'div',
+          { className: 'sw-bt-metric', key: label },
+          h('span', { className: 'sw-bt-metric-label' }, label),
+          h('span', { className: cls }, value),
+        )
+      }
+
+      function metricCards(metrics) {
+        if (!metrics) return null
+        const band = (value) => {
+          const n = Number(value)
+          if (!Number.isFinite(n)) return ''
+          return n > 0 ? 'up' : n < 0 ? 'down' : ''
+        }
+        return h(
+          'div',
+          { className: 'sw-bt-metrics' },
+          metricCard(t('bt.totalReturn'), fmtPct(metrics.totalReturn), band(metrics.totalReturn)),
+          metricCard(t('bt.annualizedReturn'), fmtPct(metrics.annualizedReturn), band(metrics.annualizedReturn)),
+          metricCard(t('bt.benchmarkReturn'), fmtPct(metrics.benchmarkReturn), band(metrics.benchmarkReturn)),
+          metricCard(t('bt.excessReturn'), fmtPct(metrics.excessReturn), band(metrics.excessReturn)),
+          metricCard(t('bt.maxDrawdown'), fmtPct(metrics.maxDrawdown), 'down'),
+          metricCard(t('bt.sharpe'), fmtNum(metrics.sharpe)),
+          metricCard(t('bt.winRate'), fmtPct(metrics.winRate), band(metrics.winRate)),
+          metricCard(t('bt.profitLossRatio'), fmtNum(metrics.profitLossRatio)),
+          metricCard(t('bt.tradesCount'), String(metrics.trades == null ? 0 : metrics.trades)),
+          metricCard(t('bt.avgPositions'), fmtNum(metrics.avgPositions)),
+          metricCard(t('bt.exposure'), fmtPct(metrics.exposure)),
+        )
+      }
+
+      function equityChart(report) {
+        const points = (report && report.equity) || []
+        if (points.length < 2) return null
+        const width = 720
+        const height = 180
+        const pad = 8
+        const base = Number(points[0].value) || 1
+        const baseBench = Number(points[0].benchmark) || base
+        const series = points.map((point) => [
+          (Number(point.value) / base) * 100,
+          Number(point.benchmark) > 0 ? (Number(point.benchmark) / baseBench) * 100 : 100,
+        ])
+        const all = series.flat()
+        const min = Math.min(...all)
+        const max = Math.max(...all)
+        const span = max - min || 1
+        const xAt = (i) => pad + (i / (points.length - 1)) * (width - pad * 2)
+        const yAt = (v) => pad + (1 - (v - min) / span) * (height - pad * 2)
+        const line = (idx) =>
+          series.map((pair, i) => (i === 0 ? 'M' : 'L') + xAt(i).toFixed(1) + ',' + yAt(pair[idx]).toFixed(1)).join(' ')
+        const last = series[series.length - 1]
+        return h(
+          'div',
+          { className: 'sw-bt-card' },
+          h('div', { className: 'sw-bt-title' }, t('bt.equity')),
+          h(
+            'div',
+            { className: 'sw-bt-legend' },
+            h('span', null, t('bt.strategyLine') + ' ' + fmtPct(last[0] - 100)),
+            h('span', null, t('bt.benchmarkLine') + ' ' + fmtPct(last[1] - 100)),
+          ),
+          h(
+            'svg',
+            { className: 'sw-bt-chart', viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'none', role: 'img' },
+            h('path', { className: 'sw-bt-bench', d: line(1) }),
+            h('path', { className: 'sw-bt-equity', d: line(0) }),
+          ),
+        )
+      }
+
+      function tradesTable(report) {
+        const list =
+          Array.isArray(report.trades) && report.trades.length
+            ? report.trades.slice(-300).slice().reverse()
+            : []
+        return h(
+          'div',
+          { className: 'sw-bt-card' },
+          h('div', { className: 'sw-bt-title' }, t('bt.trades')),
+          list.length
+            ? h(
+                'div',
+                { className: 'sw-bt-table-wrap' },
+                h(
+                  'table',
+                  { className: 'sw-bt-table' },
+                  h(
+                    'thead',
+                    null,
+                    h(
+                      'tr',
+                      null,
+                      ['date', 'code', 'side', 'price', 'shares', 'amount', 'fee', 'pnl'].map((key) =>
+                        h('th', { key }, t('bt.col.' + key)),
+                      ),
+                    ),
+                  ),
+                  h(
+                    'tbody',
+                    null,
+                    list.map((trade, index) =>
+                      h(
+                        'tr',
+                        { key: trade.date + trade.code + trade.side + index },
+                        h('td', null, trade.date),
+                        h('td', null, trade.code + (trade.name ? ' ' + trade.name : '')),
+                        h('td', null, trade.side === 'buy' ? t('bt.side.buy') : t('bt.side.sell')),
+                        h('td', null, fmtNum(trade.price, 3)),
+                        h('td', null, String(trade.shares)),
+                        h('td', null, fmtAmount(trade.amount)),
+                        h('td', null, fmtNum(trade.fee, 2)),
+                        h('td', { className: toneOf(trade.pnl) }, trade.pnl == null ? '—' : fmtNum(trade.pnl, 2)),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : h('div', { className: 'sw-empty' }, t('bt.tradesEmpty')),
+        )
+      }
+
+      function numberInput(value, onChange, attrs) {
+        return h('input', {
+          className: 'sw-input',
+          value: value === undefined || value === null ? '' : String(value),
+          onChange: (event) => onChange(event.target.value === '' ? '' : Number(event.target.value)),
+          ...attrs,
+        })
+      }
+
+      const report = result && result.report ? result.report : null
+      return h(
+        'div',
+        { className: 'sw-import sw-bt' },
+        h(
+          'div',
+          { className: 'sw-bt-head' },
+          h(
+            'div',
+            null,
+            h('div', { className: 'sw-bt-title' }, t('bt.title')),
+            h('div', { className: 'sw-bt-sub' }, t('bt.sub')),
+          ),
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+            h(
+              'span',
+              { className: 'sw-bt-sub' },
+              t('bt.barsStatus') + ' ' + (bars && Number.isFinite(Number(bars.count)) ? bars.count : '—'),
+            ),
+            h(
+              'button',
+              { className: 'sw-btn sw-btn-sm', type: 'button', disabled: busy === 'bars', onClick: syncBars },
+              busy === 'bars' ? t('bt.syncing') : t('bt.sync'),
+            ),
+          ),
+        ),
+        notice ? h('div', { className: 'sw-notice' }, notice) : null,
+        error ? h('div', { className: 'sw-error' }, error) : null,
+        h(
+          'div',
+          { className: 'sw-bt-grid' },
+          h(
+            'div',
+            { className: 'sw-bt-form' },
+            h(
+              'div',
+              { className: 'sw-bt-card' },
+              h('div', { className: 'sw-bt-title' }, t('bt.strategy')),
+              h(
+                'label',
+                { className: 'sw-bt-field' },
+                t('bt.strategy'),
+                h(
+                  'select',
+                  {
+                    className: 'sw-input',
+                    value: strategyId,
+                    onChange: (event) => pickStrategy(event.target.value),
+                  },
+                  strategies.map((item) => h('option', { key: item.id, value: item.id }, item.name)),
+                ),
+              ),
+              strategy && strategy.description ? h('div', { className: 'sw-bt-sub' }, strategy.description) : null,
+              h(
+                'div',
+                { className: 'sw-bt-fields' },
+                h(
+                  'label',
+                  { className: 'sw-bt-field' },
+                  t('bt.days'),
+                  h(
+                    'select',
+                    { className: 'sw-input', value: days, onChange: (event) => setDays(Number(event.target.value)) },
+                    [60, 120, 250, 400].map((value) => h('option', { key: value, value }, String(value))),
+                  ),
+                ),
+                strategy && strategy.id === 'rule-set'
+                  ? h(
+                      'label',
+                      { className: 'sw-bt-field' },
+                      t('bt.ruleSet'),
+                      h(
+                        'select',
+                        { className: 'sw-input', value: ruleSetId, onChange: (event) => setRuleSetId(event.target.value) },
+                        ruleSets.length
+                          ? ruleSets.map((item) => h('option', { key: item.id, value: item.id }, item.name))
+                          : h('option', { value: '' }, '—'),
+                      ),
+                    )
+                  : null,
+              ),
+              strategy && (strategy.params || []).length
+                ? h(
+                    'div',
+                    { className: 'sw-bt-fields' },
+                    strategy.params.map((def) =>
+                      h(
+                        'label',
+                        { className: 'sw-bt-field', key: def.key },
+                        def.label,
+                        numberInput(params[def.key], (value) => patchParam(def.key, value), {
+                          type: 'number',
+                          min: def.min,
+                          max: def.max,
+                          step: def.integer ? 1 : 0.5,
+                        }),
+                      ),
+                    ),
+                  )
+                : null,
+            ),
+            settings
+              ? h(
+                  'div',
+                  { className: 'sw-bt-card' },
+                  h('div', { className: 'sw-bt-title' }, t('bt.cost')),
+                  h(
+                    'div',
+                    { className: 'sw-bt-fields' },
+                    [
+                      ['initialCapital', 'bt.initialCapital', 1000],
+                      ['maxPositions', 'bt.maxPositions', 1],
+                      ['commissionPct', 'bt.commissionPct', 0.005],
+                      ['minCommission', 'bt.minCommission', 1],
+                      ['stampDutyPct', 'bt.stampDutyPct', 0.01],
+                      ['slippagePct', 'bt.slippagePct', 0.01],
+                      ['oosSplit', 'bt.oosSplit', 0.05],
+                    ].map((item) =>
+                      h(
+                        'label',
+                        { className: 'sw-bt-field', key: item[0] },
+                        t(item[1]),
+                        numberInput(
+                          settings[item[0]],
+                          (value) => patchSetting(item[0], value),
+                          { type: 'number', min: 0, step: item[2] },
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
+            h(
+              'button',
+              {
+                className: 'sw-btn sw-btn-primary',
+                type: 'button',
+                disabled: Boolean(busy) || !strategy,
+                onClick: runBacktest,
+              },
+              busy === 'run' ? t('bt.running') : t('bt.run'),
+            ),
+            h(
+              'div',
+              { className: 'sw-bt-card' },
+              h('div', { className: 'sw-bt-title' }, t('bt.history')),
+              runs.length
+                ? runs.map((item) =>
+                    h(
+                      'button',
+                      {
+                        key: item.id,
+                        type: 'button',
+                        className: 'sw-bt-history-row',
+                        onClick: () => openRun(item.id),
+                      },
+                      h(
+                        'span',
+                        null,
+                        (item.strategyName || item.strategyId) + ' · ' +
+                          (item.metrics && item.metrics.totalReturn != null
+                            ? fmtPct(item.metrics.totalReturn)
+                            : '—'),
+                      ),
+                      h('span', { className: 'sw-bt-sub' }, new Date(item.at).toLocaleString()),
+                    ),
+                  )
+                : h('div', { className: 'sw-empty' }, t('bt.historyEmpty')),
+            ),
+          ),
+          h(
+            'div',
+            { style: { display: 'flex', flexDirection: 'column', gap: '12px', minWidth: 0 } },
+            report
+              ? [
+                  h(
+                    'div',
+                    { className: 'sw-bt-card', key: 'summary' },
+                    h('div', { className: 'sw-bt-title' }, (report.strategy && report.strategy.name) || ''),
+                    h(
+                      'div',
+                      { className: 'sw-bt-sub' },
+                      t('bt.period') + ' ' + report.from + ' ~ ' + report.to + ' · ' + report.days + ' ' + t('bt.days') +
+                        (report.benchmark && report.benchmark.name ? ' · ' + report.benchmark.name : ''),
+                    ),
+                    metricCards(report.metrics),
+                  ),
+                  report.oos
+                    ? h(
+                        'div',
+                        { className: 'sw-bt-card', key: 'oos' },
+                        h('div', { className: 'sw-bt-title' }, t('bt.oos') + ' · ' + t('bt.splitAt') + ' ' + report.oos.splitDate),
+                        h('div', { className: 'sw-bt-sub' }, t('bt.oosIn')),
+                        metricCards(report.oos.inSample),
+                        h('div', { className: 'sw-bt-sub' }, t('bt.oosOut')),
+                        metricCards(report.oos.outOfSample),
+                      )
+                    : null,
+                  equityChart(report),
+                  tradesTable(report),
+                  (report.warnings || []).length
+                    ? h(
+                        'div',
+                        { className: 'sw-bt-card', key: 'warn' },
+                        h('div', { className: 'sw-bt-title' }, t('bt.warnings')),
+                        report.warnings.map((line, index) =>
+                          h('div', { className: 'sw-bt-warn', key: index }, line),
+                        ),
+                      )
+                    : null,
+                  h(
+                    'div',
+                    { className: 'sw-bt-card', key: 'model' },
+                    h('div', { className: 'sw-bt-title' }, t('bt.model')),
+                    h(
+                      'div',
+                      { className: 'sw-bt-warn' },
+                      report.model ? report.model.fees || '' : '',
+                    ),
+                    h(
+                      'div',
+                      { className: 'sw-bt-warn' },
+                      report.model
+                        ? [report.model.signal, report.model.entry, report.model.t1, report.model.limit]
+                            .filter(Boolean)
+                            .join(' · ')
+                        : '',
+                    ),
+                  ),
+                ]
+              : h('div', { className: 'sw-bt-card' }, h('div', { className: 'sw-empty' }, t('bt.empty'))),
+          ),
+        ),
+      )
+    }
 
     function QualityPanel(props) {
   const t = props.t
@@ -12966,6 +13904,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
             { id: 'tasks', label: 'tab.tasks' },
             { id: 'anomaly', label: 'tab.anomaly' },
             { id: 'picks', label: 'tab.picks' },
+            { id: 'backtest', label: 'tab.backtest' },
             { id: 'traders', label: 'tab.traders' },
             { id: 'quality', label: 'tab.quality' },
             { id: 'settings', label: 'tab.settings' },
@@ -13209,6 +14148,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 
                                           : tab === 'anomaly'
                       ? h(AnomalyPanel, { settings: settings.anomaly, alerts, onChanged: applyData })
+                      : tab === 'backtest'
+                      ? h(BacktestPanel, { t, ruleSets: data?.ruleSets || [] })
                       : tab === 'quality'
                       ? h(QualityPanel, { t, ruleSets: data?.ruleSets || [] })
                       : tab === 'picks'

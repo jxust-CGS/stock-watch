@@ -6,10 +6,14 @@
  * half, and one agent tool that shares the same operations.
  */
 
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import * as Market from './lib/market.js'
 import * as Archive from './lib/archive.js'
+import { createBarStore } from './lib/bars.js'
 import { computeForecast } from './lib/forecast.js'
 import { createSources, loadMarket } from './lib/sources.js'
+import { createMcpBridge } from './lib/mcp.js'
 import { resolveStock, searchStocks } from './lib/discovery.js'
 import { extractCodes, extractNames, normalizeJson, previewEntries, splitTokens } from './lib/importer.js'
 import { readImageText, saveImage, hasVisionBridge } from './lib/vision.js'
@@ -18,6 +22,7 @@ import { createTaskEngine } from './lib/tasks.js'
 import { createIntradayType } from './lib/intraday.js'
 import { createLlmRunner } from './lib/llm.js'
 import { createLlmTaskType } from './lib/llm-task.js'
+import { createTraderEngine, seedBuiltinTraders } from './lib/traders.js'
 import { createFlowType, normalizePipeline } from './lib/flow.js'
 import { DEFAULT_ROLES, ROLE_CATALOG } from './lib/multiagent.js'
 import { evaluateRuleSet, normalizeRuleSet, builtinRuleSets, ruleCatalog } from './lib/rules.js'
@@ -62,7 +67,17 @@ import {
 } from './lib/scoring.js'
 import { BENCHMARKS, NOISE_BAND, batchId, computeScorecard, createPickStore } from './lib/picks.js'
 import { driftBetween } from './lib/drift.js'
-import { BACKTEST_DAYS, BACKTEST_WINDOWS, judgeLiveDecisions, loadSeries, replayRuleSet } from './lib/backtest.js'
+import {
+  BACKTEST_DAYS,
+  BACKTEST_WINDOWS,
+  PORTFOLIO_DEFAULTS,
+  judgeLiveDecisions,
+  listPortfolioStrategies,
+  loadSeries,
+  normalizePortfolioSettings,
+  replayRuleSet,
+  runPortfolioBacktest,
+} from './lib/backtest.js'
 import { buildLedger, ledgerCsv } from './lib/ledger.js'
 import { analyzeRun, summarizeReports } from './lib/report.js'
 import { decorateStocks, planFor, computeRisk, applyTrade, tradeStats, normalizePortfolio } from './lib/portfolio.js'
@@ -171,7 +186,9 @@ export function apply(ctx) {
       saver.schedule()
     }
   }
-  const sources = createSources(() => state, () => saver.schedule())
+  const mcp = createMcpBridge(() => ctx.get('tools'))
+  const sources = createSources(() => state, () => saver.schedule(), { mcp })
+  const barStore = createBarStore({ sources })
   const pickStore = createPickStore()
   let scanning = false
   let lastQuoteFetch = 0
@@ -318,6 +335,14 @@ export function apply(ctx) {
       refreshMarket,
     }),
   )
+
+  const traderEngine = createTraderEngine({
+    getState: () => state,
+    persist,
+    sources,
+    llm,
+    refreshMarket,
+  })
 
   /**
    * 选股模块的两个定时任务类型。旧实现是插件里自己起一个 60 秒心跳判断 15:10 /
@@ -722,6 +747,13 @@ export function apply(ctx) {
   }
   ensureDefaultTasks()
 
+  // Built-in virtual traders are seeded once; deleting one keeps it deleted.
+  function ensureDefaultTraders() {
+    if (loadStateFailure()) return
+    if (seedBuiltinTraders(state, llm.defaultSelection())) persist()
+  }
+  ensureDefaultTraders()
+
   const anomalyMonitor = createAnomalyMonitor({
     getState: () => state,
     persist,
@@ -886,7 +918,7 @@ export function apply(ctx) {
     const cached = backtestCache.get(key)
     if (cached && Date.now() - cached.at < 10 * 60_000) return cached.value
     const started = Date.now()
-    const series = await loadSeries({ state, sources, days: span })
+    const series = await loadSeries({ state, sources, days: span, bars: barStore })
     const result = replayRuleSet({
       ruleSet,
       stocks: series.stocks,
@@ -905,6 +937,136 @@ export function apply(ctx) {
     return value
   }
 
+  const backtestReports = () => path.join(dataDir(), 'backtests')
+
+  function saveBacktestReport(meta, report) {
+    const dir = backtestReports()
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, meta.id + '.json'), JSON.stringify({ meta, report }), 'utf8')
+    const files = readdirSync(dir).filter((name) => name.endsWith('.json')).sort().reverse()
+    for (const name of files.slice(20)) rmSync(path.join(dir, name), { force: true })
+    return meta
+  }
+
+  function listBacktestReports() {
+    const dir = backtestReports()
+    if (!existsSync(dir)) return []
+    const runs = []
+    for (const name of readdirSync(dir).filter((item) => item.endsWith('.json')).sort().reverse().slice(0, 20)) {
+      try {
+        const parsed = JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
+        if (parsed && parsed.meta) runs.push(parsed.meta)
+      } catch {
+        // ignore a broken report file
+      }
+    }
+    return runs
+  }
+
+  function readBacktestReport(id) {
+    const safe = String(id || '').trim()
+    if (!/^bt-[a-z0-9-]+$/i.test(safe)) throw new Error('回测记录标识无效')
+    const file = path.join(backtestReports(), safe + '.json')
+    if (!existsSync(file)) throw new Error('找不到该回测记录')
+    return JSON.parse(readFileSync(file, 'utf8'))
+  }
+
+  async function portfolioBacktest(body) {
+    const options = body && typeof body === 'object' ? body : {}
+    const stockPool = (state.stocks || []).filter((stock) => stock && stock.code && stock.secid)
+    const codes = Array.isArray(options.codes) ? options.codes.map(String).filter(Boolean) : []
+    const selected = codes.length ? stockPool.filter((stock) => codes.includes(stock.code)) : stockPool
+    if (!selected.length) throw new Error('自选股为空，先在自选页添加标的')
+    const strategyDef = listPortfolioStrategies().find((item) => item.id === options.strategyId)
+    if (!strategyDef) throw new Error('找不到该回测策略')
+    const cfg = normalizePortfolioSettings(options.settings)
+    let ruleSet = null
+    if (strategyDef.id === 'rule-set') {
+      const wanted = String(options.ruleSetId || '').trim()
+      ruleSet = (state.ruleSets || []).find((item) => item.id === wanted)
+        || (state.ruleSets || []).find((item) => item.id === 'rs-intraday')
+        || (state.ruleSets || [])[0]
+        || null
+      if (!ruleSet) throw new Error('没有可用的规则集，请先在规则集页面创建')
+    }
+    const span = Math.max(30, Math.min(Number(options.days) || BACKTEST_DAYS, 400))
+    const started = Date.now()
+    const series = await loadSeries({ state, sources, days: span, bars: barStore, stocks: selected })
+    const dateSet = new Set()
+    for (const bar of series.benchBars || []) dateSet.add(bar.date)
+    for (const list of Object.values(series.barsByCode || {})) {
+      for (const bar of list || []) dateSet.add(bar.date)
+    }
+    const allDates = [...dateSet].sort()
+    const windowDates = allDates.slice(-span)
+    const fromDate = String(options.from || '').trim() || windowDates[0] || ''
+    const toDate = String(options.to || '').trim() || windowDates[windowDates.length - 1] || ''
+    const result = runPortfolioBacktest({
+      stocks: series.stocks,
+      barsByCode: series.barsByCode,
+      benchBars: series.benchBars,
+      strategyId: strategyDef.id,
+      params: options.params,
+      settings: cfg,
+      ruleSet,
+      from: fromDate,
+      to: toDate,
+    })
+    if (result && result.empty) throw new Error(result.reason || '回测数据不足')
+    const meta = {
+      id: 'bt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      at: Date.now(),
+      strategyId: strategyDef.id,
+      strategyName: strategyDef.name,
+      params: result?.strategy?.params || {},
+      settings: cfg,
+      days: span,
+      from: fromDate,
+      to: toDate,
+      codes: selected.map((stock) => stock.code),
+      benchSecid: series.benchSecid || '1.000001',
+      benchName: result?.benchmark?.name || '',
+      requested: series.stocks.length,
+      loaded: Object.keys(series.barsByCode || {}).length,
+      trades: Array.isArray(result?.trades) ? result.trades.length : 0,
+      metrics: result?.metrics || {},
+      ms: Date.now() - started,
+      warnings: Array.isArray(result?.warnings) ? result.warnings.slice(0, 8) : [],
+    }
+    saveBacktestReport(meta, result)
+    return { meta, report: result }
+  }
+
+  async function syncBars(body) {
+    const options = body && typeof body === 'object' ? body : {}
+    const limit = Math.max(60, Math.min(Number(options.limit) || 520, 520))
+    const force = options.force === true
+    const pool = (state.stocks || []).filter((stock) => stock && stock.secid)
+    const codes = Array.isArray(options.codes) ? options.codes.map(String) : []
+    const selected = codes.length ? pool.filter((stock) => codes.includes(stock.code)) : pool
+    const results = []
+    for (const stock of selected) {
+      try {
+        const record = await barStore.ensure(stock.secid, {
+          limit,
+          force,
+          meta: { code: stock.code, name: stock.name, kind: stock.kind, market: stock.market },
+        })
+        results.push({
+          code: stock.code,
+          bars: record.bars.length,
+          updatedAt: record.updatedAt,
+          cached: Boolean(record.cached),
+          stale: Boolean(record.stale),
+          error: record.error || '',
+        })
+      } catch (error) {
+        results.push({ code: stock.code, bars: 0, error: error instanceof Error ? error.message : String(error) })
+      }
+    }
+    return { results, status: barStore.status() }
+  }
+
   async function liveStatsFor(ruleSetId, taskId) {
     const cutoff = Date.now() - 120 * 864e5
     const runs = (state.taskRuns || [])
@@ -917,7 +1079,7 @@ export function apply(ctx) {
       .filter((run) => Array.isArray(run.decisions) && run.decisions.length)
       .slice(0, 80)
     if (!runs.length) return { runs: 0, judged: 0, windows: {}, byAction: [] }
-    const series = await loadSeries({ state, sources, days: 160 })
+    const series = await loadSeries({ state, sources, days: 160, bars: barStore })
     const judgedRuns = runs.map((run) =>
       judgeLiveDecisions({
         at: run.at,
@@ -1083,7 +1245,7 @@ export function apply(ctx) {
     }
 
     if (runs.length) {
-      const series = await loadSeries({ state, sources, days: 160 })
+      const series = await loadSeries({ state, sources, days: 160, bars: barStore })
       for (const run of runs) {
         const key = run.promptVersion
         const entry = versions.get(key) || {
@@ -2275,6 +2437,7 @@ export function apply(ctx) {
       taskRuns: (state.taskRuns || []).slice(0, 20).map(({ output, ...rest }) => rest),
       taskRunCount: (state.taskRuns || []).length,
       taskReports: (state.taskReports || []).slice(0, 5),
+      traders: traderEngine.list(),
       alerts: (state.alerts || []).slice(0, 50),
       market: relabelBoards(state.market),
       pickPresets: pickPresets(),
@@ -3509,6 +3672,40 @@ export function apply(ctx) {
 
   const boardConstituents = new Map()
   const BOARD_CACHE_MS = 3 * 60_000
+  const extrasCache = new Map()
+  const EXTRAS_CACHE_MS = 2 * 60_000
+
+  /** Per-stock funds / chips / signals for the detail panel; empty values never block others. */
+  async function extrasFor(stock) {
+    const cached = extrasCache.get(stock.code)
+    if (cached && Date.now() - cached.at < EXTRAS_CACHE_MS) return cached.data
+    const empty = { chip: null, source: null }
+    const [chipResult, flowResult, signalResult] = await Promise.all([
+      typeof sources.chip === 'function'
+        ? sources.chip(stock.code).catch(() => empty)
+        : Promise.resolve(empty),
+      typeof sources.fundFlow === 'function'
+        ? sources.fundFlow(stock.secid || stock.code, 5).catch(() => ({ flow: [], source: null }))
+        : Promise.resolve({ flow: [], source: null }),
+      typeof sources.klineSignals === 'function'
+        ? sources.klineSignals(stock.code, 35).catch(() => ({ signals: [], source: null }))
+        : Promise.resolve({ signals: [], source: null }),
+    ])
+    const data = {
+      code: stock.code,
+      name: stock.name,
+      kind: stock.kind,
+      chip: chipResult.chip || null,
+      chipSource: chipResult.source || null,
+      fundFlow: Array.isArray(flowResult.flow) ? flowResult.flow.slice(-5) : [],
+      fundFlowSource: flowResult.source || null,
+      signals: Array.isArray(signalResult.signals) ? signalResult.signals.slice(0, 8) : [],
+      signalsSource: signalResult.source || null,
+      updatedAt: Date.now(),
+    }
+    extrasCache.set(stock.code, { at: Date.now(), data })
+    return data
+  }
 
   async function handleAPI(request, response) {
     if (!isLoopback(request) || request.headers['x-stock-watch'] !== '1') {
@@ -3531,6 +3728,42 @@ export function apply(ctx) {
         sendJSON(response, 200, { ok: true, data: { removed: Archive.clear() } })
         return
       }
+      if (route === '/mcp' && request.method === 'GET') {
+        const tools = ctx.get('tools')
+        const names = [
+          'get_industry_list',
+          'get_northbound_flow_summary',
+          'get_individual_fund_flow',
+          'get_chip_distribution',
+          'get_zt_pool',
+          'get_dragon_tiger_detail',
+          'get_kline_signals',
+        ]
+        sendJSON(response, 200, {
+          ok: true,
+          data: {
+            server: 'stock-sdk',
+            hostTools: Boolean(tools),
+            tools: names.map((name) => ({
+              name,
+              registered: Boolean(tools && typeof tools.get === 'function' && tools.get(`mcp__stock-sdk__${name}`)),
+            })),
+            stats: mcp.status(),
+            updatedAt: Date.now(),
+          },
+        })
+        return
+      }
+      if (route === '/extras' && request.method === 'GET') {
+        const code = String(url.searchParams.get('code') || '').trim()
+        const stock = state.stocks.find((item) => item.code === code)
+        if (!stock) {
+          sendJSON(response, 404, { ok: false, error: '自选里没有这只标的' })
+          return
+        }
+        sendJSON(response, 200, { ok: true, data: await extrasFor(stock) })
+        return
+      }
       if (route === '/health' && request.method === 'GET') {
         sendJSON(response, 200, {
           ok: true,
@@ -3550,6 +3783,14 @@ export function apply(ctx) {
               failStreak: Number(task.failStreak) || 0,
             })),
             alerts: (state.alerts || []).length,
+            traders: (state.traders || []).map((trader) => ({
+              id: trader.id,
+              name: trader.name,
+              enabled: trader.enabled !== false,
+              lastStatus: trader.lastStatus || null,
+              lastRunAt: trader.lastRunAt || null,
+              lastError: trader.lastError || null,
+            })),
             history: (state.history || []).length,
             lastScanAt: state.lastScanAt,
             lastScanError: state.lastScanError,
@@ -3564,6 +3805,57 @@ export function apply(ctx) {
             uptimeSec: Math.round(process.uptime()),
           },
         })
+        return
+      }
+      if (route === '/traders' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: { traders: traderEngine.list() } })
+        return
+      }
+      if (route === '/traders/detail' && request.method === 'GET') {
+        const id = String(url.searchParams.get('id') || '')
+        sendJSON(response, 200, { ok: true, data: traderEngine.detail(id) })
+        return
+      }
+      if (route === '/traders/save' && request.method === 'POST') {
+        const body = await readBody(request)
+        const trader = traderEngine.saveTrader(body?.trader || body)
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), trader } })
+        return
+      }
+      if (route === '/traders/delete' && request.method === 'POST') {
+        const body = await readBody(request)
+        traderEngine.deleteTrader(String(body?.id || ''))
+        sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/traders/toggle' && request.method === 'POST') {
+        const body = await readBody(request)
+        traderEngine.toggleTrader(String(body?.id || ''), body?.enabled !== false)
+        sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/traders/reset' && request.method === 'POST') {
+        const body = await readBody(request)
+        traderEngine.resetTrader(String(body?.id || ''))
+        sendJSON(response, 200, { ok: true, data: publicPayload() })
+        return
+      }
+      if (route === '/traders/run' && request.method === 'POST') {
+        const body = await readBody(request)
+        const result = await traderEngine.runTrader(String(body?.id || ''), { manual: true, trigger: 'manual' })
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), run: result?.run || null } })
+        return
+      }
+      if (route === '/traders/order/save' && request.method === 'POST') {
+        const body = await readBody(request)
+        const order = await traderEngine.saveOrder(String(body?.traderId || body?.id || ''), body?.order || body)
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), order } })
+        return
+      }
+      if (route === '/traders/order/cancel' && request.method === 'POST') {
+        const body = await readBody(request)
+        const order = traderEngine.cancelOrder(String(body?.traderId || body?.id || ''), String(body?.orderId || ''))
+        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), order } })
         return
       }
       if (route === '/portfolio/position' && request.method === 'POST') {
@@ -3891,6 +4183,38 @@ export function apply(ctx) {
         const body = await readBody(request)
         const rolled = rollbackPromptVersion(body || {})
         sendJSON(response, 200, { ok: true, data: { ...publicPayload(), rolled } })
+        return
+      }
+      if (route === '/backtest/strategies' && request.method === 'GET') {
+        sendJSON(response, 200, {
+          ok: true,
+          data: { strategies: listPortfolioStrategies(), defaults: PORTFOLIO_DEFAULTS },
+        })
+        return
+      }
+      if (route === '/backtest/runs' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: { runs: listBacktestReports() } })
+        return
+      }
+      if (route === '/backtest/report' && request.method === 'GET') {
+        const data = readBacktestReport(url.searchParams.get('id'))
+        sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/backtest/run' && request.method === 'POST') {
+        const body = await readBody(request)
+        const data = await portfolioBacktest(body || {})
+        sendJSON(response, 200, { ok: true, data })
+        return
+      }
+      if (route === '/bars/status' && request.method === 'GET') {
+        sendJSON(response, 200, { ok: true, data: barStore.status() })
+        return
+      }
+      if (route === '/bars/sync' && request.method === 'POST') {
+        const body = (await readBody(request).catch(() => null)) || {}
+        const data = await syncBars(body)
+        sendJSON(response, 200, { ok: true, data })
         return
       }
       if (route === '/backtest' && request.method === 'GET') {
@@ -4624,6 +4948,21 @@ export function apply(ctx) {
     }
   }, 'stock-watch: tasks')
 
+  /* Simulated traders: each trader has its own interval; tick only inside A-share hours. */
+  ctx.effect(() => {
+    const tick = () => {
+      traderEngine.tick().catch(() => {
+        // Individual trader failures are recorded in their own run history.
+      })
+    }
+    const timer = setInterval(tick, TICK_MS)
+    const warm = setTimeout(tick, 12_000)
+    return () => {
+      clearInterval(timer)
+      clearTimeout(warm)
+    }
+  }, 'stock-watch: traders')
+
   ctx.effect(() => {
     const keyMinutes = [580, 630, 790, 870, 940] // 09:40 10:30 13:10 14:30 15:40
     const timer = setInterval(() => {
@@ -4847,95 +5186,3 @@ export function apply(ctx) {
 
 
 // reload-probe 1796025395399
-
-import { createTraderEngine, seedBuiltinTraders } from './lib/traders.js'
-  const traderEngine = createTraderEngine({
-    getState: () => state,
-    persist,
-    sources,
-    llm,
-    refreshMarket,
-  })
-
-  // Built-in virtual traders are seeded once; deleting one keeps it deleted.
-  function ensureDefaultTraders() {
-    if (loadStateFailure()) return
-    if (seedBuiltinTraders(state, llm.defaultSelection())) persist()
-  }
-  ensureDefaultTraders()
-
-      traders: traderEngine.list(),
-            traders: (state.traders || []).map((trader) => ({
-              id: trader.id,
-              name: trader.name,
-              enabled: trader.enabled !== false,
-              lastStatus: trader.lastStatus || null,
-              lastRunAt: trader.lastRunAt || null,
-              lastError: trader.lastError || null,
-            })),
-      if (route === '/traders' && request.method === 'GET') {
-        sendJSON(response, 200, { ok: true, data: { traders: traderEngine.list() } })
-        return
-      }
-      if (route === '/traders/detail' && request.method === 'GET') {
-        const id = String(url.searchParams.get('id') || '')
-        sendJSON(response, 200, { ok: true, data: traderEngine.detail(id) })
-        return
-      }
-      if (route === '/traders/save' && request.method === 'POST') {
-        const body = await readBody(request)
-        const trader = traderEngine.saveTrader(body?.trader || body)
-        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), trader } })
-        return
-      }
-      if (route === '/traders/delete' && request.method === 'POST') {
-        const body = await readBody(request)
-        traderEngine.deleteTrader(String(body?.id || ''))
-        sendJSON(response, 200, { ok: true, data: publicPayload() })
-        return
-      }
-      if (route === '/traders/toggle' && request.method === 'POST') {
-        const body = await readBody(request)
-        traderEngine.toggleTrader(String(body?.id || ''), body?.enabled !== false)
-        sendJSON(response, 200, { ok: true, data: publicPayload() })
-        return
-      }
-      if (route === '/traders/reset' && request.method === 'POST') {
-        const body = await readBody(request)
-        traderEngine.resetTrader(String(body?.id || ''))
-        sendJSON(response, 200, { ok: true, data: publicPayload() })
-        return
-      }
-      if (route === '/traders/run' && request.method === 'POST') {
-        const body = await readBody(request)
-        const result = await traderEngine.runTrader(String(body?.id || ''), { manual: true, trigger: 'manual' })
-        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), run: result?.run || null } })
-        return
-      }
-      if (route === '/traders/order/save' && request.method === 'POST') {
-        const body = await readBody(request)
-        const order = await traderEngine.saveOrder(String(body?.traderId || body?.id || ''), body?.order || body)
-        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), order } })
-        return
-      }
-      if (route === '/traders/order/cancel' && request.method === 'POST') {
-        const body = await readBody(request)
-        const order = traderEngine.cancelOrder(String(body?.traderId || body?.id || ''), String(body?.orderId || ''))
-        sendJSON(response, 200, { ok: true, data: { ...publicPayload(), order } })
-        return
-      }
-  /* Simulated traders: each trader has its own interval; tick only inside A-share hours. */
-  ctx.effect(() => {
-    const tick = () => {
-      traderEngine.tick().catch(() => {
-        // Individual trader failures are recorded in their own run history.
-      })
-    }
-    const timer = setInterval(tick, TICK_MS)
-    const warm = setTimeout(tick, 12_000)
-    return () => {
-      clearInterval(timer)
-      clearTimeout(warm)
-    }
-  }, 'stock-watch: traders')
-
