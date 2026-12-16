@@ -448,6 +448,11 @@ window.__ModuleLoader__.load({
       'pick.sortScore': '排序分',
       'pick.techFace': '技术面',
       'pick.techHint': '技术面为 ±100 的绝对形态分，只作参考，不参与排序与入选',
+      'pick.historyScore': '历史分',
+      'pick.manualScore': '手工分',
+      'pick.historyHint': '筛选批次时的技术面评分（±100）',
+      'pick.manualHint': '最近一次手工计算的分数（只在当前页面生效，不写回批次）',
+      'pick.noManualScore': '尚未手工计算',
       'pick.techPct': '技术面 {pct}% 分位（本批越小越强）',
       'pick.grade': '评级',
       'pick.excess': '超额',
@@ -492,7 +497,7 @@ window.__ModuleLoader__.load({
       'pick.noMembers': '这一批没有成员',
       'pick.addToWatch': '加入自选',
       'pick.computeScore': '计算评分',
-      'pick.computeScoreHint': '与自选详情同一套 ±100 技术面评分；批次里已有分数时直接显示，不再重复请求',
+      'pick.computeScoreHint': '按当前行情重新计算 ±100 技术面评分（只在本页生效，不写回批次）',
       'pick.computing': '计算中…',
       'pick.addedWatch': '已在自选',
       'pick.bench': '基准',
@@ -1520,6 +1525,11 @@ window.__ModuleLoader__.load({
       'pick.sortScore': 'Rank score',
       'pick.techFace': 'Tech',
       'pick.techHint': 'Tech score is an absolute ±100 pattern score for reference only; it does not affect ranking',
+      'pick.historyScore': 'History',
+      'pick.manualScore': 'Manual',
+      'pick.historyHint': 'Technical score stored when the batch was screened (±100)',
+      'pick.manualHint': 'Latest manual score (this page only, not saved to the batch)',
+      'pick.noManualScore': 'Not computed',
       'pick.techPct': 'Tech score at {pct}th percentile (lower is stronger)',
       'pick.grade': 'Grade',
       'pick.excess': 'Excess',
@@ -1564,7 +1574,7 @@ window.__ModuleLoader__.load({
       'pick.noMembers': 'No members in this batch',
       'pick.addToWatch': 'Add to watchlist',
       'pick.computeScore': 'Compute score',
-      'pick.computeScoreHint': 'Same ±100 technical score as the watchlist detail; uses the stored batch score when present',
+      'pick.computeScoreHint': 'Recalculate the ±100 technical score with current data (this page only, not saved to the batch)',
       'pick.computing': 'Computing…',
       'pick.addedWatch': 'In watchlist',
       'pick.bench': 'Benchmark',
@@ -2736,7 +2746,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
 .sw-metric em{font-style:normal;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 .sw-metric b{font-size:14px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
 .sw-pick-table{display:flex;flex-direction:column;gap:2px;font-size:12px}
-.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1.1fr) 48px minmax(0,0.95fr) 52px 58px 104px 52px 26px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
+.sw-pick-trow{display:grid;grid-template-columns:20px minmax(0,1fr) 44px minmax(0,0.82fr) 42px 56px 56px 54px 96px 24px;gap:6px;align-items:center;padding:6px 8px;font-size:12px;border-radius:6px;font-variant-numeric:tabular-nums}
 .sw-pick-score-btn{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:6px;padding:2px 4px;font:inherit;font-size:10.5px;line-height:1.4;cursor:pointer;white-space:nowrap}
 .sw-pick-score-btn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .sw-pick-score-btn:disabled{opacity:.5;cursor:default}
@@ -13352,6 +13362,19 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       },
                       busy === 'refresh' ? t('pick.refreshing') : t('pick.refresh'),
                     ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'sw-btn sw-btn-sm sw-btn-ghost',
+                        disabled: scoreBusy,
+                        title: scoreAt
+                          ? `${t('pick.computeScoreHint')} · ${pickMoment(scoreAt)}`
+                          : t('pick.computeScoreHint'),
+                        onClick: () => computeScores(batch.members),
+                      },
+                      scoreBusy ? t('pick.computing') : t('pick.computeScore'),
+                    ),
                     refreshNote
                       ? h(
                           'span',
@@ -13424,41 +13447,43 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       h('span', {}, t('pick.colName')),
                       h('span', {}, t('pick.presetCol')),
                       h('span', {}, t('pick.colReason')),
+                      h('span', {}, t('pick.sortScore')),
                       h(
                         'span',
-                        { className: 'sw-pick-th2' },
-                        h('em', {}, t('pick.sortScore')),
-                        h('em', { title: t('pick.techHint') }, t('pick.techFace')),
+                        {
+                          className: 'sw-pick-th2',
+                          title: `${t('pick.historyHint')}${batch.tradeDate ? ` · ${batch.tradeDate}` : ''}`,
+                        },
+                        h('em', {}, t('pick.historyScore')),
+                        h('em', {}, batch.tradeDate ? pickDayLabel(batch.tradeDate) : '--'),
+                      ),
+                      h(
+                        'span',
+                        {
+                          className: 'sw-pick-th2',
+                          title: scoreAt
+                            ? `${t('pick.manualHint')} · ${pickMoment(scoreAt)}`
+                            : t('pick.manualHint'),
+                        },
+                        h('em', {}, t('pick.manualScore')),
+                        h('em', {}, scoreAt ? pickMoment(scoreAt).slice(0, 5) : '--'),
                       ),
                       h('span', {}, t('pick.entry')),
                       // 收益是「截至哪一天」的收盘价，不写日期容易被当成实时值
                       h('span', {}, card && card.current && card.current.d ? `${t('pick.return')} · ${pickDayLabel(card.current.d)}` : t('pick.return')),
-                      h(
-                        'button',
-                        {
-                          className: 'sw-pick-score-btn',
-                          type: 'button',
-                          disabled: scoreBusy,
-                          title: scoreAt
-                            ? `${t('pick.computeScoreHint')} · ${pickMoment(scoreAt)}`
-                            : t('pick.computeScoreHint'),
-                          onClick: () => computeScores(batch.members),
-                        },
-                        scoreBusy ? t('pick.computing') : t('pick.computeScore'),
-                      ),
                       h('span', {}, ''),
                     ),
                     ...(batch.members || []).map((member, memberIndex) => {
                       const series = pickSeries(batch, member)
                       const last = series.length ? series[series.length - 1] : null
                       const latest = last ? last.p : null
-                      const scoreRow = scores[member.code] || null
-                      const own = Number.isFinite(member.score) ? member : null
-                      // 手动点了「计算评分」后，以刚算出的结果为准；没算过才回落到批次里留档的分数
-                      const shown = scoreRow || own
-                      const freshTech = scoreRow && Number.isFinite(scoreRow.score) ? scoreRow.score : null
-                      const techShown = freshTech != null ? freshTech : member.techScore
-                      const techBand = freshTech != null ? bandOf(freshTech) : member.band
+                      // 筛选批次时留档的技术面分（±100）；老批次没有技术面时显示 —
+                      const histScore = Number.isFinite(member.techScore) ? member.techScore : null
+                      const histBand = member.band || (histScore != null ? bandOf(histScore) : null)
+                      // 最近一次手工计算的分数（只在当前页面生效，不写回批次）
+                      const manualRow = scores[member.code] || null
+                      const manualScore = manualRow && Number.isFinite(manualRow.score) ? manualRow.score : null
+                      const manualBand = manualScore != null ? manualRow.band || bandOf(manualScore) : null
                       const gross =
                         Number.isFinite(latest) && Number.isFinite(member.entryPrice) && member.entryPrice > 0
                           ? (latest / member.entryPrice - 1) * 100
@@ -13480,22 +13505,41 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           member.presetVersion ? h('em', { className: 'sw-rule-ver' }, 'v' + member.presetVersion) : null,
                         ),
                         h('span', { className: 'sw-pick-reason', title: (member.reasons || []).join('，') }, (member.reasons || []).join('，') || '--'),
+                        h('span', { className: 'sw-pick-score-main' }, pickNumber(member.ruleScore ?? member.score)),
                         h(
                           'div',
-                          { className: 'sw-pick-score-cell' },
-                          h('span', { className: 'sw-pick-score-main' }, pickNumber(member.ruleScore ?? member.score)),
-                          Number.isFinite(techShown)
-                            ? h(
-                                'span',
-                                {
-                                  className: 'sw-pick-score-sub',
-                                  title: Number.isFinite(member.techPct)
-                                    ? t('pick.techPct').replace('{pct}', String(100 - member.techPct))
-                                    : t('pick.techHint'),
-                                },
-                                `${pickNumber(techShown)}${techBand ? ` ${techBand.zh}` : ''}`,
-                              )
-                            : null,
+                          {
+                            className: 'sw-pick-myscore',
+                            style: scoreTone(histScore),
+                            title:
+                              histScore != null
+                                ? `${histBand ? histBand.zh : ''} · ${t('pick.historyHint')}${batch.tradeDate ? ` · ${batch.tradeDate}` : ''}`
+                                : t('pick.historyHint'),
+                          },
+                          histScore != null
+                            ? [
+                                h('b', { key: 's' }, `${histScore > 0 ? '+' : ''}${histScore}`),
+                                h('em', { key: 'a' }, histBand ? histBand.zh : bandOf(histScore).zh),
+                              ]
+                            : '—',
+                        ),
+                        h(
+                          'div',
+                          {
+                            className: 'sw-pick-myscore',
+                            style: manualScore != null ? scoreTone(manualScore) : undefined,
+                            title: manualRow
+                              ? manualRow.error
+                                ? `${manualRow.error}${scoreAt ? ` · ${pickMoment(scoreAt)}` : ''}`
+                                : `${manualBand ? manualBand.zh : ''}${manualRow.summary ? ` · ${manualRow.summary}` : ''}${scoreAt ? ` · ${pickMoment(scoreAt)}` : ''}`
+                              : t('pick.noManualScore'),
+                          },
+                          manualScore != null
+                            ? [
+                                h('b', { key: 's' }, `${manualScore > 0 ? '+' : ''}${manualScore}`),
+                                h('em', { key: 'a' }, manualBand ? manualBand.zh : bandOf(manualScore).zh),
+                              ]
+                            : '—',
                         ),
                         h('span', {}, pickNumber(member.entryPrice, 2)),
                         h(
@@ -13524,26 +13568,6 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                                 ),
                               )
                             : null,
-                        ),
-                        h(
-                          'span',
-                          {
-                            className: 'sw-pick-myscore',
-                            style: scoreTone(shown && shown.score),
-                            title: shown
-                              ? shown.error
-                                ? shown.error
-                                : `${shown.band ? shown.band.zh : shown.action ? t(`action.${shown.action}`) : ''}${shown.summary ? ` · ${shown.summary}` : ''}`
-                              : '',
-                          },
-                          shown
-                            ? shown.error
-                              ? '—'
-                              : [
-                                  h('b', { key: 's' }, `${Number(shown.score) > 0 ? '+' : ''}${shown.score}`),
-                                  h('em', { key: 'a' }, bandOf(shown.score).zh),
-                                ]
-                            : '',
                         ),
                         h(
                           'button',

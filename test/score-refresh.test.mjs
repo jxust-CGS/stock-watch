@@ -25,9 +25,10 @@ test('缺建议或行情的快照不复用', () => {
   assert.equal(scoreSnapshotUsable(null), false)
 })
 
-test('批次详情手动算出的分数优先于批次里留档的旧分数', () => {
+test('批次详情把筛选时的历史分和最近一次手工计算的分拆成两列展示', () => {
   const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
-  assert.ok(source.includes('const shown = scoreRow || own'), '手动计算的结果应优先展示')
-  assert.ok(!source.includes('const shown = own ? { score: member.score'), '不能再让旧分数盖住手动计算结果')
-  assert.ok(source.includes('const techShown = freshTech != null ? freshTech : member.techScore'))
+  assert.ok(source.includes('const histScore = Number.isFinite(member.techScore) ? member.techScore : null'))
+  assert.ok(source.includes('const manualScore = manualRow && Number.isFinite(manualRow.score) ? manualRow.score : null'))
+  assert.ok(source.includes("t('pick.historyScore')") && source.includes("t('pick.manualScore')"))
+  assert.ok(source.includes("pickDayLabel(batch.tradeDate)"))
 })
