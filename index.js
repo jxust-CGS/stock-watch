@@ -94,9 +94,19 @@ const KLINE_TTL = 20 * 60_000
 const BOARD_TTL = 20 * 60_000
 const NEWS_TTL = 60 * 60_000
 const QUOTE_TTL = 25_000
+// 手动「计算评分」时，只有刚扫描过的快照才复用；旧的快照必须重新取行情计算
+const TEMP_SCORE_FRESH_MS = 60_000
 const TICK_MS = 30_000
 
 export const SOURCE_LABELS = { eastmoney: '东方财富', tencent: '腾讯行情' }
+
+// 手动「计算评分」只复用一分钟内刚扫过的快照；更旧的一律重新取行情重算，
+// 否则点了按钮拿到的还是旧快照里的建议，分数不会变。
+export function scoreSnapshotUsable(snapshot, now = Date.now()) {
+  if (!snapshot || !snapshot.advice || !snapshot.quote) return false
+  if (!Number.isFinite(snapshot.scannedAt)) return false
+  return now - snapshot.scannedAt < TEMP_SCORE_FRESH_MS
+}
 
 function inSession(kind, date) {
   if (kind === 'us') return isUsMarketOpen(date, { bufferMinutes: 10 })
@@ -2447,7 +2457,7 @@ export function apply(ctx) {
       const stock = known || { code, secid, kind, name: code }
       try {
         const fresh = state.snapshots[code]
-        if (fresh && fresh.advice && fresh.quote) {
+        if (scoreSnapshotUsable(fresh)) {
           rows.push({
             code,
             name: fresh.name || stock.name || code,
@@ -2455,6 +2465,7 @@ export function apply(ctx) {
             changePct: fresh.quote.changePct,
             score: fresh.advice.score,
             action: fresh.advice.action,
+            band: fresh.advice.band || null,
             summary: fresh.advice.summary,
             reasons: (fresh.advice.reasons || []).slice(0, 2),
             fromSnapshot: true,
@@ -2509,6 +2520,7 @@ export function apply(ctx) {
           changePct: quote.changePct,
           score: advice.score,
           action: advice.action,
+          band: advice.band || null,
           summary: advice.summary,
           reasons: (advice.reasons || []).slice(0, 2),
         })

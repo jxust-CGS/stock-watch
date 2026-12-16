@@ -12072,6 +12072,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const watched = new Set(((data && data.stocks) || []).map((item) => item.code))
           const [scores, setScores] = useState({})
           const [scoreBusy, setScoreBusy] = useState(false)
+          const [scoreAt, setScoreAt] = useState(0)
           const scoreTone = (score) => {
             if (!Number.isFinite(Number(score))) return undefined
             const value = Number(score)
@@ -12088,6 +12089,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
               const next = {}
               for (const row of result.rows || []) next[row.code] = row
               setScores(next)
+              setScoreAt(Number.isFinite(result.at) ? result.at : Date.now())
             } catch (error) {
               setError(error.message)
             } finally {
@@ -12137,6 +12139,12 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
           const [studioTick, setStudioTick] = useState(0)
 
           useEffect(() => pickStudio.subscribe(() => setStudioTick((value) => value + 1)), [])
+
+          // 切换批次时清掉上一批的手工计算结果，避免把别的批次的分数带过来
+          useEffect(() => {
+            setScores({})
+            setScoreAt(0)
+          }, [activeId])
 
           const preview = pickStudio.preview
           const choice = pickStudio.choice
@@ -12295,6 +12303,8 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                 setRefreshNote(`${t('pick.refreshed')}${extra} · T+${first.days == null ? '' : first.days}`)
               }
               setDetail(await api(`/picks/batches/${activeId}`))
+              setScores({})
+              setScoreAt(0)
               await refreshList()
             } catch (err) {
               setRefreshNote(err && err.message ? err.message : String(err))
@@ -13429,7 +13439,9 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           className: 'sw-pick-score-btn',
                           type: 'button',
                           disabled: scoreBusy,
-                          title: t('pick.computeScoreHint'),
+                          title: scoreAt
+                            ? `${t('pick.computeScoreHint')} · ${pickMoment(scoreAt)}`
+                            : t('pick.computeScoreHint'),
                           onClick: () => computeScores(batch.members),
                         },
                         scoreBusy ? t('pick.computing') : t('pick.computeScore'),
@@ -13442,7 +13454,11 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                       const latest = last ? last.p : null
                       const scoreRow = scores[member.code] || null
                       const own = Number.isFinite(member.score) ? member : null
-                      const shown = own ? { score: member.score, action: member.action, band: member.band } : scoreRow
+                      // 手动点了「计算评分」后，以刚算出的结果为准；没算过才回落到批次里留档的分数
+                      const shown = scoreRow || own
+                      const freshTech = scoreRow && Number.isFinite(scoreRow.score) ? scoreRow.score : null
+                      const techShown = freshTech != null ? freshTech : member.techScore
+                      const techBand = freshTech != null ? bandOf(freshTech) : member.band
                       const gross =
                         Number.isFinite(latest) && Number.isFinite(member.entryPrice) && member.entryPrice > 0
                           ? (latest / member.entryPrice - 1) * 100
@@ -13468,7 +13484,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                           'div',
                           { className: 'sw-pick-score-cell' },
                           h('span', { className: 'sw-pick-score-main' }, pickNumber(member.ruleScore ?? member.score)),
-                          Number.isFinite(member.techScore)
+                          Number.isFinite(techShown)
                             ? h(
                                 'span',
                                 {
@@ -13477,7 +13493,7 @@ body[data-ds-dark-theme] .sw-root{--sw-up:color-mix(in srgb,var(--dsw-alias-stat
                                     ? t('pick.techPct').replace('{pct}', String(100 - member.techPct))
                                     : t('pick.techHint'),
                                 },
-                                `${pickNumber(member.techScore)}${member.band ? ` ${member.band.zh}` : ''}`,
+                                `${pickNumber(techShown)}${techBand ? ` ${techBand.zh}` : ''}`,
                               )
                             : null,
                         ),
